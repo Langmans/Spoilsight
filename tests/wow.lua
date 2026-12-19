@@ -519,6 +519,10 @@ function NewClient(opts)
         client.linked[#client.linked + 1] = link
     end
 
+    INSTANCE_RESET_SUCCESS = "%s has been reset."
+    function GetServerTime()
+        return 1700000000 + math.floor(client.time)
+    end
     function GetRealZoneText(instanceID)
         return instanceID and "Zone " .. instanceID or "Azeroth"
     end

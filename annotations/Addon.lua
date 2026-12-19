@@ -36,6 +36,7 @@
 
 ---@class AddonChar
 ---@field specs? table<integer, true> the specs the player ticked
+---@field run? SpoilsightRun the run of the last logout or reload, until it goes on
 
 ---@class AddonDB: AceDBObject-3.0
 ---@field char AddonChar
@@ -110,6 +111,7 @@
 ---@field minimized boolean only the title line
 ---@field listing boolean the list of bosses instead of the current one's loot
 ---@field away boolean the player left the dungeon
+---@field savedAt? integer the server's time at the last logout or reload
 
 ---@class SpoilsightWindow: Frame, BackdropTemplate
 ---@field title FontString

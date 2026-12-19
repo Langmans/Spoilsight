@@ -300,7 +300,16 @@ for the whole run, also after leaving and coming back.
 - The rolls (`Core/Rolls.lua`) come from
   `C_LootHistory.GetSortedDropsForEncounter(encounterID)`, asked when drawing.
   Era has an older loot history without encounters: no rolls there.
-- Kept in memory for the run, so a `/reload` loses it, like the kills.
+
+## A run after a reload
+
+The run (kills, drops, current boss, window) is saved at logout, per character,
+and goes on when the player enters the same dungeon within an hour. No addon
+can read which copy of a dungeon it is in: `GetInstanceInfo` has the dungeon's
+ID, and the GUIDs that have the copy's are hidden on Forever. So a new run is
+recognised by the reset message (`INSTANCE_RESET_SUCCESS`), by the pull of a
+boss that was dead, or by the hour. A reset only the group leader is told of
+is noticed at that pull.
 
 ## Portraits
 

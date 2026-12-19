@@ -38,6 +38,7 @@ local DEFAULTS = {
         onlyMine = false, -- the window leaves out what is not for the player
     },
     -- specs: the ticked ones, spec ID -> true; nil until the player ticks one (Core\Specs.lua).
+    -- run: the run to go on with after a reload (Core\Run.lua).
     char = {},
     global = { displays = {} }, -- npc ID -> display ID, as the game said (UI\Portrait.lua)
 }

@@ -12,6 +12,10 @@ local L = Addon.L
 Addon.enterModes = { minimized = "minimized", open = "open", closed = "closed" }
 local enterModes = Addon.enterModes
 
+-- Nothing an addon can read tells two runs of a dungeon apart: the instance ID is the dungeon's. So
+-- a saved run counts for this long, and until a reset or the pull of a boss that was dead.
+local KEEP_SECONDS = 3600
+
 ---@type SpoilsightRun?
 local run
 
@@ -42,8 +46,20 @@ local function NextBoss(dungeon, killed, from)
     return nil
 end
 
----Makes an instance the current run and shows it. The same dungeon goes on as it was; another wing
----of the same instance starts over, with the window left as the player had it.
+---Takes the run of a dungeon out of the saved data, when it is recent.
+---@param instanceID integer
+---@param dungeon SpoilsightDungeon
+---@return SpoilsightRun?
+local function TakeSavedRun(instanceID, dungeon)
+    local char = Addon.db.char
+    local saved = char.run
+    if not saved or saved.instanceID ~= instanceID or saved.dungeon.name ~= dungeon.name then return nil end
+    char.run = nil
+    return GetServerTime() - saved.savedAt <= KEEP_SECONDS and saved or nil
+end
+
+---Makes an instance the current run and shows it. The same dungeon goes on as it was, also after a
+---reload; another wing of the same instance starts over, with the window left as the player had it.
 ---@param instanceID integer
 ---@param mode string a value of Addon.enterModes
 local function StartRun(instanceID, mode)
@@ -56,19 +72,20 @@ local function StartRun(instanceID, mode)
         if before then
             open, minimized = before.open, before.minimized
         end
-        run = {
-            instanceID = instanceID,
-            dungeon = dungeon,
-            killed = {},
-            kills = {},
-            drops = {},
-            encounters = {},
-            current = NextBoss(dungeon, {}, 0) or 1,
-            open = open,
-            minimized = minimized,
-            listing = false,
-            away = false,
-        }
+        run = TakeSavedRun(instanceID, dungeon)
+            or {
+                instanceID = instanceID,
+                dungeon = dungeon,
+                killed = {},
+                kills = {},
+                drops = {},
+                encounters = {},
+                current = NextBoss(dungeon, {}, 0) or 1,
+                open = open,
+                minimized = minimized,
+                listing = false,
+                away = false,
+            }
     end
     if run then run.away = false end
     Addon:UpdateWindow()
@@ -167,7 +184,29 @@ local function OnEncounterEnd(_, encounterID, name, _difficulty, _size, success)
     Addon:SelectBoss(NextBoss(run.dungeon, run.killed, index) or index)
 end
 
+---The game says in chat that the player's dungeon was reset: the next time in is a new run.
+---@param _ string the event
+---@param text string
+local function OnSystemMessage(_, text)
+    local char = Addon.db.char
+    local old = run or char.run
+    if not old or Addon.IsSecret(text) then return end
+    if text ~= INSTANCE_RESET_SUCCESS:format(GetRealZoneText(old.instanceID)) then return end
+    run, char.run = nil, nil
+    Addon:UpdateWindow()
+end
+
+---The player logs out or reloads.
+local function SaveRun()
+    if not run then return end
+    run.savedAt = GetServerTime()
+    local char = Addon.db.char
+    char.run = run
+end
+
 function Addon:SetupRun()
+    self.db.RegisterCallback(self, "OnDatabaseShutdown", SaveRun)
+    self:RegisterEvent("CHAT_MSG_SYSTEM", OnSystemMessage)
     self:RegisterEvent("PLAYER_ENTERING_WORLD", OnEnteringWorld)
     self:RegisterEvent("ENCOUNTER_START", OnEncounterStart)
     self:RegisterEvent("ENCOUNTER_END", OnEncounterEnd)

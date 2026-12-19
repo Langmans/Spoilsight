@@ -20,6 +20,7 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 - What a killed boss dropped this run gets a green check and goes on top, the rest of its loot
   fades. Once the rolls are done it says who won. Point at it for every roll (Forever), and at a
   boss in the list for all its drops.
+- A run goes on after a `/reload` or a logout of up to an hour.
 - What is for you comes next. Dimmer is what you can use but does not suit your armor type or
   specs, dimmest what you cannot use at all; the tooltip says which. **All** / **For me** leaves
   those out.

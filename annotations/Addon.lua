@@ -48,6 +48,7 @@
 ---@field position SpoilsightPosition
 ---@field classCheck string the key of the class check (Core\Fit.lua)
 ---@field onlyMine boolean the window leaves out what is not for the player
+---@field portraits boolean the bosses' faces show
 ---@field style string the key of the window's style, or "auto" (UI\Style.lua)
 
 ---The window's top left corner, once the player has moved it.
@@ -119,6 +120,7 @@
 ---@field next Button
 ---@field minimize SpoilsightMinimizeButton
 ---@field style SpoilsightStyle
+---@field portrait SpoilsightPortrait
 ---@field close Button
 ---@field filter SpoilsightFilterButton
 ---@field chips SpoilsightSpecButton[]
@@ -137,6 +139,14 @@
 ---@field Row fun(row: SpoilsightRow)
 ---@field Chip fun(chip: SpoilsightSpecButton)
 ---@field Minimize fun(button: SpoilsightMinimizeButton, minimized: boolean) shows what a click does
+---@field Portrait fun(portrait: SpoilsightPortrait, isLarge: boolean) dresses one; the large one is beside the window
+---@field PlacePortrait fun(portrait: SpoilsightPortrait, height: number) hangs the large one beside a title line this high
+
+---A boss's face (UI\Portrait.lua).
+---@class SpoilsightPortrait: Button
+---@field face Texture
+---@field killed Texture
+---@field star Texture round the large one in the game's look
 
 ---@class SpoilsightFilterButton: Button
 
@@ -151,7 +161,8 @@
 ---@field slot Frame the item's icon and what a style draws round it
 ---@field icon Texture
 ---@field tick Texture the item dropped this run
----@field killed Texture the boss is dead
+---@field portrait SpoilsightPortrait
+---@field killed Texture the boss is dead, where it has no portrait
 ---@field name FontString
 ---@field detail FontString
 ---@field right FontString
@@ -171,6 +182,7 @@
 ---@field kills? number the kills the chance rests on
 
 ---@class AddonGlobal
+---@field displays table<integer, integer> the display ID per npc ID (UI\Portrait.lua)
 ---@field dev? AddonDevData
 
 ---@class AddonDevData

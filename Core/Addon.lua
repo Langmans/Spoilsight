@@ -32,13 +32,14 @@ local DEFAULTS = {
         },
         onEnter = "minimized", -- a value of Addon.enterModes (Core\Run.lua)
         style = "auto", -- or the key of a style in UI\Style.lua
+        portraits = true,
         position = {},
         classCheck = "builtin", -- a key of the checks in Core\Fit.lua
         onlyMine = false, -- the window leaves out what is not for the player
     },
     -- specs: the ticked ones, spec ID -> true; nil until the player ticks one (Core\Specs.lua).
     char = {},
-    global = {},
+    global = { displays = {} }, -- npc ID -> display ID, as the game said (UI\Portrait.lua)
 }
 
 function Addon:OnInitialize()

@@ -302,6 +302,20 @@ for the whole run, also after leaving and coming back.
   Era has an older loot history without encounters: no rolls there.
 - Kept in memory for the run, so a `/reload` loses it, like the kills.
 
+## Portraits
+
+`UI/Portrait.lua`, not checked in the game yet:
+
+- `SetPortraitTextureFromCreatureDisplayID` draws the face; both clients have
+  it. The sources know npc IDs, not display IDs.
+- A model nobody sees (`PlayerModel:SetCreature(npcID)`) says the display ID
+  once it is loaded (`OnModelLoaded`, `GetDisplayInfo`). One at a time, three
+  tries of 3 seconds each session. A found ID is kept in the saved data.
+- A boss without npc ID in the source has no portrait.
+- The game's look has the golden star of the challenge mode banner round the
+  one beside the window and the boss banner's ring round the small ones. ElvUI
+  and EllesmereUI get the square inside the round face.
+
 ## Position in the journal
 
 The journal does compute a live position in dungeons, through the waypoint

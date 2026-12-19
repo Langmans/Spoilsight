@@ -46,6 +46,7 @@ WindTools = nil
 ---What EllesmereUI hands a skin callback (SKINNING_API.md in its repository).
 ---@class EllesmereUISkin
 ---@field Shell fun(frame: Frame, opts: {noTopBar: boolean?}?)
+---@field Panel fun(frame: Frame)
 ---@field Button fun(button: Button)
 ---@field CloseButton fun(button: Button)
 ---@field PageButton fun(button: Button, arrow: string)

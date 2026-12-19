@@ -89,6 +89,7 @@ function Addon:GetOptionsTable()
                         end,
                     },
                     style = Addon:StyleOption(),
+                    portraits = Addon:PortraitOption(),
                     -- Only in a copy straight from the repository (Core\Dev.lua).
                     dev = Addon.DevOptions and Addon:DevOptions() or nil,
                 },

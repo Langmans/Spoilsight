@@ -81,6 +81,7 @@ local function DrawItem(row, item, run)
     end
     row.icon:SetTexture(icon)
     row.slot:Show()
+    row.portrait:Hide()
     row.killed:Hide()
     local chance = item.chance and Percent(item.chance) or ""
     row.right:SetText(Addon.IsThin(item.kills) and "|cff808080" .. chance .. "|r" or chance)
@@ -113,7 +114,9 @@ local function DrawBoss(row, index, run)
     row.name:SetTextColor(1, 0.82, 0)
     row.detail:SetText(drops and DropNames(drops) or boss.rare and L.RARE or "")
     row.slot:Hide()
-    row.killed:SetShown(run.killed[index] == true)
+    local killed = run.killed[index] == true
+    local hasPortrait = Addon.DrawPortrait(row.portrait, boss, killed)
+    row.killed:SetShown(killed and not hasPortrait)
     row.right:SetText("")
     row.open:Hide()
     row:SetAlpha(1)
@@ -221,6 +224,8 @@ local function CreateRow(frame, index)
     row.killed = row:CreateTexture(nil, "ARTWORK")
     row.killed:SetAllPoints(row.slot)
     row.killed:SetTexture(KILLED_ICON)
+    row.portrait = Addon.CreatePortrait("Frame", row)
+    row.portrait:SetAllPoints(row.slot)
 
     row.open = CreateFrame("Button", nil, row) --[[@as SpoilsightOpenButton]]
     row.open.row = row
@@ -251,6 +256,7 @@ local function CreateRow(frame, index)
     row:SetScript("OnEnter", OnRowEnter)
     row:SetScript("OnLeave", HideTooltip)
     frame.style.Row(row)
+    frame.style.Portrait(row.portrait, false)
     return row
 end
 
@@ -419,11 +425,14 @@ local function CreateWindow()
     frame.subtitle:SetWordWrap(false)
     frame.titleButton = CreateFrame("Button", nil, frame) --[[@as Button]]
     frame.titleButton:SetAllPoints(frame.title)
-    frame.titleButton:SetScript("OnClick", function()
-        local run = Addon:GetRun()
-        if run then OnTitleClick(run) end
-    end)
-    Draggable(frame, frame.titleButton)
+    frame.portrait = Addon.CreatePortrait("Button", frame)
+    for _, button in ipairs({ frame.titleButton, frame.portrait }) do
+        button:SetScript("OnClick", function()
+            local run = Addon:GetRun()
+            if run then OnTitleClick(run) end
+        end)
+        Draggable(frame, button)
+    end
 
     frame.footer = frame:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     frame.footer:SetPoint("BOTTOM", 0, PADDING)
@@ -431,6 +440,7 @@ local function CreateWindow()
     frame.chips = {}
     frame.filter = CreateFilter(frame)
     frame.style.Window(frame)
+    frame.style.Portrait(frame.portrait, true)
     return frame
 end
 
@@ -548,7 +558,16 @@ function Addon:UpdateWindow()
     frame.style.Minimize(frame.minimize, run.minimized)
     DrawFilter(frame, loot ~= nil and not run.minimized)
     local rowsHeight = DrawRows(frame, run, #items)
-    frame:SetHeight(2 * PADDING + (run.minimized and TITLE_HEIGHT or HEADER_HEIGHT) + rowsHeight)
+    local header = 2 * PADDING + (run.minimized and TITLE_HEIGHT or HEADER_HEIGHT)
+    frame:SetHeight(header + rowsHeight)
+    if run.listing then
+        frame.portrait:Hide()
+    else
+        Addon.DrawPortrait(frame.portrait, boss, run.killed[run.current] == true)
+        frame.style.PlacePortrait(frame.portrait, header)
+    end
+    -- The portrait stays on the screen too.
+    frame:SetClampRectInsets(frame.portrait:IsShown() and -header or 0, 0, 0, 0)
     frame:Show()
 end
 

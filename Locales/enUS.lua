@@ -18,6 +18,8 @@ L.STYLE = "Style"
 L.STYLE_DESC = "The look of the loot window. Automatic takes EllesmereUI's or ElvUI's when you use one of those."
 L.STYLE_AUTO = "Automatic"
 L.STYLE_GAME = "Game"
+L.PORTRAITS = "Boss portraits"
+L.PORTRAITS_DESC = "The face of the boss beside the window, and a small one by each boss in the list."
 
 L.FIT = "Class and specs"
 L.FIT_DESC =

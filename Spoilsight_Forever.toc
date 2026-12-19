@@ -13,6 +13,7 @@ embeds.xml
 Locales\enUS.lua
 Core\Core.xml
 Sources\Sources.xml
+UI\Portrait.lua
 UI\Style.lua
 UI\Window.lua
 #@debug@

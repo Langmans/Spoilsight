@@ -594,6 +594,32 @@ function NewClient(opts)
         OpenToCategory = noop,
     }
 
+    -- client.displays: the display ID per npc ID a model gets; the model says when it is loaded, and
+    -- nothing for an npc that is not in it. client.creatures: every npc ID asked for.
+    client.displays, client.creatures = {}, {}
+    function Region:SetCreature(npcID)
+        client.creatures[#client.creatures + 1] = npcID
+        self.displayID = client.displays[npcID]
+        if self.displayID and self.scripts.OnModelLoaded then self.scripts.OnModelLoaded(self) end
+    end
+    function Region:GetDisplayInfo()
+        return self.displayID
+    end
+    function Region:SetDesaturated(desaturated)
+        self.desaturated = desaturated
+    end
+    function Region:SetTexCoord(...)
+        self.texCoord = { ... }
+    end
+    function SetPortraitTextureFromCreatureDisplayID(texture, displayID)
+        texture.portrait = displayID
+    end
+    C_Texture = {
+        GetAtlasInfo = function(atlas)
+            return { atlas = atlas }
+        end,
+    }
+
     -- client.timers: pending C_Timer callbacks; client:advance runs the ones that come due.
     client.timers = {}
     C_Timer = {

@@ -15,8 +15,38 @@ local BACKDROP = {
     insets = { left = 3, right = 3, top = 3, bottom = 3 },
 }
 local ELVUI_MINIMIZE_SIZE = 14
+-- The star's points reach out of its ring: how much larger the star is than the face in it.
+local STAR, STAR_SCALE = "ChallengeMode-SpikeyStar", 200 / 104
+local STAR_INSET, STAR_GAP = 5, 12
+local RING, RING_WIDTH = "BossBanner-PortraitBorder", 2
+local SQUARE_GAP = 4
 
 local function Nothing() end
+
+---Hangs the portrait left of the title line, within a margin of its height.
+---@param portrait SpoilsightPortrait
+---@param height number the title line's
+---@param inset number
+---@param gap number between the portrait and the window
+---@return number size
+local function Place(portrait, height, inset, gap)
+    local size = height - 2 * inset
+    portrait:SetSize(size, size)
+    portrait:SetPoint("TOPRIGHT", portrait:GetParent(), "TOPLEFT", -gap, -inset)
+    return size
+end
+
+---@param portrait SpoilsightPortrait
+---@param height number
+local function PlaceSquare(portrait, height)
+    Place(portrait, height, 0, SQUARE_GAP)
+end
+
+---The square that fits in the round face.
+---@param face Texture
+local function CropToSquare(face)
+    face:SetTexCoord(0.15, 0.85, 0.15, 0.85)
+end
 
 ---@type SpoilsightStyle
 local game = {
@@ -34,6 +64,22 @@ local game = {
     Chip = Nothing,
     Minimize = function(button, minimized)
         button:SetNormalTexture("Interface\\Buttons\\" .. (minimized and "UI-PlusButton-Up" or "UI-MinusButton-Up"))
+    end,
+    -- The one by the window in a golden star, a small one in a thin ring.
+    Portrait = function(portrait, isLarge)
+        local frame = portrait:CreateTexture(nil, isLarge and "BACKGROUND" or "OVERLAY")
+        frame:SetAtlas(isLarge and STAR or RING)
+        if isLarge then
+            frame:SetPoint("CENTER")
+            portrait.star = frame
+        else
+            frame:SetPoint("TOPLEFT", -RING_WIDTH, RING_WIDTH)
+            frame:SetPoint("BOTTOMRIGHT", RING_WIDTH, -RING_WIDTH)
+        end
+    end,
+    PlacePortrait = function(portrait, height)
+        local size = Place(portrait, height, STAR_INSET, STAR_GAP) * STAR_SCALE
+        portrait.star:SetSize(size, size)
     end,
 }
 
@@ -97,6 +143,11 @@ local elvui = {
         local textures = Engine().Media.Textures
         button:SetNormalTexture(minimized and textures.PlusButton or textures.MinusButton)
     end,
+    Portrait = function(portrait)
+        ElvUISkin():HandleIcon(portrait.face, true)
+        CropToSquare(portrait.face)
+    end,
+    PlacePortrait = PlaceSquare,
 }
 
 ---EllesmereUI's skin functions, which it hands out at login and only with its skinning on.
@@ -143,6 +194,16 @@ local ellesmere = {
     Minimize = function(button, minimized)
         button.glyph:SetText(minimized and "+" or "-")
     end,
+    Portrait = function(portrait)
+        -- On a frame of its own behind the face: a panel hides what else is on its frame.
+        local panel = CreateFrame("Frame", nil, portrait)
+        panel:SetPoint("TOPLEFT", -1, 1)
+        panel:SetPoint("BOTTOMRIGHT", 1, -1)
+        panel:SetFrameLevel(math.max(0, portrait:GetFrameLevel() - 1))
+        EllesmereSkin().Panel(panel)
+        CropToSquare(portrait.face)
+    end,
+    PlacePortrait = PlaceSquare,
 }
 
 if EllesmereUI and EllesmereUI.RegisterSkin then

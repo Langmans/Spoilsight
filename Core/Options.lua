@@ -93,6 +93,7 @@ function Addon:GetOptionsTable()
                 },
             },
             sources = Addon:SourceOptions(),
+            fit = Addon:FitOptions(),
             profiles = ProfileOptions(),
         },
     }

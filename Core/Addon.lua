@@ -32,7 +32,11 @@ local DEFAULTS = {
         },
         onEnter = "minimized", -- a value of Addon.enterModes (Core\Run.lua)
         position = {},
+        classCheck = "builtin", -- a key of the checks in Core\Fit.lua
+        onlyMine = false, -- the window leaves out what is not for the player
     },
+    -- specs: the ticked ones, spec ID -> true; nil until the player ticks one (Core\Specs.lua).
+    char = {},
     global = {},
 }
 
@@ -46,11 +50,13 @@ function Addon:OnInitialize()
 end
 
 function Addon:OnEnable()
+    self:SetupFit()
     self:SetupRun()
 end
 
 ---Another profile's settings count from now on.
 function Addon:OnProfile()
     self:ForgetLoot()
+    self:ForgetFits()
     self:PlaceWindow()
 end

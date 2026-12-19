@@ -73,6 +73,14 @@ AtlasLoot = nil
 ---@type LootDBLuaLib?
 LootDBLua = nil
 
+---Unfit-1.0.
+---@class UnfitLib
+---@field IsItemUnusable fun(self: UnfitLib, item: number): boolean?
+
+---LibAppropriateItems-1.0.
+---@class LibAppropriateItems
+---@field IsAppropriate fun(self: LibAppropriateItems, item: number): boolean? true for the class's own armor, false for what it can wear too, nil for what it cannot
+
 ---@class SourceSeekLib
 ---@field GetDropChance fun(self: SourceSeekLib, itemID: number, kind: string, id: number): number?, number?, number? chance in percent, drops, samples
 

@@ -57,7 +57,8 @@ describe("the loot window", function()
             local client = newClient({ era = era }):enter(HALL_OF_THANES)
             assert.are.same({}, client.errors)
             assert.is_true(window():IsShown())
-            assert.are.equal("Faldrim Anvilmar", window().title:GetText())
+            -- Era has no Dungeon Journal: AtlasLoot's name for it.
+            assert.truthy(window().title:GetText():find(era and "^Faldrim %(AtlasLoot%)" or "^Faldrim Anvilmar"))
             assert.are.same({}, names())
             assert.is_false(window().subtitle:IsShown())
         end)
@@ -304,9 +305,6 @@ describe("the loot window", function()
         assert.are.same({ "item:270227", "LootDBLua: 8.4% (21 of 250 kills)" }, lines)
         rows[1].scripts.OnLeave(rows[1])
         assert.is_false(GameTooltip:IsShown())
-        wipe(lines)
-        rows[3].scripts.OnEnter(rows[3])
-        assert.are.same({ "item:252512" }, lines)
     end)
 
     it("names a rate source without kills plainly, and has no tooltip for a boss", function()
@@ -318,10 +316,10 @@ describe("the loot window", function()
         end
         local rows = window().rows
         rows[2].scripts.OnEnter(rows[2])
-        assert.are.same({ "AtlasLoot (Classic): 12.5%" }, lines)
+        assert.are.same({ "AtlasLoot (Classic): 12.5%", client.Addon.L.FIT_OTHER }, lines)
         click(window().titleButton)
         rows[2].scripts.OnEnter(rows[2])
-        assert.are.equal(1, #lines)
+        assert.are.equal(2, #lines)
     end)
 
     it("links an item on a modified click, and only then", function()
@@ -335,6 +333,88 @@ describe("the loot window", function()
         client.items[270227] = nil
         click(row)
         assert.are.equal(1, #client.linked)
+    end)
+
+    -- For a Paladin of 60 the choker is for them; the cloth, leather and mail can be worn too.
+    it("has what is for the player on top, and dims the rest", function()
+        local client = newClient()
+        client.items[271099] = { "Golemguard Plate", "Armor", "Plate", "INVTYPE_CHEST", 4, 4 }
+        client.items[252512] = { "Wand", "Weapon", "Wands", "INVTYPE_RANGEDRIGHT", 2, 19 }
+        client:slash("show " .. HALL_OF_THANES)
+        assert.are.same({ "Ephemeral Choker", "Golemguard Plate", "Aetherwisp Bracers", "Wand" }, names())
+        local rows = window().rows
+        assert.are.equal(1, rows[2].alpha)
+        assert.is_true(rows[3].alpha < 1 and rows[4].alpha < rows[3].alpha)
+        click(window().titleButton)
+        assert.are.equal(1, rows[3].alpha)
+    end)
+
+    it("leaves out the rest with the filter on For me", function()
+        local client = inDungeon()
+        local L = client.Addon.L
+        local filter = window().filter
+        assert.are.equal(L.ALL, filter:GetText())
+        click(filter)
+        assert.are.equal(L.FOR_ME, filter:GetText())
+        assert.are.same({ "Ephemeral Choker" }, names())
+        assert.is_true(client.Addon.db.profile.onlyMine)
+        client.items[270227] = { "Robe", "Armor", "Cloth", "INVTYPE_CHEST", 4, 1 }
+        client.Addon:ForgetFits()
+        assert.are.same({}, names())
+        assert.are.equal(L.NOTHING_FOR_YOU:format(4), window().footer:GetText())
+        -- The list of bosses and the single line have nothing to filter.
+        click(window().titleButton)
+        assert.is_false(filter:IsShown())
+        click(window().minimize)
+        assert.is_false(filter:IsShown())
+        filter.scripts.OnEnter(filter)
+        assert.are.equal(L.FILTER_DESC, GameTooltip:GetText())
+    end)
+
+    it("says on its single line how much there is for the player", function()
+        local client = inDungeon("minimized")
+        assert.are.equal("Faldrim Anvilmar: 1 for you", window().title:GetText())
+        client.items[271096] = { "Plate", "Armor", "Plate", "INVTYPE_CHEST", 4, 4 }
+        client:fire("SKILL_LINES_CHANGED"):advance(0.3)
+        assert.are.equal("Faldrim Anvilmar: 2 for you", window().title:GetText())
+    end)
+
+    it("has a button per spec, to count it or not", function()
+        local client = newClient()
+        client.specs, client.activeSpecs = { { 65, "Holy" }, { 66, "Protection" }, { 70, "Retribution" } }, { 3 }
+        client.items[270227][7] = { ITEM_MOD_INTELLECT_SHORT = 5 }
+        client:slash("show " .. HALL_OF_THANES)
+        local chips = window().chips
+        assert.are.equal(3, #chips)
+        assert.are.same({ 0.3, 1 }, { chips[1].alpha, chips[3].alpha })
+        assert.is_true(window().rows[1].alpha < 1)
+        chips[1].scripts.OnEnter(chips[1])
+        assert.are.equal("Holy", GameTooltip:GetText())
+        click(chips[1])
+        assert.are.equal(1, chips[1].alpha)
+        assert.are.equal(1, window().rows[1].alpha)
+        click(window().titleButton)
+        assert.is_false(chips[1]:IsShown())
+    end)
+
+    it("says in the tooltip why an item is not for the player", function()
+        local client = newClient()
+        client.items[252512] = { "Wand", "Weapon", "Wands", "INVTYPE_RANGEDRIGHT", 2, 19 }
+        client:slash("show " .. HALL_OF_THANES)
+        local L, lines = client.Addon.L, {}
+        GameTooltip.AddLine = function(_, line)
+            lines[#lines + 1] = line
+        end
+        local rows = window().rows
+        rows[3].scripts.OnEnter(rows[3])
+        rows[4].scripts.OnEnter(rows[4])
+        assert.are.same({ L.FIT_OTHER, L.FIT_NO }, lines)
+    end)
+
+    it("names only the type of a two-hander", function()
+        inDungeon()
+        click(window().next)
+        assert.are.equal("Staves", window().rows[1].detail:GetText())
     end)
 
     it("has a button to the journal on the items it knows", function()

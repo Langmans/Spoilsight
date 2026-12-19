@@ -9,6 +9,8 @@ local Addon = ns
 Addon:RegisterSource(Addon.sourceKinds.rate, {
     key = "sourceseek",
     name = "SourceSeekDB",
+    addon = "SourceSeekDB",
+    forever = true,
     priority = 1,
     IsAvailable = function()
         return type(SourceSeekDB) == "table" and type(SourceSeekDB.GetDropChance) == "function"

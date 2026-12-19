@@ -10,6 +10,7 @@ local _, ns = ...
 local Addon = ns
 
 local MODULE = "AtlasLootClassic_DungeonsAndRaids"
+local ADDON = Addon.isEra and "AtlasLootClassic" or "AtlasLoot Forever"
 
 ---@type table<number, SpoilsightFoundBoss>?
 local byNPC
@@ -105,6 +106,7 @@ end
 Addon:RegisterSource(Addon.sourceKinds.loot, {
     key = "atlasloot",
     name = "AtlasLoot",
+    addon = ADDON,
     priority = 2,
     IsAvailable = IsAvailable,
     GetBoss = function(npcID)
@@ -124,6 +126,7 @@ Addon:RegisterSource(Addon.sourceKinds.loot, {
 Addon:RegisterSource(Addon.sourceKinds.rate, {
     key = "atlasloot",
     name = "AtlasLoot (Classic)",
+    addon = ADDON,
     priority = 3,
     IsAvailable = IsAvailable,
     GetChance = function(npcID, itemID)

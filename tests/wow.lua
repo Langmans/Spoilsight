@@ -392,8 +392,11 @@ function NewClient(opts)
     function Region:GetScale()
         return 1
     end
+    function Region:SetAlpha(alpha)
+        self.alpha = alpha
+    end
     function Region:GetAlpha()
-        return 1
+        return self.alpha or 1
     end
     function Region:SetPoint(point, relativeTo, relativePoint, x, y)
         self.points[#self.points + 1] = { point, relativeTo, relativePoint, x, y }
@@ -495,10 +498,14 @@ function NewClient(opts)
             return itemID, item[2], item[3], item[4], 134440, item[5], item[6]
         end,
     }
-    function C_Item.GetItemStats(link)
+    -- A global on Era, in C_Item on Forever.
+    GetItemStats = function(link)
         for _, item in pairs(client.items) do
             if "[" .. item[1] .. "]" == link then return item[7] or {} end
         end
+    end
+    if not era then
+        C_Item.GetItemStats, GetItemStats = GetItemStats, nil
     end
     function C_Item.GetItemQualityColor()
         return 0, 0.44, 0.87, "ff0070dd"

@@ -64,6 +64,8 @@ end
 Addon:RegisterSource(Addon.sourceKinds.loot, {
     key = "fdj",
     name = "Dungeon Journal",
+    addon = "Exehn's Dungeon Journal",
+    forever = true,
     priority = 1,
     IsAvailable = function()
         return Journal() ~= nil

@@ -74,13 +74,13 @@ describe("the dev screenshots", function()
         client:enter(3065):advance(3)
         local window = _G[TOC_NAME .. "Window"]
         local shots = client.Addon.db.global.dev.shots
+        -- Not while an item is still loading.
+        assert.are.same({}, shots)
+        client.items[252512] = { "Helm", "Armor", "Leather", "INVTYPE_HEAD", 4, 2 }
+        client:fire("GET_ITEM_INFO_RECEIVED", 252512, true):advance(3)
         assert.are.same({ ["minimized window"] = true }, shots)
         window.titleButton.scripts.OnClick(window.titleButton)
         client:advance(3)
-        -- Not while a name is still loading.
-        assert.is_nil(shots["boss loot"])
-        client.items[252512] = { "Helm", "Armor", "Leather", "INVTYPE_HEAD", 4, 2 }
-        client:fire("GET_ITEM_INFO_RECEIVED", 252512, true):advance(3)
         assert.is_true(shots["boss loot"])
         window.titleButton.scripts.OnClick(window.titleButton)
         assert.is_true(shots["boss list"])

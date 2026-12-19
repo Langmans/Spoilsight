@@ -283,23 +283,57 @@ describe("the sources' options", function()
         return LibStub("AceConfigRegistry-3.0"):GetOptionsTable(TOC_NAME, "dialog", "test-1").args.sources.args[kind]
     end
 
-    it("have a checkbox per source, greyed out when its addon is not installed", function()
+    it("have a checkbox per installed source", function()
         clientWith({ atlasloot = true })
         local loot = group("loot").args
-        assert.is_true(loot.fdj.disabled())
-        assert.are.equal(LibStub("AceLocale-3.0"):GetLocale(TOC_NAME).SOURCE_MISSING, loot.fdj.desc())
-        assert.is_false(loot.atlasloot.disabled())
-        assert.is_nil(loot.atlasloot.desc())
         assert.is_true(loot.atlasloot.get())
         loot.atlasloot.set({}, false)
         assert.is_false(group("loot").args.atlasloot.get())
     end)
 
+    it("have the sources to install below the others: grey, unticked, with what to look for", function()
+        local client = clientWith({ atlasloot = true, lootdb = true })
+        local L = client.Addon.L
+        local loot, rate = group("loot").args, group("rate").args
+        assert.is_true(loot.fdj.disabled)
+        assert.is_false(loot.fdj.get())
+        assert.are.equal("Dungeon Journal " .. L.SOURCE_MISSING, loot.fdj.name)
+        assert.are.equal(L.SOURCE_INSTALL:format("Exehn's Dungeon Journal"), loot.fdj.desc)
+        assert.is_true(loot.fdj.order > loot.atlasloot.order)
+        assert.is_nil(loot.fdjUp)
+        assert.is_nil(loot.fdjDown)
+        assert.is_true(rate.sourceseek.order > rate.atlasloot.order)
+        -- The only one there is has nowhere to go.
+        assert.is_true(loot.atlaslootUp.disabled)
+        assert.is_true(loot.atlaslootDown.disabled)
+    end)
+
+    it("leave out what there is only for Forever on Era", function()
+        if not TOCS.era then return end
+        clientWith({}, { era = true })
+        assert.is_nil(group("loot").args.fdj)
+        assert.is_nil(group("rate").args.sourceseek)
+        assert.is_truthy(group("loot").args.atlasloot)
+    end)
+
+    it("move past a source that is not installed", function()
+        local addon = clientWith({ atlasloot = true, sourceseek = true }).Addon
+        group("rate").args.atlaslootUp.func()
+        local keys = {}
+        for i, source in ipairs(addon:GetSources("rate")) do
+            keys[i] = source.key
+        end
+        assert.are.same({ "atlasloot", "lootdb", "sourceseek" }, keys)
+        assert.is_true(group("rate").args.atlaslootUp.disabled)
+        addon:MoveSource("rate", "atlasloot", -1)
+        assert.are.equal("atlasloot", addon:GetSources("rate")[1].key)
+    end)
+
     it("move a source up or down, and not past either end", function()
-        local addon = clientWith({}).Addon
+        local addon = clientWith({ fdj = true, atlasloot = true }).Addon
         local loot = group("loot").args
-        assert.is_true(loot.fdjUp.disabled())
-        assert.is_true(loot.atlaslootDown.disabled())
+        assert.is_true(loot.fdjUp.disabled)
+        assert.is_true(loot.atlaslootDown.disabled)
         loot.atlaslootUp.func()
         assert.are.equal("atlasloot", addon:GetSources("loot")[1].key)
         local moved = group("loot").args

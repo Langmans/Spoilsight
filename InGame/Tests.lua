@@ -25,6 +25,21 @@ function Tests:CallsExist()
     Exists(C_Item.GetItemQualityColor)
     Exists(IsModifiedClick)
     Exists(HandleModifiedItemClick)
+    ---@diagnostic disable-next-line: wrong-flavor-api
+    Exists(C_Item.GetItemStats or GetItemStats)
+    Exists(C_EventUtils.IsEventValid)
+    Exists(ITEM_CLASSES_ALLOWED)
+    ---@diagnostic disable-next-line: wrong-flavor-api
+    Exists(GetNumSpecializations or GetNumTalentTabs)
+end
+
+-- The fourth value is the hex code, not an alpha to pass on to SetTextColor.
+function Tests:QualityColorEndsInHex()
+    AreEqual("string", type((select(4, C_Item.GetItemQualityColor(3)))))
+end
+
+function Tests:SpecsAreKnown()
+    Exists(Addon:GetSpecs()[1])
 end
 
 function Tests:SavedDataIsLoaded()

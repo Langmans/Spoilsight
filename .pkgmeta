@@ -57,6 +57,7 @@ ignore:
   - coverage
   - docs
   - InGame
+  - media
   - tests
   - addon-dev-1.rockspec
   - stylua.toml

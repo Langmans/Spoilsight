@@ -6,19 +6,29 @@
 ![WoW Classic Era](https://img.shields.io/badge/WoW-Classic%20Era%20(11509)-c79c6e)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Shows the loot of the dungeon you are in, boss by boss, with the drop chances.
+Shows the loot of the dungeon you are in, boss by boss, with the drop chances and what is for you.
+
+![The loot window three ways: a boss's loot with the drop chances, what is for the player on top and the rest dimmed; the list of bosses with the killed ones ticked off; and the single line it starts as](media/window.svg)
 
 ## Use
 
-- On entering a dungeon a line with the first boss shows. Click it for the loot, click the boss's
+- On entering a dungeon a line shows with the first boss and how much it has for you. Click it for the loot, click the boss's
   name for the list of bosses, or step through them with the arrows.
 - On a pull it moves to that boss. When the boss dies it is ticked off and the next one shows.
+- What is for you is on top. Dimmer is what you can use but does not suit your armor type or
+  specs, dimmest what you cannot use at all; the tooltip says which. **All** / **For me** leaves
+  those out.
+- The icons beside it are your specs. The active ones count, both with dual spec; click one to
+  count it or not.
 - The book next to an item opens the Dungeon Journal there. Shift-click links an item.
 - A chance in grey rests on fewer than 20 kills. The tooltip says which source it is from.
 - `/spoil show` shows or hides the window, `/spoil show 389` that of any instance by its ID.
-  `/spoil options` has what happens on entering, and which sources are asked in what order.
+  `/spoil options` has what happens on entering, which sources are asked in what order, the specs,
+  and the class check: the built-in one, or Unfit or LibAppropriateItems when an addon of yours
+  brings it.
 
-Spoilsight has no loot data of its own. It needs at least one of these:
+Spoilsight has no loot data of its own. It needs at least one of these with loot; the Sources page
+shows the ones you do not have in grey:
 
 | Addon | Loot | Drop chances |
 |---|---|---|

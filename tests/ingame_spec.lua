@@ -38,11 +38,13 @@ describe("the in-game tests", function()
         it("run at login, and all pass on the test client: " .. client, function()
             local unit = FakeWoWUnit()
             _G.WoWUnit = unit
-            NewClient({ dev = true, era = era }):login()
+            local game = NewClient({ dev = true, era = era })
+            game.specs, game.talentTabs = { { 65, "Holy" } }, { "Holy" }
+            game:login()
             assert.are.equal(1, #unit.groups)
             assert.are.equal(TOC_NAME, unit.groups[1].name)
             assert.are.same({ "PLAYER_LOGIN" }, unit.groups[1].events)
-            assert.are.equal(2, #unit.groups[1].tests)
+            assert.are.equal(4, #unit.groups[1].tests)
             for _, test in ipairs(unit.groups[1].tests) do
                 local ok, err = pcall(test.run)
                 assert(ok, test.name .. ": " .. tostring(err))

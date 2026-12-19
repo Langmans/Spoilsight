@@ -9,6 +9,7 @@ local L = Addon.L
 
 local WIDTH, PADDING = 300, 6
 local TITLE_HEIGHT, HEADER_HEIGHT, ROW_HEIGHT, FOOTER_HEIGHT = 22, 38, 30, 18
+local CHIP_SIZE = 14
 local MAX_ROWS, SCROLL_STEP = 10, 3
 local REDRAW_DELAY = 0.2 -- seconds to gather the item names that come in together
 local ARMOR, MISCELLANEOUS = 4, 0 -- item class and subclass IDs
@@ -20,6 +21,12 @@ local BACKDROP = {
     edgeSize = 14,
     insets = { left = 3, right = 3, top = 3, bottom = 3 },
 }
+
+---How bright a row is, by how its item fits.
+---@type table<string, number>
+local fitAlpha = { mine = 1, other = 0.6, no = 0.35 }
+---The fits in the order the list has them.
+local fitOrder = { Addon.fits.mine, Addon.fits.other, Addon.fits.no }
 
 ---@type SpoilsightWindow?
 local window
@@ -42,7 +49,8 @@ local function Describe(itemID)
     local _, _, subtype, equipLoc, icon, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
     ---@type string?
     local slot = _G[equipLoc]
-    if not slot or slot == "" then return subtype, icon end
+    -- A two-hander's type says so itself: "Two-Handed Axes", "Staves".
+    if not slot or slot == "" or equipLoc == "INVTYPE_2HWEAPON" then return subtype, icon end
     if classID == ARMOR and subclassID == MISCELLANEOUS then return slot, icon end
     return slot .. ", " .. subtype, icon
 end
@@ -60,7 +68,6 @@ local function DrawItem(row, item)
     else
         row.name:SetText(L.LOADING)
         row.name:SetTextColor(0.5, 0.5, 0.5)
-        row.window.waiting = true
     end
     row.detail:SetText(detail)
     row.icon:SetTexture(icon)
@@ -68,6 +75,7 @@ local function DrawItem(row, item)
     local chance = item.chance and Percent(item.chance) or ""
     row.right:SetText(Addon.IsThin(item.kills) and "|cff808080" .. chance .. "|r" or chance)
     row.open:SetShown(item.opener ~= nil)
+    row:SetAlpha(fitAlpha[Addon:GetFit(item.itemID)])
 end
 
 ---@param row SpoilsightRow
@@ -83,6 +91,7 @@ local function DrawBoss(row, index, boss, killed)
     row.icon:SetShown(killed)
     row.right:SetText("")
     row.open:Hide()
+    row:SetAlpha(1)
 end
 
 ---@param row SpoilsightRow
@@ -107,6 +116,21 @@ local function OnRowEnter(row)
         if item.drops and item.kills then line = line .. " " .. L.OF_KILLS:format(item.drops, item.kills) end
         GameTooltip:AddLine(line, 0.6, 0.8, 1)
     end
+    local fit = Addon:GetFit(item.itemID)
+    if fit ~= Addon.fits.mine then
+        GameTooltip:AddLine(fit == Addon.fits.no and L.FIT_NO or L.FIT_OTHER, 1, 0.5, 0.25, true)
+    end
+    GameTooltip:Show()
+end
+
+---A one-line tooltip on a button, with what it does below.
+---@param button Frame
+---@param title string
+---@param line string?
+local function ShowHint(button, title, line)
+    GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
+    GameTooltip:SetText(title)
+    if line then GameTooltip:AddLine(line, 1, 1, 1) end
     GameTooltip:Show()
 end
 
@@ -116,9 +140,7 @@ end
 
 ---@param button SpoilsightOpenButton
 local function OnOpenEnter(button)
-    GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
-    GameTooltip:SetText(L.OPEN_ITEM)
-    GameTooltip:Show()
+    ShowHint(button, L.OPEN_ITEM)
 end
 
 ---@param button SpoilsightOpenButton
@@ -132,7 +154,6 @@ end
 ---@return SpoilsightRow
 local function CreateRow(frame, index)
     local row = CreateFrame("Button", nil, frame) --[[@as SpoilsightRow]]
-    row.window = frame
     row:SetHeight(ROW_HEIGHT)
     local top = -(PADDING + HEADER_HEIGHT + (index - 1) * ROW_HEIGHT)
     row:SetPoint("TOPLEFT", frame, "TOPLEFT", PADDING, top)
@@ -228,6 +249,66 @@ local function Draggable(frame, handle)
     end)
 end
 
+---The button that switches between everything and what is for the player.
+---@param frame SpoilsightWindow
+---@return SpoilsightFilterButton
+local function CreateFilter(frame)
+    local filter = CreateFrame("Button", nil, frame) --[[@as SpoilsightFilterButton]]
+    filter:SetSize(46, 16)
+    filter:SetPoint("TOPRIGHT", -PADDING - 4, -PADDING - TITLE_HEIGHT + 1)
+    filter:SetNormalFontObject("GameFontHighlightSmall")
+    filter:SetHighlightFontObject("GameFontNormalSmall")
+    filter:SetScript("OnClick", function()
+        local profile = Addon.db.profile
+        profile.onlyMine = not profile.onlyMine
+        offset = 0
+        Addon:UpdateWindow()
+    end)
+    filter:SetScript("OnEnter", function()
+        ShowHint(filter, L.FILTER_DESC)
+    end)
+    filter:SetScript("OnLeave", HideTooltip)
+    return filter
+end
+
+---A spec's button, left of the filter; the first spec ends up leftmost.
+---@param frame SpoilsightWindow
+---@param place integer counted from the filter
+---@param spec SpoilsightSpec
+---@return SpoilsightSpecButton
+local function CreateChip(frame, place, spec)
+    local chip = CreateFrame("Button", nil, frame) --[[@as SpoilsightSpecButton]]
+    chip.spec = spec
+    chip:SetSize(CHIP_SIZE, CHIP_SIZE)
+    chip:SetPoint("RIGHT", frame.filter, "LEFT", -4 - (place - 1) * (CHIP_SIZE + 3), 0)
+    chip:SetNormalTexture(spec.icon)
+    chip:SetScript("OnClick", function()
+        Addon:SetSpecOn(spec.id, not Addon:IsSpecOn(spec))
+    end)
+    chip:SetScript("OnEnter", function()
+        ShowHint(chip, spec.name, L.SPEC_DESC)
+    end)
+    chip:SetScript("OnLeave", HideTooltip)
+    return chip
+end
+
+---Draws the filter and the spec buttons, which only go with a list of loot.
+---@param frame SpoilsightWindow
+---@param shown boolean
+local function DrawFilter(frame, shown)
+    frame.filter:SetShown(shown)
+    frame.filter:SetText(Addon.db.profile.onlyMine and L.FOR_ME or L.ALL)
+    local specs = Addon:GetSpecs()
+    -- A long dungeon name ends before the first spec.
+    frame.subtitle:SetPoint("RIGHT", frame.filter, "LEFT", -4 - #specs * (CHIP_SIZE + 3), 0)
+    for i, spec in ipairs(specs) do
+        local chip = frame.chips[i] or CreateChip(frame, #specs - i + 1, spec)
+        frame.chips[i] = chip
+        chip:SetAlpha(Addon:IsSpecOn(spec) and 1 or 0.3)
+        chip:SetShown(shown)
+    end
+end
+
 ---@return SpoilsightWindow
 local function CreateWindow()
     local frame = CreateFrame("Frame", Addon.Global("Window"), UIParent, "BackdropTemplate") --[[@as SpoilsightWindow]]
@@ -273,6 +354,8 @@ local function CreateWindow()
     frame.title:SetWordWrap(false)
     frame.subtitle = frame:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     frame.subtitle:SetPoint("TOPLEFT", frame.title, "BOTTOMLEFT", 0, -3)
+    frame.subtitle:SetJustifyH("LEFT")
+    frame.subtitle:SetWordWrap(false)
     frame.titleButton = CreateFrame("Button", nil, frame) --[[@as Button]]
     frame.titleButton:SetAllPoints(frame.title)
     frame.titleButton:SetScript("OnClick", function()
@@ -284,16 +367,55 @@ local function CreateWindow()
     frame.footer = frame:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     frame.footer:SetPoint("BOTTOM", 0, PADDING)
     frame.rows = {}
+    frame.chips = {}
+    frame.filter = CreateFilter(frame)
     return frame
+end
+
+---The items the list shows: what is for the player first, the rest after it or left out.
+---@type SpoilsightLootItem[]
+local listed = {}
+
+---Fills `listed` from a boss's items, and notes whether the game still loads one.
+---@param frame SpoilsightWindow
+---@param items SpoilsightLootItem[]
+---@return integer mine how many are for the player
+local function ListItems(frame, items)
+    wipe(listed)
+    local mine = 0
+    for _, fit in ipairs(fitOrder) do
+        if fit == Addon.fits.mine or not Addon.db.profile.onlyMine then
+            for _, item in ipairs(items) do
+                local itemFit, isKnown = Addon:GetFit(item.itemID)
+                if not isKnown then frame.waiting = true end
+                if itemFit == fit then listed[#listed + 1] = item end
+            end
+        end
+        if fit == Addon.fits.mine then mine = #listed end
+    end
+    return mine
+end
+
+---What the footer says: where a long list is, or why it is empty.
+---@param run SpoilsightRun
+---@param total integer the boss's items, for the player or not
+---@param count integer
+---@param shown integer
+---@return string?
+local function FooterText(run, total, count, shown)
+    if run.minimized then return nil end
+    if count > shown then return L.SCROLLED:format(offset + 1, offset + shown, count) end
+    if count > 0 then return nil end
+    return total > 0 and L.NOTHING_FOR_YOU:format(total) or L.NO_LOOT
 end
 
 ---Draws the rows the list is scrolled to, and the footer with where that is.
 ---@param frame SpoilsightWindow
 ---@param run SpoilsightRun
----@param items SpoilsightLootItem[]
+---@param total integer the boss's items, for the player or not
 ---@return integer height of the rows and the footer
-local function DrawRows(frame, run, items)
-    local count = run.minimized and 0 or run.listing and #run.dungeon.bosses or #items
+local function DrawRows(frame, run, total)
+    local count = run.minimized and 0 or run.listing and #run.dungeon.bosses or #listed
     offset = math.max(0, math.min(offset, count - MAX_ROWS))
     local shown = math.min(count, MAX_ROWS)
     for i = 1, shown do
@@ -303,17 +425,16 @@ local function DrawRows(frame, run, items)
         if run.listing then
             DrawBoss(row, index, run.dungeon.bosses[index], run.killed[index] == true)
         else
-            DrawItem(row, items[index])
+            DrawItem(row, listed[index])
         end
         row:Show()
     end
     for i = shown + 1, #frame.rows do
         frame.rows[i]:Hide()
     end
-    local footer = not run.minimized
-        and (count == 0 and L.NO_LOOT or count > shown and L.SCROLLED:format(offset + 1, offset + shown, count))
+    local footer = FooterText(run, total, count, shown)
     frame.footer:SetText(footer or "")
-    frame.footer:SetShown(footer and true or false)
+    frame.footer:SetShown(footer ~= nil)
     return shown * ROW_HEIGHT + (footer and FOOTER_HEIGHT or 0)
 end
 
@@ -340,9 +461,11 @@ function Addon:UpdateWindow()
     if list ~= drawn then
         drawn, offset = list, 0
     end
-    -- The loot is only asked for when it shows: the first time may load a whole addon.
-    local loot = not run.minimized and not run.listing and self:GetBossLoot(boss.key) or nil
-    frame.title:SetText(list)
+    local loot = not run.listing and self:GetBossLoot(boss.key) or nil
+    local items = loot and loot.items or NO_ITEMS
+    frame.waiting = false
+    local mine = ListItems(frame, items)
+    frame.title:SetText(run.minimized and mine > 0 and L.FOR_YOU:format(list, mine) or list)
     if run.listing then
         local killed = 0
         for _ in pairs(run.killed) do
@@ -355,21 +478,26 @@ function Addon:UpdateWindow()
     end
     frame.subtitle:SetShown(not run.minimized)
     frame.minimize:SetNormalTexture(BUTTONS .. (run.minimized and "UI-PlusButton-Up" or "UI-MinusButton-Up"))
-    frame.waiting = false
-    local rowsHeight = DrawRows(frame, run, loot and loot.items or NO_ITEMS)
+    DrawFilter(frame, loot ~= nil and not run.minimized)
+    local rowsHeight = DrawRows(frame, run, #items)
     frame:SetHeight(2 * PADDING + (run.minimized and TITLE_HEIGHT or HEADER_HEIGHT) + rowsHeight)
     frame:Show()
 end
 
----The game has an item's name now: draws again soon, once for all that come in together.
----@param _ string the event
----@param _itemID number
----@param success boolean?
-function Addon:OnItemInfo(_, _itemID, success)
-    if not success or redrawing or not window or not window.waiting then return end
+---Draws the window again soon, once for all that changes together.
+function Addon:QueueWindow()
+    if redrawing or not window then return end
     redrawing = true
     C_Timer.After(REDRAW_DELAY, function()
         redrawing = false
         self:UpdateWindow()
     end)
+end
+
+---The game has an item's data now.
+---@param _ string the event
+---@param _itemID number
+---@param success boolean?
+function Addon:OnItemInfo(_, _itemID, success)
+    if success and window and window.waiting then self:QueueWindow() end
 end

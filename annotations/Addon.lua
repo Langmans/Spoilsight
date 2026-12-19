@@ -9,9 +9,36 @@
 ---@field db AddonDB
 ---@field DevOptions? fun(self: Addon): table only in a copy straight from the repository
 ---@field sourceKinds { loot: "loot", rate: "rate" }
+---@field fits { mine: "mine", other: "other", no: "no" }
 ---@field enterModes { minimized: "minimized", open: "open", closed: "closed" }
 
+---A spec of the player's class (Core\Specs.lua).
+---@class SpoilsightSpec
+---@field id integer the game's, or on Era the one Forever has for that tree
+---@field index integer its place in the game's list
+---@field name string
+---@field icon number
+---@field wants table<string, true> the stats that suit it
+---@field shield? boolean it uses a shield
+
+---Spec ID, the kind of spec, and whether it uses a shield.
+---@class SpoilsightSpecData
+---@field [1] integer
+---@field [2] string
+---@field [3]? boolean
+
+---One of the class checks to choose from (Core\Fit.lua).
+---@class SpoilsightClassCheck
+---@field key string saved in the settings
+---@field name string
+---@field library? string the LibStub library it needs
+---@field Check fun(itemID: number, builtIn: boolean?): boolean? true for the class's own kind, false for what it can use too, nil for what it cannot
+
+---@class AddonChar
+---@field specs? table<integer, true> the specs the player ticked
+
 ---@class AddonDB: AceDBObject-3.0
+---@field char AddonChar
 ---@field profile AddonProfile
 ---@field global AddonGlobal
 
@@ -19,6 +46,8 @@
 ---@field sources table<string, SpoilsightSourceSettings> per kind of source
 ---@field onEnter string what the window does on entering a dungeon, a value of Addon.enterModes
 ---@field position SpoilsightPosition
+---@field classCheck string the key of the class check (Core\Fit.lua)
+---@field onlyMine boolean the window leaves out what is not for the player
 
 ---The window's top left corner, once the player has moved it.
 ---@class SpoilsightPosition
@@ -33,6 +62,8 @@
 ---@class SpoilsightSource
 ---@field key string saved in the settings
 ---@field name string shown in the options
+---@field addon string what its addon is called on CurseForge, for who does not have it
+---@field forever? boolean its addon is only there for Forever
 ---@field priority integer the default order, lowest first
 ---@field IsAvailable fun(): boolean its addon is loaded and has its data
 ---@field GetBoss? fun(key: number|string): SpoilsightFoundBoss? a loot source: the boss's items
@@ -84,12 +115,19 @@
 ---@field next Button
 ---@field minimize Button
 ---@field close Button
+---@field filter SpoilsightFilterButton
+---@field chips SpoilsightSpecButton[]
 ---@field rows SpoilsightRow[]
----@field waiting boolean an item's name is still loading
+---@field waiting boolean the game still loads an item
+
+---@class SpoilsightFilterButton: Button
+
+---A spec to count or not.
+---@class SpoilsightSpecButton: Button
+---@field spec SpoilsightSpec
 
 ---A line of the window: an item or a boss.
 ---@class SpoilsightRow: Button
----@field window SpoilsightWindow
 ---@field item? SpoilsightLootItem
 ---@field boss? integer
 ---@field icon Texture

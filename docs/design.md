@@ -174,8 +174,11 @@ on its own design.
 
 ## Class check: adapter behind an option
 
-Option **Class check**: Built-in / Unfit-1.0 / LibAppropriateItems-1.0 /
-tooltip scan. Falls back to built-in when the chosen library is not loaded.
+Option **Class check**: Built-in / Unfit-1.0 / LibAppropriateItems-1.0
+(`Core/Fit.lua`). Falls back to built-in when the chosen library is not loaded
+or fails, and for relics and thrown weapons. A "Classes:" line in the tooltip
+goes before any of them (Forever only: Era has no `C_TooltipInfo`). Recipes are
+for who has the profession.
 The three-level result: **for you** / **wearable, not your armor type** /
 **can't use**.
 
@@ -244,17 +247,15 @@ so only ideas are taken.
   missing. Forever has no native Encounter Journal (0 tiers), and the item
   spec data lives there. Raccoon is no help: it only reads the Encounter
   Journal and has no spec logic of its own.
-- The player's specs, so: the talent trees (`GetNumTalentTabs`,
-  `GetTalentTabInfo`) if Forever has them (the second probe asks), else ticked
-  by hand.
-- Filter: one chip per spec of the class; the two dual-spec specs on by default.
-- Spec fit, first source that knows: Pawn scales per spec (if loaded) →
-  built-in mapping of item stats and armour/weapon type to specs.
-- Era: spec APIs not checked; fall back to Pawn or the built-in mapping with
-  specs ticked by hand.
-- Tooltip scanning tells nothing about specs. Only use it as a fallback adapter
-  for "Classes:" lines and red text, via `C_TooltipInfo.GetItemByID` (present
-  on Forever).
+- The player's specs, so (`Core/Specs.lua`): Forever's API dump has
+  `GetNumSpecializations`, `C_SpecializationInfo` and the spec groups; Era has
+  the talent trees (`GetNumTalentTabs`, `GetTalentTabInfo`).
+- One chip per spec of the class. The active spec of each spec group counts
+  until the player ticks one; on Era all do. Ticks are saved per character.
+- Spec fit goes by the item's stats: it suits a spec when it has a stat that
+  spec wants, or none that tells specs apart (stamina, armour). Shields only
+  suit the specs that use one. Pawn's scales could go before this later.
+- Tooltip scanning tells nothing about specs, only about classes.
 
 ## Trigger
 

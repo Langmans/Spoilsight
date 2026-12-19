@@ -27,10 +27,12 @@ function Addon:ForgetLoot()
     self:UpdateWindow()
 end
 
----Adds a source. `priority` gives the default order, lowest first.
+---Adds a source. `priority` gives the default order, lowest first. On Era, one whose addon is only
+---there for Forever is left out.
 ---@param kind string a value of Addon.sourceKinds
 ---@param source SpoilsightSource
 function Addon:RegisterSource(kind, source)
+    if source.forever and Addon.isEra then return end
     local list = registered[kind]
     list[#list + 1] = source
     wipe(cache)
@@ -92,23 +94,6 @@ function Addon:SetSourceOn(kind, key, on)
     self:ForgetLoot()
 end
 
----Moves a source one place up (-1) or down (+1) in the order; the whole order is saved.
----@param kind string
----@param key string
----@param step integer
-function Addon:MoveSource(kind, key, step)
-    local order, from = {}, nil
-    for i, source in ipairs(self:GetSources(kind)) do
-        order[i] = source.key
-        if source.key == key then from = i end
-    end
-    if not from then return end
-    local to = from + step
-    order[from], order[to] = order[to], order[from]
-    Settings(kind).order = order
-    self:ForgetLoot()
-end
-
 -- Every call into a source is in a pcall, so a source whose addon changed is left out with a line in
 -- the log rather than breaking the window.
 
@@ -126,6 +111,28 @@ local function IsAvailable(source)
     local ok, available = pcall(source.IsAvailable)
     if not ok then Failed(source, "IsAvailable", available) end
     return ok and available == true
+end
+
+---Moves a source one place up (-1) or down (+1) in the order, past those that are not installed;
+---the whole order is saved.
+---@param kind string
+---@param key string
+---@param step integer
+function Addon:MoveSource(kind, key, step)
+    local sources = self:GetSources(kind)
+    local order, from = {}, nil
+    for i, source in ipairs(sources) do
+        order[i] = source.key
+        if source.key == key then from = i end
+    end
+    local to = from and from + step
+    while to and sources[to] and not IsAvailable(sources[to]) do
+        to = to + step
+    end
+    if not from or not sources[to] then return end
+    order[from], order[to] = order[to], order[from]
+    Settings(kind).order = order
+    self:ForgetLoot()
 end
 
 ---A boss as a loot source knows it, when the answer has the right shape.
@@ -192,8 +199,27 @@ local function AddChances(npcID, items)
     end
 end
 
----The options of one kind of source: per source a checkbox (greyed out when its addon is not
----installed) and buttons to move it up or down the order.
+---A source whose addon is not installed: greyed out, with what to look for.
+---@param source SpoilsightSource
+---@param order integer
+---@return table
+local function MissingOption(source, order)
+    local L = Addon.L
+    return {
+        type = "toggle",
+        name = source.name .. " " .. L.SOURCE_MISSING,
+        desc = L.SOURCE_INSTALL:format(source.addon),
+        order = order,
+        width = "full",
+        disabled = true,
+        get = function()
+            return false
+        end,
+    }
+end
+
+---The options of one kind of source: per installed source a checkbox and buttons to move it up or
+---down the order, and below those the ones the player could install.
 ---@param kind string
 ---@param name string
 ---@param order integer
@@ -201,20 +227,22 @@ end
 local function KindOptions(kind, name, order)
     local L = Addon.L
     local args = {}
-    local sources = Addon:GetSources(kind)
+    ---@type SpoilsightSource[]
+    local sources = {}
+    for i, source in ipairs(Addon:GetSources(kind)) do
+        if IsAvailable(source) then
+            sources[#sources + 1] = source
+        else
+            args[source.key] = MissingOption(source, 100 + i)
+        end
+    end
     for i, source in ipairs(sources) do
         local key = source.key
         args[key] = {
             type = "toggle",
             name = source.name,
-            desc = function()
-                return not IsAvailable(source) and L.SOURCE_MISSING or nil
-            end,
             order = i * 3,
             width = 1.4,
-            disabled = function()
-                return not IsAvailable(source)
-            end,
             get = function()
                 return Addon:IsSourceOn(kind, key)
             end,
@@ -229,9 +257,7 @@ local function KindOptions(kind, name, order)
             name = L.MOVE_UP,
             order = i * 3 + 1,
             width = 0.5,
-            disabled = function()
-                return i == 1
-            end,
+            disabled = i == 1,
             func = function()
                 Addon:MoveSource(kind, key, -1)
             end,
@@ -241,9 +267,7 @@ local function KindOptions(kind, name, order)
             name = L.MOVE_DOWN,
             order = i * 3 + 2,
             width = 0.5,
-            disabled = function()
-                return i == #sources
-            end,
+            disabled = i == #sources,
             func = function()
                 Addon:MoveSource(kind, key, 1)
             end,

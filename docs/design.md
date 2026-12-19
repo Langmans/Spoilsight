@@ -358,7 +358,21 @@ Automatic takes the first one there is, missing ones are grey at the end.
 | GearDelta | not found | Forever | `GearDelta.Model:CompareItem(link)`, internal: current, second and planned spec |
 
 Each has an adapter in `Upgrades/` that calls `Addon:RegisterUpgradeSource`;
-their order in `Upgrades.xml` is the one Automatic follows.
+their order in `Upgrades.xml` is the one Automatic follows, the best first. That
+is a judgement from their code and descriptions, not from comparing their
+answers in the game:
+
+| | Forever | Why there |
+|---|---|---|
+| 1 | GearDelta | works out each stat from the player's own talents, for the current, second and planned spec |
+| 2 | ForeverGear | profiles made for Forever, and a public API |
+| 3 | Cheap Upgrades | made for Forever, a verdict per spec the player follows; no API |
+| 4 | Pawn | made to be asked and has scales for Forever, but fixed weights per spec |
+| 5 | Blackthornes Equipment | main and off-spec; no API |
+| 6 | Forever Leveling BiS | a public API, but names no spec, and its code was not read |
+| 7 | GearMatic | no API, names no spec, and its first no does not count |
+
+On Era only Pawn and GearMatic are there, in that order.
 
 - **For which spec**: a player can roll for an off-spec too, so an adapter can
   have `EachSpec`, which names the specs with their gain ("Fire +12%"). Pawn,

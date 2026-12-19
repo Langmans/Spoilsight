@@ -81,17 +81,18 @@ shows the ones you do not have in grey:
 | [SourceSeekDB](https://www.curseforge.com/wow/addons/sourceseekdb) (Forever) | | from Wowhead, with the number of kills | |
 | [LootDBLua](https://www.curseforge.com/wow/addons/lootdblua) (Forever) | | with the number of kills, few for bosses | |
 
-The rest is optional. One of these says what is an upgrade:
+The rest is optional. One of these says what is an upgrade. With more than one, **Automatic** takes
+the first you have, in the order we think is best for that client:
 
 | Addon | Forever | Era | Names the spec |
 |---|---|---|---|
-| [Pawn](https://www.curseforge.com/wow/addons/pawn) | yes | yes | yes |
-| [Forever Leveling BiS](https://www.curseforge.com/wow/addons/forever-leveling-bis) | yes | | |
-| [Cheap Upgrades](https://www.curseforge.com/wow/addons/cheap-upgrades) | yes | | yes |
-| [ForeverGear](https://www.curseforge.com/wow/addons/forevergear) | yes | | yes |
-| [Blackthornes Equipment](https://www.curseforge.com/wow/addons/blackthornes-equipment) | yes | | yes |
-| [GearMatic](https://www.curseforge.com/wow/addons/gearmatic), also for its favourites | yes | yes | |
-| [GearDelta](https://www.curseforge.com/wow/addons/gear-delta-for-wow-forever) | yes | | yes |
+| [GearDelta](https://www.curseforge.com/wow/addons/gear-delta-for-wow-forever) | 1 | | yes |
+| [ForeverGear](https://www.curseforge.com/wow/addons/forevergear) | 2 | | yes |
+| [Cheap Upgrades](https://www.curseforge.com/wow/addons/cheap-upgrades) | 3 | | yes |
+| [Pawn](https://www.curseforge.com/wow/addons/pawn) | 4 | 1 | yes |
+| [Blackthornes Equipment](https://www.curseforge.com/wow/addons/blackthornes-equipment) | 5 | | yes |
+| [Forever Leveling BiS](https://www.curseforge.com/wow/addons/forever-leveling-bis) | 6 | | |
+| [GearMatic](https://www.curseforge.com/wow/addons/gearmatic), also for its favourites | 7 | 2 | |
 
 And these give the window its look: [ElvUI](https://tukui.org/elvui), with the shadow of
 [Eltruism](https://www.curseforge.com/wow/addons/elvui-eltruism) or

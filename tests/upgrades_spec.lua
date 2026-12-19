@@ -367,13 +367,13 @@ describe("the upgrade arrow", function()
         local all = {
             "auto",
             "none",
-            "pawn",
-            "flbis",
-            "cheapupgrades",
-            "forevergear",
-            "blackthornes",
-            "gearmatic",
+            "pawn", -- the one that is there
             "geardelta",
+            "forevergear",
+            "cheapupgrades",
+            "blackthornes",
+            "flbis",
+            "gearmatic",
         }
         assert.are.same(all, option().sorting())
         assert.are.equal("Pawn", option().values().pawn)
@@ -390,6 +390,24 @@ describe("the upgrade arrow", function()
         client.Addon.db.profile.upgrades = "gearmatic"
         assert.are.equal("auto", option().get())
         assert.is_true(client.Addon:GetUpgrade(CHOKER))
+    end)
+
+    it("asks the best one for Forever when there are several", function()
+        local client = inDungeon(function()
+            pawn(isChoker)()
+            _G.GearDelta = {
+                Model = {
+                    CompareItem = function()
+                        return {}
+                    end,
+                },
+            }
+        end)
+        -- GearDelta goes before Pawn, and sees no upgrade.
+        assert.is_false(client.Addon:GetUpgrade(CHOKER))
+        option().set(nil, "pawn")
+        assert.is_true(client.Addon:GetUpgrade(CHOKER))
+        assert.are.same({}, client.errors)
     end)
 
     it("leaves Forever's addons out on Era", function()

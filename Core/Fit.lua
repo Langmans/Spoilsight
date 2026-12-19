@@ -244,6 +244,52 @@ function Addon:GetFit(itemID)
     return fit, link ~= nil
 end
 
+---Whether the player has an item, worn, in the bags or in the bank.
+---@param itemID integer
+---@return boolean
+function Addon.HasItem(itemID)
+    return C_Item.GetItemCount(itemID, true) > 0
+end
+
+---Whether an item is for the player and not there yet.
+---@param itemID integer
+---@return boolean isForPlayer
+---@return boolean isKnown false while the game still loads the item
+function Addon:IsForPlayer(itemID)
+    local fit, isKnown = self:GetFit(itemID)
+    return fit == fits.mine and not Addon.HasItem(itemID), isKnown
+end
+
+---The items CountToCome has had, as bosses can share one.
+---@type table<integer, true>
+local counted = {}
+
+---What the bosses still alive have for the player.
+---@param run SpoilsightRun
+---@return integer? items nil when no boss of the run has known loot
+---@return integer bosses
+---@return boolean isKnown false while the game still loads an item
+function Addon:CountToCome(run)
+    wipe(counted)
+    local items, bosses, hasLoot, allKnown = 0, 0, false, true
+    for index, boss in ipairs(run.dungeon.bosses) do
+        local loot = self:GetBossLoot(boss.key)
+        hasLoot = hasLoot or loot ~= nil
+        local hasItem = false
+        for _, item in ipairs(loot and not run.killed[index] and loot.items or {}) do
+            local isForPlayer, isKnown = self:IsForPlayer(item.itemID)
+            allKnown = allKnown and isKnown
+            if isForPlayer then
+                hasItem = true
+                if not counted[item.itemID] then items = items + 1 end
+                counted[item.itemID] = true
+            end
+        end
+        if hasItem then bosses = bosses + 1 end
+    end
+    return hasLoot and items or nil, bosses, allKnown
+end
+
 ---Follows what changes about the player. Era does not have every event.
 function Addon:SetupFit()
     for _, event in ipairs({ "PLAYER_LEVEL_UP", "SKILL_LINES_CHANGED", "PLAYER_SPECIALIZATION_CHANGED" }) do

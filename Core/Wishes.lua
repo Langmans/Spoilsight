@@ -49,11 +49,11 @@ function Addon:IsWish(itemID)
     return Wishes()[itemID] ~= nil
 end
 
----Whether an item is on the wishlist and the player has none, worn, in the bags or in the bank.
+---Whether an item is on the wishlist and the player has none.
 ---@param itemID integer
 ---@return boolean
 function Addon:IsWanted(itemID)
-    return self:IsWish(itemID) and C_Item.GetItemCount(itemID, true) == 0
+    return self:IsWish(itemID) and not Addon.HasItem(itemID)
 end
 
 ---The wanted items of a boss.

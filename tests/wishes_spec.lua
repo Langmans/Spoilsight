@@ -128,7 +128,7 @@ describe("the wishlist", function()
         assert.are.equal(STAR .. " Faldrim Anvilmar: 1 for you", window().title:GetText())
         client.owned[CHOKER] = 1
         client.Addon:UpdateWindow()
-        assert.are.equal("Faldrim Anvilmar: 1 for you", window().title:GetText())
+        assert.are.equal("Faldrim Anvilmar", window().title:GetText())
     end)
 
     it("is said in chat on entering, once, with the boss", function()

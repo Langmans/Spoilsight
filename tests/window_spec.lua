@@ -379,6 +379,75 @@ describe("the loot window", function()
         assert.are.equal("Faldrim Anvilmar: 2 for you", window().title:GetText())
     end)
 
+    it("dims what the player has, says so, and no longer counts it", function()
+        local client = inDungeon()
+        client.items[271096] = { "Plate", "Armor", "Plate", "INVTYPE_CHEST", 4, 4 }
+        client.Addon:ForgetFits()
+        assert.are.equal("Ephemeral Choker", names()[1])
+        client.owned[270227] = 1
+        client:fire("BAG_UPDATE_DELAYED"):advance(0.3)
+        assert.are.same({ "Plate", "Ephemeral Choker" }, { names()[1], names()[2] })
+        local row = window().rows[2]
+        assert.is_true(row.alpha < 1)
+        assert.are.equal("You have this", row.detail:GetText())
+        click(window().filter)
+        assert.are.same({ "Plate", "Ephemeral Choker" }, names())
+        click(window().minimize)
+        assert.are.equal("Faldrim Anvilmar: 1 for you", window().title:GetText())
+        assert.are.same({}, client.errors)
+    end)
+
+    it("says under the bosses what is still to come for the player", function()
+        local client = newClient()
+        -- The same item twice is one item, from two bosses.
+        _G.ForeverDungeonJournal_NS.DB["Hall of Thanes"].bosses[2].loot = { { 270227, "Neck" }, { 271096, "Chest" } }
+        client.items[271096] = { "Plate", "Armor", "Plate", "INVTYPE_CHEST", 4, 4 }
+        client:slash("show " .. HALL_OF_THANES)
+        local footer, TO_COME = window().footer, client.Addon.L.TO_COME
+        click(window().titleButton)
+        assert.are.equal(TO_COME:format(2, 2), footer:GetText())
+        client:fire("ENCOUNTER_END", 9001, "Faldrim Anvilmar", 1, 5, 1)
+        click(window().titleButton)
+        assert.are.equal(TO_COME:format(2, 1), footer:GetText())
+        client.owned[270227], client.owned[271096] = 1, 1
+        client.Addon:UpdateWindow()
+        assert.are.equal("Nothing for you is still to come.", footer:GetText())
+        click(window().minimize)
+        assert.is_false(footer:IsShown())
+        assert.are.same({}, client.errors)
+    end)
+
+    it("says both where a long list of bosses is and what is to come", function()
+        local client = newClient()
+        local bosses = _G.ForeverDungeonJournal_NS.DB["Hall of Thanes"].bosses
+        for i = 4, 12 do
+            bosses[i] = { name = "Boss " .. i, npcID = 9000 + i, loot = {} }
+        end
+        client:slash("show " .. HALL_OF_THANES)
+        click(window().titleButton)
+        assert.are.equal("1-10 of 12\n" .. client.Addon.L.TO_COME:format(1, 1), window().footer:GetText())
+        local height = window():GetHeight()
+        -- One line less when no loot is known.
+        client.Addon.CountToCome = function()
+            return nil, 0, true
+        end
+        client.Addon:UpdateWindow()
+        assert.are.equal("1-10 of 12", window().footer:GetText())
+        assert.is_true(window():GetHeight() < height)
+    end)
+
+    it("says nothing of what is to come when no source has loot", function()
+        local client = newClient()
+        client.Addon:SetSourceOn("loot", "atlasloot", false)
+        for _, boss in ipairs(_G.ForeverDungeonJournal_NS.DB["Hall of Thanes"].bosses) do
+            boss.loot = {}
+        end
+        _G.ForeverDungeonJournal_NS.GetBossSharedLoot = function() end
+        client:slash("show " .. HALL_OF_THANES)
+        click(window().titleButton)
+        assert.is_false(window().footer:IsShown())
+    end)
+
     it("has a button per spec, to count it or not", function()
         local client = newClient()
         client.specs, client.activeSpecs = { { 65, "Holy" }, { 66, "Protection" }, { 70, "Retribution" } }, { 3 }

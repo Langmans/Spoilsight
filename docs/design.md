@@ -325,6 +325,15 @@ is noticed at that pull.
   one beside the window and the boss banner's ring round the small ones. ElvUI
   and EllesmereUI get the square inside the round face.
 
+## Already there, and still to come
+
+- An item the player has (`C_Item.GetItemCount` with the bank) is a group of its
+  own after what is for the player: dimmed, "You have this", and not in any
+  count. `BAG_UPDATE_DELAYED` draws the window again.
+- Under the list of bosses: how many items for the player the bosses still alive
+  have, and how many of those bosses there are. An item two bosses share counts
+  once. Rare bosses count too.
+
 ## Where the window grows
 
 Option **Grows**: Automatic / Down / Up. The saved place is the corner that
@@ -407,14 +416,9 @@ Claude's proposals from 2026-12-19, to weigh against Raccoon once Ruben has trie
   Era, and can be read, is still to be looked up.
 - **Upgrade marker**: compares the item with what is worn in that slot, by
   item level, or by the Pawn score when Pawn is installed.
-- **Already owned**: dims items in the bags, the bank or worn, so a second
-  copy is not chased.
 - **Who in the group can use it**: per item, the class icons of the party
   members it fits. This helps with need and greed. It needs only the party's
   classes, which are not secret.
-- **Still to come in this run**: a line under the window, "4 items for you
-  left, from 3 bosses". Bosses killed this run (`ENCOUNTER_END`) drop off the
-  count.
 - **Roll helper**: when an item comes up for a roll (`START_LOOT_ROLL`), the
   roll frame shows whether it fits, is starred or is an upgrade.
 - **Quest drops**: an item that starts a quest, or that a quest in the log

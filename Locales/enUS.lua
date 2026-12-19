@@ -56,6 +56,10 @@ L.RARE = "Rare or summoned"
 L.LOADING = "Loading..."
 L.NO_LOOT = "No known loot."
 L.SCROLLED = "%d-%d of %d"
+L.OWNED = "You have this"
+-- The game picks the word after |4 by the number before it.
+L.TO_COME = "Still to come: %d |4item:items; for you, from %d |4boss:bosses;."
+L.NONE_TO_COME = "Nothing for you is still to come."
 L.OF_KILLS = "(%d of %d kills)"
 L.OPEN_ITEM = "Open in the Dungeon Journal"
 

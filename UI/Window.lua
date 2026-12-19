@@ -9,6 +9,7 @@ local L = Addon.L
 
 local WIDTH, PADDING = 300, 6
 local TITLE_HEIGHT, HEADER_HEIGHT, ROW_HEIGHT, FOOTER_HEIGHT = 22, 38, 30, 18
+local FOOTER_LINE = 12 -- what a second line adds
 local CHIP_SIZE = 14
 local MAX_ROWS, SCROLL_STEP = 10, 3
 local REDRAW_DELAY = 0.2 -- seconds to gather the item names that come in together
@@ -19,13 +20,14 @@ local BUTTONS = "Interface\\Buttons\\"
 
 ---How bright a row is, by how its item fits.
 ---@type table<string, number>
-local fitAlpha = { mine = 1, other = 0.6, no = 0.35 }
+local fitAlpha = { mine = 1, owned = 0.6, other = 0.6, no = 0.35 }
 local FADED = 0.3 -- what the boss did not drop, once it is known what it did
 local STAR, NO_STAR = "auctionhouse-icon-favorite", "auctionhouse-icon-favorite-off"
-local DROPPED, WANTED = "dropped", "wanted"
----The order of the list: what dropped this run, what is wanted from the wishlist, then by how it fits.
-local groups = { DROPPED, WANTED, Addon.fits.mine, Addon.fits.other, Addon.fits.no }
-local FOR_PLAYER = 3 -- the groups past this one are not for the player
+local DROPPED, WANTED, OWNED = "dropped", "wanted", "owned"
+---The order of the list: what dropped this run, what is wanted from the wishlist, then by how it fits,
+---with what would be for the player but is already there after what is.
+local groups = { DROPPED, WANTED, Addon.fits.mine, OWNED, Addon.fits.other, Addon.fits.no }
+local FOR_PLAYER = 4 -- the groups past this one are not for the player
 
 ---Where the window grows as its list gets longer; auto is up in the lower half of the screen.
 Addon.growModes = { auto = "auto", down = "down", up = "up" }
@@ -66,7 +68,9 @@ end
 ---@return string
 local function GroupOf(itemID, drops)
     if drops and tContains(drops, itemID) then return DROPPED end
-    return Addon:IsWanted(itemID) and WANTED or (Addon:GetFit(itemID))
+    if Addon:IsWanted(itemID) then return WANTED end
+    local fit = Addon:GetFit(itemID)
+    return fit == Addon.fits.mine and Addon.HasItem(itemID) and OWNED or fit
 end
 
 ---One of the current boss's items. A drop says who won it, once that is known.
@@ -98,7 +102,7 @@ local function DrawItem(row, item, run)
     row.star:Show()
     local group = GroupOf(item.itemID, drops)
     local hasDropped = group == DROPPED
-    row.detail:SetText(hasDropped and Addon:GetWinner(current, item.itemID) or detail)
+    row.detail:SetText(hasDropped and Addon:GetWinner(current, item.itemID) or group == OWNED and L.OWNED or detail)
     row.tick:SetShown(hasDropped)
     row:SetAlpha(hasDropped and 1 or drops and FADED or fitAlpha[group] or 1)
 end
@@ -536,9 +540,9 @@ local function ListItems(frame, items, drops)
     wipe(listed)
     local mine = 0
     for _, item in ipairs(items) do
-        local fit, isKnown = Addon:GetFit(item.itemID)
+        local isForPlayer, isKnown = Addon:IsForPlayer(item.itemID)
         if not isKnown then frame.waiting = true end
-        if fit == Addon.fits.mine then mine = mine + 1 end
+        if isForPlayer then mine = mine + 1 end
     end
     for i, group in ipairs(groups) do
         if i <= FOR_PLAYER or not Addon.db.profile.onlyMine then
@@ -550,15 +554,32 @@ local function ListItems(frame, items, drops)
     return mine
 end
 
----What the footer says: where a long list is, or why it is empty.
+---What the bosses still alive have for the player; nil when no loot is known at all.
+---@param frame SpoilsightWindow
+---@param run SpoilsightRun
+---@return string?
+local function ToComeText(frame, run)
+    local items, bosses, isKnown = Addon:CountToCome(run)
+    if not isKnown then frame.waiting = true end
+    if not items then return nil end
+    return items > 0 and L.TO_COME:format(items, bosses) or L.NONE_TO_COME
+end
+
+---What the footer says: where a long list is, what is still to come, or why the list is empty.
+---@param frame SpoilsightWindow
 ---@param run SpoilsightRun
 ---@param total integer the boss's items, for the player or not
 ---@param count integer
 ---@param shown integer
 ---@return string?
-local function FooterText(run, total, count, shown)
+local function FooterText(frame, run, total, count, shown)
     if run.minimized then return nil end
-    if count > shown then return L.SCROLLED:format(offset + 1, offset + shown, count) end
+    local scrolled = count > shown and L.SCROLLED:format(offset + 1, offset + shown, count) or nil
+    if run.listing then
+        local toCome = ToComeText(frame, run)
+        return scrolled and toCome and scrolled .. "\n" .. toCome or scrolled or toCome
+    end
+    if scrolled then return scrolled end
     if count > 0 then return nil end
     return total > 0 and L.NOTHING_FOR_YOU:format(total) or L.NO_LOOT
 end
@@ -586,10 +607,11 @@ local function DrawRows(frame, run, total)
     for i = shown + 1, #frame.rows do
         frame.rows[i]:Hide()
     end
-    local footer = FooterText(run, total, count, shown)
+    local footer = FooterText(frame, run, total, count, shown)
     frame.footer:SetText(footer or "")
     frame.footer:SetShown(footer ~= nil)
-    return shown * ROW_HEIGHT + (footer and FOOTER_HEIGHT or 0)
+    local footerHeight = footer and FOOTER_HEIGHT + (footer:find("\n") and FOOTER_LINE or 0) or 0
+    return shown * ROW_HEIGHT + footerHeight
 end
 
 ---What the list shows, so a new boss or the other list starts at its top.
@@ -607,6 +629,7 @@ function Addon:UpdateWindow()
         window = CreateWindow()
         self:PlaceWindow()
         self:RegisterEvent("GET_ITEM_INFO_RECEIVED", "OnItemInfo")
+        self:RegisterEvent("BAG_UPDATE_DELAYED", "QueueWindow")
     end
     local frame = window --[[@as SpoilsightWindow]]
     local dungeon, boss = run.dungeon, run.dungeon.bosses[run.current]

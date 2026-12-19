@@ -398,8 +398,13 @@ function NewClient(opts)
     function Region:GetAlpha()
         return self.alpha or 1
     end
+    -- The same point again takes the place of the earlier one, as on the client.
     function Region:SetPoint(point, relativeTo, relativePoint, x, y)
-        self.points[#self.points + 1] = { point, relativeTo, relativePoint, x, y }
+        local place = #self.points + 1
+        for i, set in ipairs(self.points) do
+            if set[1] == point then place = i end
+        end
+        self.points[place] = { point, relativeTo, relativePoint, x, y }
     end
     function Region:ClearAllPoints()
         self.points = {}
@@ -688,10 +693,24 @@ function NewClient(opts)
         texture.portrait = displayID
     end
     C_Texture = {
+        -- Forever's own art (c60) is not on Era.
         GetAtlasInfo = function(atlas)
-            return { atlas = atlas }
+            if era and atlas:find("c60", 1, true) then return nil end
+            return {
+                atlas = atlas,
+                file = 1,
+                width = 95,
+                height = 95,
+                leftTexCoord = 0,
+                rightTexCoord = 1,
+                topTexCoord = 0,
+                bottomTexCoord = 1,
+            }
         end,
     }
+    function Region:SetNormalAtlas(atlas)
+        self:GetNormalTexture().atlas = atlas
+    end
 
     -- client.timers: pending C_Timer callbacks; client:advance runs the ones that come due.
     client.timers = {}

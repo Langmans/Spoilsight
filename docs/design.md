@@ -335,8 +335,8 @@ Era: target and position not tested yet.
 
 ## Skins
 
-Option **Style**: Automatic / Game / ElvUI / EllesmereUI. Automatic picks
-EllesmereUI or ElvUI when loaded, else Game.
+Option **Style**: Automatic / Game / Forever / ElvUI / EllesmereUI. Automatic
+picks the first that can be used: EllesmereUI, ElvUI, Forever, Game.
 
 `UI/Style.lua`: each style dresses the parts `UI/Window.lua` makes, once. A
 skin cannot be taken off again, so another style gets a new window. An item's
@@ -345,6 +345,18 @@ their border on the icon's parent: it hides with it in the list of bosses.
 
 - **Game**: the tooltip's backdrop and the game's own buttons. Not
   `ButtonFrameTemplate`: its title bar is too big for a window of one line.
+- **Forever**: the frame of Forever's own windows, only there (its art has
+  `c60` in the atlas names).
+  - The pictures are those of the game's `ButtonFrameTemplateNoPortrait`
+    nineslice. Its corners are about 95 high, too high for a window of one line
+    or a few rows. So the title bar (40.5) and the bottom line (20) are cut out
+    of them, with the sides between.
+  - A single line is the title bar alone: the list and the rest of the frame go.
+  - The portrait sits in the corner, in the bronze ring of the talent window
+    (`Talents-Main-Ring-c60`). The game's own portrait corner is not used: it
+    would show an empty ring for a boss without a face.
+  - It asks for the plain atlas names, as the game's windows do. That these
+    give the `c60` art, 95 wide, is checked by a WoWUnit test.
 - **ElvUI**: `SetTemplate` and the Skins module (`HandleNextPrevButton`,
   `HandleCloseButton`, `HandleIcon`) plus Eltruism/WindTools shadows, as in the
   other ElvUI_* skins. `HandleCloseButton` insets what can be clicked for a

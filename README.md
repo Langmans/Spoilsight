@@ -33,7 +33,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 - The book next to an item opens the Dungeon Journal there. Shift-click links an item.
 - A chance in grey rests on fewer than 20 kills. The tooltip says which source it is from.
 - With ElvUI or EllesmereUI the window takes over its look, ElvUI's with the shadow of Eltruism or
-  WindTools. **Style** in the options sets it by hand.
+  WindTools. Without those it has the bronze frame of WoW: Forever there, and a plain one on Era.
+  **Style** in the options sets it by hand.
 - `/spoil show` shows or hides the window, `/spoil show 389` that of any instance by its ID.
   `/spoil options` has what happens on entering, which sources are asked in what order, the specs,
   and the class check: the built-in one, or Unfit or LibAppropriateItems when an addon of yours

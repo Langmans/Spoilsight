@@ -26,6 +26,14 @@ function Tests:SkinCallsExist()
         Exists((UIParent --[[@as ElvUIFrame]]).SetTemplate)
     end
     if EllesmereUI then Exists(EllesmereUI.RegisterSkin) end
+    if not Addon.isEra then
+        -- Forever's own art, in the size the strips are cut for.
+        Exists(C_Texture.GetAtlasInfo("Talents-Main-Ring-c60"))
+        AreEqual(95, (C_Texture.GetAtlasInfo("UI-Frame-Metal-CornerTopLeft") --[[@as AtlasInfo]]).width)
+        Exists(C_Texture.GetAtlasInfo("RedButton-Exit"))
+        Exists(C_Texture.GetAtlasInfo("RedButton-Expand"))
+        Exists(C_Texture.GetAtlasInfo("RedButton-MiniCondense"))
+    end
     Exists(Addon:GetStyle())
 end
 

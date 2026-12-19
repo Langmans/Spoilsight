@@ -4,6 +4,7 @@
 local lootAddons = require("tests.loot_addons")
 
 local HALL_OF_THANES = 3065
+local FALDRIM = 261306
 
 ---@return table
 local function window()
@@ -100,15 +101,62 @@ describe("the style of the window", function()
         _G.ElvUI, _G.ElvUI_EltreumUI, _G.WindTools, _G.EllesmereUI = nil, nil, nil, nil
     end)
 
-    for name, era in pairs(CLIENTS) do
-        it("is the game's without a skin addon: " .. name, function()
-            local client = inDungeon({ era = era })
-            assert.are.same({}, client.errors)
-            assert.is_table(window().backdrop)
-            assert.truthy(window().minimize:GetNormalTexture().texture:find("Minus"))
-            assert.are.same({ auto = "Automatic", game = "Game" }, option().values())
-        end)
+    it("is the game's on Era without a skin addon", function()
+        local client = inDungeon({ era = true })
+        assert.are.same({}, client.errors)
+        assert.is_table(window().backdrop)
+        assert.truthy(window().minimize:GetNormalTexture().texture:find("Minus"))
+        assert.are.same({ auto = "Automatic", game = "Game" }, option().values())
+    end)
 
+    it("is Forever's own there without a skin addon", function()
+        local client = inDungeon()
+        local frame = window()
+        assert.are.same({}, client.errors)
+        assert.is_nil(frame.backdrop)
+        assert.are.equal("RedButton-Exit", frame.close:GetNormalTexture().atlas)
+        assert.are.equal("RedButton-MiniCondense", frame.minimize:GetNormalTexture().atlas)
+        assert.are.same({ auto = "Automatic", game = "Game", forever = "Forever" }, option().values())
+    end)
+
+    it("is only the title bar of Forever's frame by a single line", function()
+        inDungeon()
+        local frame = window()
+        local body = frame.minimize.body
+        assert.is_true(body:IsShown())
+        frame.minimize.scripts.OnClick(frame.minimize)
+        assert.is_false(body:IsShown())
+        assert.are.equal("RedButton-Expand", frame.minimize:GetNormalTexture().atlas)
+        frame.minimize.scripts.OnClick(frame.minimize)
+        assert.is_true(body:IsShown())
+    end)
+
+    it("makes room for the portrait in the corner of Forever's frame, while there is one", function()
+        local client = inDungeon()
+        local frame = window()
+        local function left()
+            return (select(4, frame.previous:GetPoint()))
+        end
+        assert.is_false(frame.portrait:IsShown())
+        local without = left()
+        client.displays = { [FALDRIM] = 101 }
+        client:advance(4)
+        client.Addon:UpdateWindow()
+        client:advance(1)
+        assert.is_true(frame.portrait:IsShown())
+        local large = left()
+        assert.is_true(large > without)
+        frame.minimize.scripts.OnClick(frame.minimize)
+        assert.is_true(left() < large)
+        assert.is_true(left() > without)
+        frame.titleButton.scripts.OnClick(frame.titleButton)
+        frame.titleButton.scripts.OnClick(frame.titleButton)
+        assert.is_false(frame.portrait:IsShown())
+        assert.are.equal(without, left())
+        assert.are.same({}, client.errors)
+    end)
+
+    for name, era in pairs(CLIENTS) do
         it("is ElvUI's when that is loaded: " .. name, function()
             LoadElvUI()
             local client = inDungeon({ era = era })
@@ -201,7 +249,7 @@ describe("the style of the window", function()
     it("can be chosen, from those that are there, and changes at once", function()
         LoadElvUI()
         inDungeon()
-        assert.are.same({ auto = "Automatic", game = "Game", elvui = "ElvUI" }, option().values())
+        assert.are.same({ auto = "Automatic", game = "Game", forever = "Forever", elvui = "ElvUI" }, option().values())
         assert.are.equal("auto", option().get())
         option().set(nil, "game")
         assert.are.equal("game", option().get())
@@ -214,7 +262,7 @@ describe("the style of the window", function()
     end)
 
     it("is picked by itself when the chosen one is gone", function()
-        local client = inDungeon()
+        local client = inDungeon({ era = true })
         local profile = client.Addon.db.profile
         profile.style = "elvui"
         assert.are.equal("auto", option().get())

@@ -138,6 +138,7 @@
 
 ---@class SpoilsightMinimizeButton: Button
 ---@field glyph FontString the plus or minus in EllesmereUI's look, which has no picture for it
+---@field body Frame the frame below the title bar in Forever's look, which a single line hides
 
 ---A look of the window (UI\Style.lua).
 ---@class SpoilsightStyle
@@ -149,13 +150,20 @@
 ---@field Chip fun(chip: SpoilsightSpecButton)
 ---@field Minimize fun(button: SpoilsightMinimizeButton, minimized: boolean) shows what a click does
 ---@field Portrait fun(portrait: SpoilsightPortrait, isLarge: boolean) dresses one; the large one is beside the window
----@field PlacePortrait fun(portrait: SpoilsightPortrait, height: number) hangs the large one beside a title line this high
+---@field PlacePortrait fun(portrait: SpoilsightPortrait, height: number, minimized: boolean): number places the large one, shown or not, by a title line this high; returns how far it is left of the window
+
+---The portrait in the corner of Forever's frame, and where the title line starts beside it.
+---@class SpoilsightCorner
+---@field size number the face's
+---@field x number of its middle
+---@field y number
+---@field titleLeft number
 
 ---A boss's face (UI\Portrait.lua).
 ---@class SpoilsightPortrait: Button
 ---@field face Texture
 ---@field killed Texture
----@field star Texture round the large one in the game's look
+---@field border Texture the star or ring round the large one, where the look has one
 
 ---@class SpoilsightFilterButton: Button
 

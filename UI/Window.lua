@@ -600,10 +600,10 @@ function Addon:UpdateWindow()
         frame.portrait:Hide()
     else
         Addon.DrawPortrait(frame.portrait, boss, run.killed[run.current] == true)
-        frame.style.PlacePortrait(frame.portrait, header)
     end
+    local outside = frame.style.PlacePortrait(frame.portrait, header, run.minimized)
     -- The portrait stays on the screen too.
-    frame:SetClampRectInsets(frame.portrait:IsShown() and -header or 0, 0, 0, 0)
+    frame:SetClampRectInsets(frame.portrait:IsShown() and -outside or 0, 0, 0, 0)
     frame:Show()
 end
 

@@ -55,7 +55,8 @@ local function DrawItem(row, item)
     local detail, icon = Describe(item.itemID)
     if name then
         row.name:SetText(name)
-        row.name:SetTextColor(C_Item.GetItemQualityColor(quality))
+        local r, g, b = C_Item.GetItemQualityColor(quality)
+        row.name:SetTextColor(r, g, b)
     else
         row.name:SetText(L.LOADING)
         row.name:SetTextColor(0.5, 0.5, 0.5)

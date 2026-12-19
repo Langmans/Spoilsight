@@ -146,9 +146,75 @@ function NewClient(opts)
         return "Aldo"
     end
     UnitNameUnmodified = UnitName
+    local class = opts.class or "PALADIN"
     function UnitClass()
-        return "Paladin", "PALADIN"
+        return class:sub(1, 1) .. class:sub(2):lower(), class
     end
+    client.level = 60
+    function UnitLevel()
+        return client.level
+    end
+    -- client.specs: the specs the game lists, { id, name }; client.activeSpecs: the index of each
+    -- spec group's. Era has no specs but talent trees, client.talentTabs.
+    client.specs, client.activeSpecs, client.talentTabs = {}, {}, {}
+    GetNumSpecializations, GetNumSpecGroups, C_SpecializationInfo, GetTalentTabInfo, GetNumTalentTabs =
+        nil, nil, nil, nil, nil
+    if era then
+        function GetNumTalentTabs()
+            return #client.talentTabs
+        end
+        function GetTalentTabInfo(index)
+            return index, client.talentTabs[index], "", 136000 + index
+        end
+    else
+        function GetNumSpecializations()
+            return #client.specs
+        end
+        function GetNumSpecGroups()
+            return math.max(1, #client.activeSpecs)
+        end
+        C_SpecializationInfo = {
+            GetSpecialization = function(_, _, group)
+                return client.activeSpecs[group]
+            end,
+            GetSpecializationInfo = function(index)
+                local spec = client.specs[index]
+                return spec[1], spec[2], "", 136000 + index
+            end,
+        }
+    end
+    -- client.professions: the names of the player's professions.
+    client.professions = {}
+    GetProfessions, GetProfessionInfo, GetNumSkillLines, GetSkillLineInfo = nil, nil, nil, nil
+    if era then
+        function GetNumSkillLines()
+            return #client.professions
+        end
+        function GetSkillLineInfo(index)
+            return client.professions[index]
+        end
+    else
+        function GetProfessions()
+            return client.professions[1] and 1, client.professions[2] and 2
+        end
+        function GetProfessionInfo(index)
+            return client.professions[index]
+        end
+    end
+    -- client.tooltipLines: the lines of every item's tooltip; only Forever gives them as data.
+    ITEM_CLASSES_ALLOWED = "Classes: %s"
+    C_TooltipInfo = not era
+            and {
+                GetItemByID = function()
+                    if not client.tooltipLines then return nil end
+                    local lines = {}
+                    for i, text in ipairs(client.tooltipLines) do
+                        lines[i] = { leftText = text }
+                    end
+                    return { lines = lines }
+                end,
+            }
+        or nil
     function UnitRace()
         return "Human", "Human", 1
     end
@@ -345,6 +411,13 @@ function NewClient(opts)
     function Region:SetText(text)
         self.text = text
     end
+    -- Strict as on the client: numbers only, so a function's extra returns cannot slip in.
+    function Region:SetTextColor(...)
+        for i = 1, select("#", ...) do
+            assert(type((select(i, ...))) == "number", "bad argument #" .. i .. " to 'SetTextColor'")
+        end
+        self.textColor = { ... }
+    end
     function Region:SetFont(path, size, flags)
         self.font = { path, size, flags }
         return true
@@ -400,7 +473,7 @@ function NewClient(opts)
     GameTooltip = newRegion({ name = "GameTooltip", shown = false })
 
     -- client.items: the items the game has loaded, itemID -> { name, type, subtype, equip location,
-    -- class ID, subclass ID }; nil for one it still has to ask the server for.
+    -- class ID, subclass ID, stats }; nil for one it still has to ask the server for.
     client.items = {
         [270227] = { "Ephemeral Choker", "Armor", "Miscellaneous", "INVTYPE_NECK", 4, 0 },
         [271096] = { "Aetherwisp Bracers", "Armor", "Cloth", "INVTYPE_WRIST", 4, 1 },
@@ -422,6 +495,11 @@ function NewClient(opts)
             return itemID, item[2], item[3], item[4], 134440, item[5], item[6]
         end,
     }
+    function C_Item.GetItemStats(link)
+        for _, item in pairs(client.items) do
+            if "[" .. item[1] .. "]" == link then return item[7] or {} end
+        end
+    end
     function C_Item.GetItemQualityColor()
         return 0, 0.44, 0.87, "ff0070dd"
     end

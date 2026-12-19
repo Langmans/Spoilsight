@@ -23,7 +23,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 - A run goes on after a `/reload` or a logout of up to an hour.
 - What is for you is brightest. Dimmer is what you can use but does not suit your armor type or
   specs, dimmest what you cannot use at all; the tooltip says which. **All** / **For me** leaves
-  those out.
+  those out. What you already have, worn, in your bags or in the bank, is dimmed and says so.
+- Under the list of bosses stands how much the ones still alive have for you.
 - Click the star next to an item to put it on your wishlist. It then goes on top, its boss has a
   star in the list, and its tooltip names the boss and the dungeon wherever you see it. Entering
   the dungeon says in chat which boss has it, and so does the drop itself, until you have the
@@ -41,6 +42,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   `/spoil options` has what happens on entering, which sources are asked in what order, the specs,
   and the class check: the built-in one, or Unfit or LibAppropriateItems when an addon of yours
   brings it.
+
+![The tooltip of an item that dropped: where its drop chance comes from, and below it who rolled need, greed or pass and how high, the winner with a green check on top](media/rolls.svg)
 
 ![The General page of the options: what the window does on entering a dungeon, its style, the boss portraits and which way it grows; beside it the Style list, with a style of an addon you do not have in grey](media/options.svg)
 

@@ -147,12 +147,29 @@ function NewClient(opts)
     end
     UnitNameUnmodified = UnitName
     local class = opts.class or "PALADIN"
-    function UnitClass()
+    -- client.group: the group, { class, level } each. In a party without the player; in a raid the
+    -- player is in it too, at client.raidIndex.
+    client.group = {}
+    local function member(unit)
+        local index = unit:match("^party(%d)$") or unit:match("^raid(%d+)$")
+        return index and (client.group[tonumber(index)] or {})
+    end
+    function UnitClass(unit)
+        local other = member(unit)
+        if other then return other[1] and "Name", other[1] end
         return class:sub(1, 1) .. class:sub(2):lower(), class
     end
     client.level = 60
-    function UnitLevel()
-        return client.level
+    function UnitLevel(unit)
+        local other = member(unit)
+        return not other and client.level or other[2] or 60
+    end
+    function UnitInRaid()
+        return client.raidIndex
+    end
+    function GetNumGroupMembers()
+        local others = #client.group
+        return others > 0 and not client.raidIndex and others + 1 or others
     end
     -- client.specs: the specs the game lists, { id, name }; client.activeSpecs: the index of each
     -- spec group's. Era has no specs but talent trees, client.talentTabs.

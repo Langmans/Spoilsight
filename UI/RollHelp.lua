@@ -99,7 +99,8 @@ function Addon:DrawRoll(frame, side, hasPanel)
         return
     end
     local text, r, g, b = Describe(link, itemID, hasPanel)
-    label.rollText:SetText(text)
+    local others = text ~= "" and Addon:GetGroupIcons(itemID)
+    label.rollText:SetText(others and ("%s (%s)"):format(text, others) or text)
     label.rollText:SetTextColor(r, g, b)
 end
 

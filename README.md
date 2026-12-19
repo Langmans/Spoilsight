@@ -36,6 +36,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   on your wishlist, an upgrade, for you, not for your specs, or something you have. It works with
   the game's roll window and with ElvUI's, and never rolls for you. **Help with rolls** in the
   options switches it off.
+- In a group, the tooltip and that line also show the class icons of the others the item is for:
+  who wears that kind of armor or uses that weapon.
 - Under the list of bosses stands how much the ones still alive have for you.
 - Click the star next to an item to put it on your wishlist. It then goes on top, its boss has a
   star in the list, and its tooltip names the boss and the dungeon wherever you see it. Entering

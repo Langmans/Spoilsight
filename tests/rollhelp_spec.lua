@@ -103,6 +103,14 @@ describe("the roll helper", function()
         assert.truthy(text:find("Upgrade: Frost +12%", 1, true))
     end)
 
+    it("shows who else in the group the item is for", function()
+        local client = newClient(GAME)
+        client.group = { { "PRIEST" }, { "WARRIOR" } }
+        assert.are.equal("For you (|A:classicon-priest:14:14|a)", textBeside(client, roll(client, 271096)))
+        assert.are.equal("For you", textBeside(client, roll(client, CHOKER)))
+        assert.is_nil(textBeside(client, roll(client, CLOTH)))
+    end)
+
     it("puts the wishlist first, also for what is no gear", function()
         local client = newClient(GAME)
         assert.is_nil(textBeside(client, roll(client, CLOTH)))

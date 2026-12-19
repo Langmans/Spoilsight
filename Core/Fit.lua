@@ -65,11 +65,11 @@ local weapons = {
     [19] = "PRIEST MAGE WARLOCK", -- wands
 }
 
----Whether the player's class is in one of the lists above; a type without a list is for everyone.
+---Whether a class is in one of the lists above; a type without a list is for everyone.
 ---@param list string?
+---@param class string
 ---@return boolean
-local function HasClass(list)
-    local _, class = UnitClass("player")
+local function HasClass(list, class)
     return list == nil or list:find(class, 1, true) ~= nil
 end
 
@@ -78,17 +78,33 @@ end
 ---@param classID integer
 ---@param subclassID integer
 ---@param equipLoc string
+---@param class string
+---@param level integer
 ---@return boolean?
-local function BuiltIn(classID, subclassID, equipLoc)
-    if classID == WEAPON then return HasClass(weapons[subclassID]) or nil end
+local function BuiltIn(classID, subclassID, equipLoc, class, level)
+    if classID == WEAPON then return HasClass(weapons[subclassID], class) or nil end
     if classID ~= ARMOR or equipLoc == "INVTYPE_CLOAK" then return true end
-    if subclassID < CLOTH or subclassID > PLATE then return HasClass(specialArmor[subclassID]) or nil end
-    local _, class = UnitClass("player")
+    if subclassID < CLOTH or subclassID > PLATE then return HasClass(specialArmor[subclassID], class) or nil end
     local worn = classArmor[class]
     local own = worn[#worn]
     if subclassID == own then return true end
     if subclassID > own then return nil end
-    return own >= MAIL and subclassID == own - 1 and UnitLevel("player") < HEAVY_LEVEL
+    return own >= MAIL and subclassID == own - 1 and level < HEAVY_LEVEL
+end
+
+---Whether an item is for a class in particular: its own kind of armour, or a weapon, shield or relic
+---it uses. Not for what every class can use.
+---@param itemID integer
+---@param class string
+---@param level integer
+---@return boolean
+function Addon.IsForClass(itemID, class, level)
+    local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
+    local isKind = classID == WEAPON and weapons[subclassID] ~= nil
+        or classID == ARMOR
+            and equipLoc ~= "INVTYPE_CLOAK"
+            and (specialArmor[subclassID] ~= nil or subclassID >= CLOTH and subclassID <= PLATE)
+    return isKind and BuiltIn(classID, subclassID, equipLoc, class, level) == true
 end
 
 ---The class checks to choose from, the built-in one first.
@@ -151,7 +167,8 @@ end
 ---@param equipLoc string
 ---@return boolean?
 local function CheckClass(itemID, classID, subclassID, equipLoc)
-    local builtIn = BuiltIn(classID, subclassID, equipLoc)
+    local _, class = UnitClass("player")
+    local builtIn = BuiltIn(classID, subclassID, equipLoc, class, UnitLevel("player"))
     if classID == WEAPON and subclassID == THROWN or classID == ARMOR and subclassID >= LIBRAM then return builtIn end
     local check = CurrentCheck()
     local ok, answer = pcall(check.Check, itemID, builtIn)

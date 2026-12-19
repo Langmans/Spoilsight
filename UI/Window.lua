@@ -219,6 +219,8 @@ local function OnRowEnter(row)
         local specs = Addon:GetUpgradeSpecs(item.itemID)
         GameTooltip:AddLine(specs and L.UPGRADE_FOR:format(says, specs) or L.UPGRADE:format(says), 0.1, 1, 0.1)
     end
+    local others = Addon:GetGroupIcons(item.itemID)
+    if others then GameTooltip:AddLine(L.FOR_GROUP:format(others), 1, 1, 1) end
     for _, roll in ipairs(Addon:GetRolls(run.current, item.itemID)) do
         local name, what = Addon.DescribeRoll(roll)
         GameTooltip:AddDoubleLine(roll.isWinner and WINNER_ICON .. name or name, what, 1, 1, 1, 1, 1, 1)

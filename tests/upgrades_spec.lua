@@ -227,6 +227,13 @@ describe("the upgrade arrow", function()
         assert.is_nil(Addon:GetUpgrade(CHOKER))
     end)
 
+    it("stands in the tooltip with who else in the group the item is for", function()
+        local client = inDungeon(pawn(isChoker))
+        client.group = { { "MAGE" } }
+        assert.truthy(tooltipOf(BRACERS):find("In your group for |A:classicon-mage:14:14|a", 1, true))
+        assert.is_nil(tooltipOf(CHOKER):find("In your group", 1, true))
+    end)
+
     it("names the specs Pawn has a better score for, without the class", function()
         local upgrades = {
             { LocalizedScaleName = "Mage: Fire", PercentUpgrade = 0.224 },

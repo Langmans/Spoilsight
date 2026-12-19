@@ -405,6 +405,19 @@ upgrade, already there, or how the item fits. It never rolls.
 - The window for a controller on Forever is another one, and gets no line.
 - Not checked in the game yet.
 
+## Who else in the group it is for
+
+`Core/Group.lua`: class icons in the tooltip and behind the line beside a roll,
+for need or greed.
+
+- Classes only, no names: those can be secret in a dungeon. A class or level that
+  is secret or not loaded yet is left out, or counts as the player's level.
+- Only gear that says something about a class: its own kind of armor by level,
+  and the weapons, shields and relics it uses. Nothing for jewelry, cloaks and
+  recipes. Specs are not known of others, so a hunter counts for every bow.
+- The built-in class check is asked (`Addon.IsForClass`), as the other libraries
+  only know the player's own class.
+
 ## Where the window grows
 
 Option **Grows**: Automatic / Down / Up. The saved place is the corner that
@@ -487,9 +500,6 @@ Claude's proposals from 2026-12-19, to weigh against Raccoon once Ruben has trie
 - **Other addons' wishlists** (Ruben's idea, for later): count what is on them
   too, behind adapters like the loot sources. Which ones exist for Forever and
   Era, and can be read, is still to be looked up.
-- **Who in the group can use it**: per item, the class icons of the party
-  members it fits. This helps with need and greed. It needs only the party's
-  classes, which are not secret.
 - **Quest drops**: an item that starts a quest, or that a quest in the log
   needs, gets a marker of its own.
 ## Later: open the source ahead of time

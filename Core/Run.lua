@@ -101,6 +101,7 @@ local function StartRun(instanceID, mode)
     end
     if run then run.away = false end
     Addon:UpdateWindow()
+    Addon:FollowInSources()
 end
 
 ---Shows a boss of the run, by its place in the list; past an end it comes in at the other.
@@ -110,6 +111,7 @@ function Addon:SelectBoss(index)
     run.current = (index - 1) % #run.dungeon.bosses + 1
     run.listing, run.deciding = false, false
     self:UpdateWindow()
+    self:FollowInSources()
 end
 
 ---Goes to the boss the fight is at. For another one than shows, the window may open or shut.
@@ -119,6 +121,7 @@ local function FollowTo(index)
     run.deciding = Addon.db.profile.onEnter == enterModes.wanted and (run.deciding or index ~= run.current)
     run.current, run.listing = index, false
     Addon:UpdateWindow()
+    Addon:FollowInSources()
 end
 
 ---Shows or hides the window; without an instance ID the current run's, else that dungeon's.

@@ -50,6 +50,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 - The icons beside it are your specs. The active ones count, both with dual spec; click one to
   count it or not.
 - The book next to an item opens the Dungeon Journal there. Shift-click links an item.
+- **Their windows follow the boss** on the Sources page (off at first): when you open the Dungeon
+  Journal or AtlasLoot in a dungeon, it is at the boss you are at, and it goes along while open.
 - A chance in grey rests on fewer than 20 kills. The tooltip says which source it is from.
 - With ElvUI or EllesmereUI the window takes over its look, ElvUI's with the shadow of Eltruism or
   WindTools. Without those it has the bronze frame of WoW: Forever there, and a plain one on Era.

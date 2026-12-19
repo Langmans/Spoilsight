@@ -30,6 +30,7 @@ local DEFAULTS = {
             loot = { order = {}, off = {} },
             rate = { order = {}, off = {} },
         },
+        followSources = false, -- the loot sources' own windows go to the run's boss
         onEnter = "minimized", -- a value of Addon.enterModes (Core\Run.lua)
         style = "auto", -- or the key of a style in UI\Styles
         portraits = true,

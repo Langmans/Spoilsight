@@ -37,13 +37,14 @@ local function Index(fdj)
     local index = {}
     for dungeonName, dungeon in pairs(fdj.DB) do
         local bosses = type(dungeon) == "table" and dungeon.bosses
-        for _, boss in ipairs(type(bosses) == "table" and bosses or {}) do
+        for place, boss in ipairs(type(bosses) == "table" and bosses or {}) do
             local key = boss.npcID or boss.name
             if key then
                 local items = {}
                 AddRows(items, boss.loot)
                 if fdj.GetBossSharedLoot then AddRows(items, fdj.GetBossSharedLoot(dungeonName, boss)) end
-                index[key] = { name = boss.name, dungeon = dungeonName, items = items }
+                index[key] =
+                    { name = boss.name, dungeon = dungeonName, items = items, page = dungeonName, place = place }
             end
         end
     end
@@ -61,6 +62,13 @@ local function DungeonName(fdj, instanceID)
     return nil
 end
 
+---@param key number|string
+---@return SpoilsightFoundBoss?
+local function GetBoss(key)
+    byKey = byKey or Index(Journal() --[[@as ForeverDungeonJournalNS]])
+    return byKey[key]
+end
+
 Addon:RegisterSource(Addon.sourceKinds.loot, {
     key = "fdj",
     name = "Dungeon Journal",
@@ -70,10 +78,7 @@ Addon:RegisterSource(Addon.sourceKinds.loot, {
     IsAvailable = function()
         return Journal() ~= nil
     end,
-    GetBoss = function(key)
-        byKey = byKey or Index(Journal() --[[@as ForeverDungeonJournalNS]])
-        return byKey[key]
-    end,
+    GetBoss = GetBoss,
     GetDungeon = function(instanceID)
         local fdj = Journal() --[[@as ForeverDungeonJournalNS]]
         local name = DungeonName(fdj, instanceID)
@@ -100,5 +105,14 @@ Addon:RegisterSource(Addon.sourceKinds.loot, {
     OpenItem = function(itemID)
         local fdj = Journal() --[[@as ForeverDungeonJournalNS]]
         fdj.OpenItemSource(itemID)
+    end,
+    GetWindow = function()
+        return ForeverDungeonJournalFrame
+    end,
+    ShowBoss = function(key)
+        local boss = GetBoss(key)
+        if not boss then return end
+        local fdj = Journal() --[[@as ForeverDungeonJournalNS]]
+        fdj.OpenBossPage(boss.page --[[@as string]], boss.place --[[@as integer]])
     end,
 })

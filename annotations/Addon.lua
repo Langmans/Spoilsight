@@ -52,6 +52,7 @@
 
 ---@class AddonProfile
 ---@field sources table<string, SpoilsightSourceSettings> per kind of source
+---@field followSources boolean the loot sources' own windows go to the run's boss
 ---@field onEnter string what the window does on entering a dungeon, a value of Addon.enterModes
 ---@field position SpoilsightPosition
 ---@field classCheck string the key of the class check (Core\Fit.lua)
@@ -116,6 +117,8 @@
 ---@field GetDungeon? fun(instanceID: integer): SpoilsightDungeon? a loot source: an instance's bosses
 ---@field GetEncounter? fun(encounterID: integer): string? a loot source: the boss of an encounter
 ---@field OpenItem? fun(itemID: number) a loot source: opens its own window at the item
+---@field GetWindow? fun(): Frame? a loot source: its own window, once it is made; goes with ShowBoss
+---@field ShowBoss? fun(key: number|string) a loot source: puts its own window at a boss, if it has that one
 ---@field GetChance? fun(npcID: number, itemID: number): number?, number?, number? a rate source: chance in percent, drops, kills
 
 ---A boss as one loot source knows it.
@@ -123,6 +126,8 @@
 ---@field name? string
 ---@field dungeon? string
 ---@field items number[] item IDs
+---@field page? string the source's own key for the dungeon, for ShowBoss
+---@field place? integer the boss's place in the source's list of that dungeon
 
 ---A boss's loot merged from every source.
 ---@class SpoilsightBossLoot

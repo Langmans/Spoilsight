@@ -11,6 +11,7 @@
 ---@field CurrentDungeon fun(): string? the dungeon or wing the player is in
 ---@field OpenItemSource fun(itemID: number): boolean opens the journal at the item
 ---@field IsFavouriteItem fun(itemID: number): boolean
+---@field OpenBossPage fun(dungeon: string, place: integer) turns its window to a boss, without showing it
 
 ---@class ForeverDungeonJournalDungeon
 ---@field bosses? ForeverDungeonJournalBoss[]
@@ -32,10 +33,24 @@
 ---@type ForeverDungeonJournalNS?
 ForeverDungeonJournal_NS = nil
 
+---@type Frame?
+ForeverDungeonJournalFrame = nil
+
 ---@class AtlasLootLib
 ---@field ItemDB AtlasLootItemDB
 ---@field Data { Droprate: AtlasLootDroprate }
 ---@field Addons? AtlasLootAddons
+---@field GUI? { frame: AtlasLootFrame? }
+---@field db { GUI: { selected: (string|integer)[] } } the module, dungeon, boss, difficulty and page it shows
+
+---@class AtlasLootSelector
+---@field SetSelected fun(self: AtlasLootSelector, id: string|integer) chooses it as a click would; nothing when its list lacks it
+
+---AtlasLoot's window.
+---@class AtlasLootFrame: Frame
+---@field moduleSelect AtlasLootSelector
+---@field subCatSelect AtlasLootSelector
+---@field boss AtlasLootSelector
 
 ---AtlasLoot's own addons, the favourites among them.
 ---@class AtlasLootAddons

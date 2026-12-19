@@ -55,13 +55,14 @@ end
 ---@return table<number, SpoilsightFoundBoss>
 local function Index(module)
     local index = {}
-    for _, dungeon in pairs(module) do
+    for page, dungeon in pairs(module) do
         local bosses = type(dungeon) == "table" and dungeon.items
-        for _, boss in ipairs(type(bosses) == "table" and bosses or {}) do
+        for place, boss in ipairs(type(bosses) == "table" and bosses or {}) do
             local ids = type(boss) == "table" and boss.npcID or nil
             if type(ids) == "number" then ids = { ids } end
             if type(ids) == "table" then
-                local found = { name = boss.name, dungeon = dungeon.name, items = BossItems(boss) }
+                local found =
+                    { name = boss.name, dungeon = dungeon.name, items = BossItems(boss), page = page, place = place }
                 for _, npcID in ipairs(ids) do
                     index[npcID] = found
                 end
@@ -103,20 +104,47 @@ local function IsAvailable()
     return Atlas() ~= nil
 end
 
+---@param npcID number|string
+---@return SpoilsightFoundBoss?
+local function GetBoss(npcID)
+    if not byNPC then
+        local module = Module(Atlas() --[[@as AtlasLootLib]])
+        if not module then return nil end
+        byNPC = Index(module)
+    end
+    return byNPC[npcID]
+end
+
+---@return AtlasLootFrame?
+local function GetWindow()
+    local gui = (Atlas() --[[@as AtlasLootLib]]).GUI
+    return gui and gui.frame
+end
+
+---Chooses the module, the dungeon and the boss, as its own "auto select" does. Its list has the
+---dungeons of one game version only; without the dungeon the boss is left as it is.
+---@param npcID number|string
+local function ShowBoss(npcID)
+    local boss, window = GetBoss(npcID), GetWindow()
+    if not boss or not window then return end
+    local selected = (Atlas() --[[@as AtlasLootLib]]).db.GUI.selected
+    local page = boss.page --[[@as string]]
+    if selected[1] ~= MODULE then window.moduleSelect:SetSelected(MODULE) end
+    if selected[2] ~= page then window.subCatSelect:SetSelected(page) end
+    if selected[2] == page then
+        window.boss:SetSelected(boss.place --[[@as integer]])
+    end
+end
+
 Addon:RegisterSource(Addon.sourceKinds.loot, {
     key = "atlasloot",
     name = "AtlasLoot",
     addon = ADDON,
     priority = 2,
     IsAvailable = IsAvailable,
-    GetBoss = function(npcID)
-        if not byNPC then
-            local module = Module(Atlas() --[[@as AtlasLootLib]])
-            if not module then return nil end
-            byNPC = Index(module)
-        end
-        return byNPC[npcID]
-    end,
+    GetBoss = GetBoss,
+    GetWindow = GetWindow,
+    ShowBoss = ShowBoss,
     GetDungeon = function(instanceID)
         local module = Module(Atlas() --[[@as AtlasLootLib]])
         return module and Dungeon(module, instanceID)

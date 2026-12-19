@@ -288,6 +288,23 @@ function Addon:SourceOptions()
             desc = { type = "description", name = L.SOURCES_DESC, order = 1 },
             loot = KindOptions(Addon.sourceKinds.loot, L.SOURCES_LOOT, 2),
             rate = KindOptions(Addon.sourceKinds.rate, L.SOURCES_RATE, 3),
+            follow = {
+                type = "toggle",
+                name = L.FOLLOW,
+                desc = L.FOLLOW_DESC,
+                order = 4,
+                width = "full",
+                get = function()
+                    return Addon.db.profile.followSources
+                end,
+                ---@param _ table AceConfig's info
+                ---@param value boolean
+                set = function(_, value)
+                    local profile = Addon.db.profile
+                    profile.followSources = value
+                    Addon:FollowInSources()
+                end,
+            },
         },
     }
 end
@@ -333,6 +350,55 @@ function Addon:OpenItem(item)
         if source.key == item.opener and source.OpenItem then
             local ok, problem = pcall(source.OpenItem, item.itemID)
             if not ok then Failed(source, "OpenItem", problem) end
+        end
+    end
+end
+
+---The sources whose window has the hook, and the boss each window was last put at.
+---@type table<string, true>, table<string, number|string>
+local hooked, shownAt = {}, {}
+
+---The boss the sources' windows should be at; nil when they are to be left alone.
+---@return number|string?
+local function BossToShow()
+    local run = Addon:GetRun()
+    if not Addon.db.profile.followSources or not run or run.away then return nil end
+    return run.dungeon.bosses[run.current].key
+end
+
+---@param source SpoilsightSource
+local function ShowBoss(source)
+    local key = BossToShow()
+    if not key or not Addon:IsSourceOn(Addon.sourceKinds.loot, source.key) then return end
+    shownAt[source.key] = key
+    local ok, problem = pcall(source.ShowBoss --[[@as fun(key: number|string)]], key)
+    if not ok then Failed(source, "ShowBoss", problem) end
+end
+
+---A source's own window, when it has one that can follow.
+---@param source SpoilsightSource
+---@return Frame?
+local function WindowOf(source)
+    if not source.GetWindow then return nil end
+    local ok, window = pcall(source.GetWindow)
+    return ok and window or nil
+end
+
+---Puts the sources' own windows at the run's boss: an open one now, a closed one each time the player
+---opens it. It opens none itself.
+function Addon:FollowInSources()
+    local key = BossToShow()
+    if not key then return end
+    for _, source in ipairs(Usable(Addon.sourceKinds.loot)) do
+        local window = WindowOf(source)
+        if window then
+            if not hooked[source.key] then
+                hooked[source.key] = true
+                window:HookScript("OnShow", function()
+                    ShowBoss(source)
+                end)
+            end
+            if window:IsShown() and shownAt[source.key] ~= key then ShowBoss(source) end
         end
     end
 end

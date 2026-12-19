@@ -521,11 +521,23 @@ count, with a checkbox each on the Wishlist page.
 None of them tells when a star is added, so an open window follows at its next
 redraw.
 
-## Later: open the source ahead of time
+## The sources' windows follow the boss
 
-Ruben's idea from 2026-12-19, for later: when the boss comes near, Spoilsight
-can also open that boss's page in AtlasLoot or the Dungeon Journal in advance
-(an option, off by default), through the same `Open` of the source adapter.
+An option on the Sources page, off by default (`followSources`). Spoilsight
+opens no window of another addon: in a dungeon the Dungeon Journal's or
+AtlasLoot's own is at the run's boss each time the player opens it, and goes
+along while it is open.
+
+- An adapter that can do this has `GetWindow()` and `ShowBoss(key)`;
+  `FollowInSources` in `Core/Sources.lua` does the rest. It hooks the window's
+  `OnShow`, as both pick the dungeon's first boss there.
+- An open window moves once per boss, so a page the player turned to stays until
+  the run goes on.
+- Dungeon Journal: `OpenBossPage(dungeon, place)`, which turns the page without
+  showing the window.
+- AtlasLoot: `SetSelected` on its module, dungeon and boss selectors, as its own
+  "auto select" does. Its list has the dungeons of one game version; when the
+  dungeon is not in it, nothing changes.
 
 ## Open questions for the game
 

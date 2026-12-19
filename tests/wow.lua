@@ -349,12 +349,15 @@ function NewClient(opts)
         if Region[key] then return Region[key] end
         if type(key) == "string" and key:match("^%u") then return noop end
     end
+    -- Showing a hidden frame and hiding a shown one run the script, then the hooks, as on the client.
     function Region:Show()
         if self.shown then return end
         self.shown = true
         if self.scripts.OnShow then self.scripts.OnShow(self) end
+        for _, hook in ipairs(self.hooks.OnShow or {}) do
+            hook(self)
+        end
     end
-    -- Hiding a shown frame runs its OnHide script and hooks, as on the client.
     function Region:Hide()
         if not self.shown then return end
         self.shown = false

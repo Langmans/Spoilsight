@@ -99,6 +99,9 @@ L.FAVOURITE_IN = "A favourite in %s."
 L.SOURCES = "Sources"
 L.SOURCES_DESC =
     "Where the loot and the drop chances come from. Every checked source that is installed is asked; when two disagree, the higher one in the list wins."
+L.FOLLOW = "Their windows follow the boss"
+L.FOLLOW_DESC =
+    "In a dungeon, the window of the Dungeon Journal or AtlasLoot is at the boss you are at when you open it, and goes along while it is open. It never opens by itself."
 L.SOURCES_LOOT = "Loot"
 L.SOURCES_RATE = "Drop chances"
 L.SOURCE_MISSING = "(not installed)"

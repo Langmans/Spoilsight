@@ -92,6 +92,9 @@ L.WISH_HERE = "%s from your wishlist:"
 L.WISH_DROPPED = "%s from your wishlist dropped!"
 L.WISH_FROM = "On your wishlist: %s, %s"
 L.WISH_PLACE = "%s, %s"
+L.FAVOURITES = "Favourites in other addons"
+L.FAVOURITES_DESC = "What you starred there counts for the wishlist too."
+L.FAVOURITE_IN = "A favourite in %s."
 
 L.SOURCES = "Sources"
 L.SOURCES_DESC =

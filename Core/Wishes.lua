@@ -49,11 +49,12 @@ function Addon:IsWish(itemID)
     return Wishes()[itemID] ~= nil
 end
 
----Whether an item is on the wishlist and the player has none.
+---Whether an item is on the wishlist, or another addon's favourite, and the player has none.
 ---@param itemID integer
 ---@return boolean
 function Addon:IsWanted(itemID)
-    return self:IsWish(itemID) and not Addon.HasItem(itemID)
+    local isWish = self:IsWish(itemID) or self:GetFavouriteSource(itemID) ~= nil
+    return isWish and not Addon.HasItem(itemID)
 end
 
 ---The wanted items of a boss.
@@ -61,7 +62,7 @@ end
 ---@return integer[]
 function Addon:GetWanted(boss)
     local wanted = {}
-    if not next(Wishes()) then return wanted end
+    if not next(Wishes()) and not self:HasFavouriteSource() then return wanted end
     local loot = self:GetBossLoot(boss.key)
     for _, item in ipairs(loot and loot.items or {}) do
         if self:IsWanted(item.itemID) then wanted[#wanted + 1] = item.itemID end
@@ -161,7 +162,8 @@ function Addon:WishOptions()
     ---@type table<string, table>
     local args = {
         desc = { type = "description", name = L.WISHLIST_DESC, order = 1 },
-        empty = { type = "description", name = L.WISHLIST_EMPTY, order = 2, hidden = next(wishes) ~= nil },
+        others = self:FavouriteOptions(),
+        empty = { type = "description", name = L.WISHLIST_EMPTY, order = 3, hidden = next(wishes) ~= nil },
     }
     for i, itemID in ipairs(SortedWishes()) do
         local wish = wishes[itemID]
@@ -173,7 +175,7 @@ function Addon:WishOptions()
         args["item" .. itemID] = {
             type = "toggle",
             name = name .. "  |cff808080" .. L.WISH_PLACE:format(wish.boss, wish.dungeon) .. "|r",
-            order = 2 + i,
+            order = 3 + i,
             width = "full",
             get = function()
                 return Addon:IsWish(itemID)

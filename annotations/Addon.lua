@@ -56,6 +56,7 @@
 ---@field position SpoilsightPosition
 ---@field classCheck string the key of the class check (Core\Fit.lua)
 ---@field onlyMine boolean the window leaves out what is not for the player
+---@field favouritesOff table<string, true> the keys of the addons whose favourites do not count (Wishlists\)
 ---@field rollHelp boolean a line beside the roll window (UI\RollHelp.lua)
 ---@field portraits boolean the bosses' faces show
 ---@field grow string where the window grows, a value of Addon.growModes
@@ -95,6 +96,13 @@
 ---@field forever? boolean its addon is only there for Forever
 ---@field IsUpgrade fun(link: string): boolean? nil when it cannot say yet
 ---@field EachSpec? fun(link: string, Add: fun(name: string?, percent: number?)) the specs an upgrade is for, with the gain in percent
+
+---An addon whose favourites count for the wishlist (Wishlists\).
+---@class SpoilsightFavouriteSource
+---@field key string saved in the settings
+---@field name string
+---@field IsUsable fun(): boolean
+---@field IsFavourite fun(itemID: integer): boolean
 
 ---A loot or rate source: an adapter for another addon (Sources\).
 ---@class SpoilsightSource

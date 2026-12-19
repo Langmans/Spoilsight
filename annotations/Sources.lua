@@ -10,6 +10,7 @@
 ---@field RUNLOG_ENCOUNTERS table<integer, string[]> encounter ID -> { dungeon, boss }
 ---@field CurrentDungeon fun(): string? the dungeon or wing the player is in
 ---@field OpenItemSource fun(itemID: number): boolean opens the journal at the item
+---@field IsFavouriteItem fun(itemID: number): boolean
 
 ---@class ForeverDungeonJournalDungeon
 ---@field bosses? ForeverDungeonJournalBoss[]
@@ -34,6 +35,15 @@ ForeverDungeonJournal_NS = nil
 ---@class AtlasLootLib
 ---@field ItemDB AtlasLootItemDB
 ---@field Data { Droprate: AtlasLootDroprate }
+---@field Addons? AtlasLootAddons
+
+---AtlasLoot's own addons, the favourites among them.
+---@class AtlasLootAddons
+---@field GetAddon fun(self: AtlasLootAddons, name: "Favourites"): AtlasLootFavourites?
+
+---@class AtlasLootFavourites
+---@field IsEnabled fun(self: AtlasLootFavourites): boolean
+---@field IsFavouriteItemID fun(self: AtlasLootFavourites, itemID: number): (boolean|string[])? the sets it is in, for a part of one
 
 ---@class AtlasLootItemDB
 ---@field Get fun(self: AtlasLootItemDB, module: string): table<string, AtlasLootDungeon>?
@@ -156,6 +166,7 @@ ForeverLevelingBiS_API = nil
 
 ---@class GearMaticAddon
 ---@field BagOverlay GearMaticOverlay
+---@field db { global: { dropMapFavorites: table<integer, boolean>? } }
 
 ---@type GearMaticAddon?
 GearMatic = nil

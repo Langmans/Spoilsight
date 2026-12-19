@@ -117,7 +117,10 @@ local function DrawItem(row, item, run)
     local chance = item.chance and Percent(item.chance) or ""
     row.right:SetText(Addon.IsThin(item.kills) and "|cff808080" .. chance .. "|r" or chance)
     row.open:SetShown(item.opener ~= nil)
-    row.star.icon:SetAtlas(Addon:IsWish(item.itemID) and STAR or NO_STAR)
+    local isWish = Addon:IsWish(item.itemID)
+    local isFavourite = not isWish and Addon:GetFavouriteSource(item.itemID) ~= nil
+    row.star.icon:SetAtlas((isWish or isFavourite) and STAR or NO_STAR)
+    row.star.icon:SetAlpha(isFavourite and 0.5 or 1)
     row.star:Show()
     local group = GroupOf(item.itemID, drops)
     local hasDropped = group == DROPPED
@@ -262,7 +265,9 @@ end
 
 ---@param button SpoilsightStarButton
 local function OnStarEnter(button)
-    ShowHint(button, L.WISHLIST, L.WISH_DESC)
+    local item = button.row.item
+    local source = item and Addon:GetFavouriteSource(item.itemID)
+    ShowHint(button, L.WISHLIST, (source and L.FAVOURITE_IN:format(source) .. "\n" or "") .. L.WISH_DESC)
 end
 
 ---@param button SpoilsightStarButton

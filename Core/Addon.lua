@@ -37,6 +37,7 @@ local DEFAULTS = {
         position = {},
         classCheck = "builtin", -- a key of the checks in Core\Fit.lua
         upgrades = "auto", -- or "none", or the key of a source in Upgrades\
+        favouritesOff = {}, -- the addons in Wishlists\ that do not count, by key
         rollHelp = true, -- a line beside the roll window (UI\RollHelp.lua)
         onlyMine = false, -- the window leaves out what is not for the player
     },

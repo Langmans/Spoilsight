@@ -505,13 +505,22 @@ names it once per run, not after a reload. Tooltips get their line through
 `OnTooltipSetItem` on Era, where a recipe runs that script twice, and through
 `TooltipDataProcessor` on Forever.
 
-## Ideas for players (proposals, not decided)
+### Favourites in other addons
 
-Claude's proposals from 2026-12-19, to weigh against Raccoon once Ruben has tried it:
+`Core/Favourites.lua`, with an adapter per addon in `Wishlists/`. A favourite
+there is wanted like an own star, so it is on top, marked and said in chat. Its
+star is dim; a click puts the item on the own list as well. All that are there
+count, with a checkbox each on the Wishlist page.
 
-- **Other addons' wishlists** (Ruben's idea, for later): count what is on them
-  too, behind adapters like the loot sources. Which ones exist for Forever and
-  Era, and can be read, is still to be looked up.
+| Addon | Client | Read through |
+|---|---|---|
+| Dungeon Journal | Forever | `ForeverDungeonJournal_NS.IsFavouriteItem(itemID)` |
+| AtlasLoot | both | `AtlasLoot.Addons:GetAddon("Favourites"):IsFavouriteItemID(itemID)`, the lists active for the character |
+| GearMatic | both | `GearMatic.db.global.dropMapFavorites[itemID]`, no function for it |
+
+None of them tells when a star is added, so an open window follows at its next
+redraw.
+
 ## Later: open the source ahead of time
 
 Ruben's idea from 2026-12-19, for later: when the boss comes near, Spoilsight

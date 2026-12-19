@@ -45,6 +45,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   star in the list, and its tooltip names the boss and the dungeon wherever you see it. Entering
   the dungeon says in chat which boss has it, and so does the drop itself, until you have the
   item. The Wishlist page of the options has them all, per character.
+- Favourites in the Dungeon Journal, AtlasLoot and GearMatic count for the wishlist too, with a dim
+  star. Untick an addon on the Wishlist page to leave it out.
 - The icons beside it are your specs. The active ones count, both with dual spec; click one to
   count it or not.
 - The book next to an item opens the Dungeon Journal there. Shift-click links an item.

@@ -1,0 +1,6 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- One file per addon whose favourites count for the wishlist. -->
+    <Script file="DungeonJournal.lua"/>
+    <Script file="AtlasLoot.lua"/>
+    <Script file="GearMatic.lua"/>
+</Ui>

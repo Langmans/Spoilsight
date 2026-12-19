@@ -66,6 +66,30 @@ describe("the dev screenshots", function()
         assert.are.equal(2, client.screenshots)
     end)
 
+    it("cover the loot window: minimized, a boss's loot, the boss list", function()
+        local lootAddons = require("tests.loot_addons")
+        local client = lootAddons.clientWith({ fdj = true }, { dev = true })
+        devOptions().args.on.set({}, true)
+        client.items[252512] = nil
+        client:enter(3065):advance(3)
+        local window = _G[TOC_NAME .. "Window"]
+        local shots = client.Addon.db.global.dev.shots
+        assert.are.same({ ["minimized window"] = true }, shots)
+        window.titleButton.scripts.OnClick(window.titleButton)
+        client:advance(3)
+        -- Not while a name is still loading.
+        assert.is_nil(shots["boss loot"])
+        client.items[252512] = { "Helm", "Armor", "Leather", "INVTYPE_HEAD", 4, 2 }
+        client:fire("GET_ITEM_INFO_RECEIVED", 252512, true):advance(3)
+        assert.is_true(shots["boss loot"])
+        window.titleButton.scripts.OnClick(window.titleButton)
+        assert.is_true(shots["boss list"])
+        client:advance(3)
+        window.close.scripts.OnClick(window.close)
+        assert.are.equal(3, client.screenshots)
+        lootAddons.remove()
+    end)
+
     it("are not in a release", function()
         local client = NewClient():login()
         assert.is_nil(client.Addon.DevOptions)

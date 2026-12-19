@@ -66,6 +66,28 @@ function Addon:GetOptionsTable()
                 order = 1,
                 args = {
                     desc = { type = "description", name = L.GENERAL_DESC, order = 1 },
+                    onEnter = {
+                        type = "select",
+                        name = L.ON_ENTER,
+                        desc = L.ON_ENTER_DESC,
+                        order = 2,
+                        width = 1.5,
+                        values = {
+                            [Addon.enterModes.minimized] = L.ENTER_MINIMIZED,
+                            [Addon.enterModes.open] = L.ENTER_OPEN,
+                            [Addon.enterModes.closed] = L.ENTER_CLOSED,
+                        },
+                        sorting = { Addon.enterModes.minimized, Addon.enterModes.open, Addon.enterModes.closed },
+                        get = function()
+                            return Addon.db.profile.onEnter
+                        end,
+                        ---@param _ table AceConfig's info
+                        ---@param value string
+                        set = function(_, value)
+                            local profile = Addon.db.profile
+                            profile.onEnter = value
+                        end,
+                    },
                     -- Only in a copy straight from the repository (Core\Dev.lua).
                     dev = Addon.DevOptions and Addon:DevOptions() or nil,
                 },

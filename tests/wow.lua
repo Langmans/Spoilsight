@@ -49,6 +49,10 @@ local function Chunk(file, dev)
     return chunks[key]
 end
 
+---The globals CreateFrame made for named frames, so the next client starts without them.
+---@type table<string, true>
+local namedFrames = {}
+
 ---Packs varargs with their count, nils included (Lua 5.1 has no table.pack).
 local function pack(...)
     return { n = select("#", ...), ... }
@@ -379,15 +383,65 @@ function NewClient(opts)
         end
     end
 
+    -- The last client's named frames are gone.
+    for name in pairs(namedFrames) do
+        _G[name], namedFrames[name] = nil, nil
+    end
     function CreateFrame(kind, name, parent, template)
         local frame = newRegion({ kind = kind, name = name, parent = parent, template = template })
         client.frames[#client.frames + 1] = frame
-        if name then _G[name] = frame end
+        if name then
+            _G[name], namedFrames[name] = frame, true
+        end
         return frame
     end
     UIParent = newRegion({ name = "UIParent", width = 1920, height = 1080 })
     WorldFrame = newRegion()
     GameTooltip = newRegion({ name = "GameTooltip", shown = false })
+
+    -- client.items: the items the game has loaded, itemID -> { name, type, subtype, equip location,
+    -- class ID, subclass ID }; nil for one it still has to ask the server for.
+    client.items = {
+        [270227] = { "Ephemeral Choker", "Armor", "Miscellaneous", "INVTYPE_NECK", 4, 0 },
+        [271096] = { "Aetherwisp Bracers", "Armor", "Cloth", "INVTYPE_WRIST", 4, 1 },
+        [252512] = { "Brawler's Leather Helm", "Armor", "Leather", "INVTYPE_HEAD", 4, 2 },
+        [271099] = { "Golemguard Chest", "Armor", "Mail", "INVTYPE_CHEST", 4, 3 },
+        [270228] = { "Golemheart Stave", "Weapon", "Staves", "INVTYPE_2HWEAPON", 2, 10 },
+        [270230] = { "Pattern: Girdle", "Recipe", "Tailoring", "INVTYPE_NON_EQUIP_IGNORE", 9, 2 },
+    }
+    INVTYPE_NECK, INVTYPE_WRIST, INVTYPE_HEAD, INVTYPE_CHEST = "Neck", "Wrist", "Head", "Chest"
+    INVTYPE_2HWEAPON = "Two-Hand"
+    C_Item = {
+        GetItemInfo = function(itemID)
+            local item = client.items[itemID]
+            if item then return item[1], "[" .. item[1] .. "]", 3 end
+        end,
+        -- Known without asking the server, so also for an item that is not loaded.
+        GetItemInfoInstant = function(itemID)
+            local item = client.items[itemID] or { nil, "Armor", "Cloth", "INVTYPE_CHEST", 4, 1 }
+            return itemID, item[2], item[3], item[4], 134440, item[5], item[6]
+        end,
+    }
+    function C_Item.GetItemQualityColor()
+        return 0, 0.44, 0.87, "ff0070dd"
+    end
+    -- client.modified: shift or ctrl is down; client.linked: what was linked that way.
+    client.linked = {}
+    function IsModifiedClick()
+        return client.modified == true
+    end
+    function HandleModifiedItemClick(link)
+        client.linked[#client.linked + 1] = link
+    end
+
+    function GetRealZoneText(instanceID)
+        return instanceID and "Zone " .. instanceID or "Azeroth"
+    end
+    -- client.instanceID: the instance the player is in, nil outside.
+    function GetInstanceInfo()
+        if client.instanceID then return "Instance", "party", 1, "Normal", 5, 0, false, client.instanceID end
+        return "Azeroth", "none", 0, "", 0, 0, false, 0
+    end
 
     -- Global strings and constants the Ace3 GUI reads.
     FONT_COLOR_CODE_CLOSE, NORMAL_FONT_COLOR_CODE = "|r", "|cffffd200"
@@ -521,6 +575,12 @@ function NewClient(opts)
         self:fire("PLAYER_LOGIN")
         self:fire("PLAYER_ENTERING_WORLD", true, false)
         return self:advance(1)
+    end
+
+    ---Goes through a loading screen into an instance, or out of one (nil).
+    function client:enter(instanceID)
+        self.instanceID = instanceID
+        return self:fire("PLAYER_ENTERING_WORLD", false, false)
     end
 
     function client:logout()

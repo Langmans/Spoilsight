@@ -1,107 +1,10 @@
 -- The loot and rate sources (Core\Sources.lua, Sources\): every checked source that is installed is
 -- asked, the items merged by itemID, the drop chance from the first rate source that has one.
 
+local lootAddons = require("tests.loot_addons")
+local clientWith = lootAddons.clientWith
+
 local ATLASLOOT_MODULE = "AtlasLootClassic_DungeonsAndRaids"
-
----ForeverDungeonJournal's namespace as its Data\ files leave it: bosses with npcID and loot rows,
----shared loot through GetBossSharedLoot.
-local function FakeDungeonJournal()
-    local fdj = {
-        opened = {},
-        DB = {
-            ["Hall of Thanes"] = {
-                bosses = {
-                    {
-                        name = "Faldrim Anvilmar",
-                        npcID = 261306,
-                        loot = {
-                            { 270227, "Ephemeral Choker", "Neck", 3 },
-                            { 271096, "Aetherwisp Bracers", "Wrist, Cloth", 3 },
-                        },
-                    },
-                    -- No npcID: it cannot be matched, so it is left out.
-                    { name = "Magmatus", loot = { { 270230, "Kindlegem Girdle", "Waist, Mail", 3 } } },
-                },
-            },
-        },
-    }
-    function fdj.GetBossSharedLoot(dungeon, boss)
-        if dungeon == "Hall of Thanes" and boss.name == "Faldrim Anvilmar" then
-            return { { 252512, "Brawler's Leather Helm", "Head, Leather", 3 } }
-        end
-    end
-    function fdj.OpenItemSource(itemID)
-        fdj.opened[#fdj.opened + 1] = itemID
-    end
-    return fdj
-end
-
----AtlasLoot with its dungeon module unloaded until LoadAddOn: then ItemDB holds the module's
----contents, bosses with npcID (a number or a list) and rows per difficulty, and Droprate the
----Classic chances.
----@param client table
-local function FakeAtlasLoot(client)
-    local storage = {}
-    local atlas = {
-        ItemDB = {
-            Get = function(_, name)
-                return storage[name]
-            end,
-        },
-        Data = {
-            Droprate = {
-                GetData = function(_, npcID, itemID)
-                    return npcID == 261306 and itemID == 271096 and 12.5 or nil
-                end,
-            },
-        },
-    }
-    client.loaded = {}
-    C_AddOns.LoadAddOn = function(name)
-        client.loaded[#client.loaded + 1] = name
-        storage[name] = {
-            __atlaslootdata = {},
-            HallOfThanes = {
-                name = "Hall of Thanes",
-                items = {
-                    {
-                        name = "Faldrim (AtlasLoot)",
-                        npcID = 261306,
-                        [1] = { { 1, 271096 }, { 2, 271099 }, { 16, "INV_Box_01", nil, "Forever" } },
-                    },
-                    { name = "Twins", npcID = { 500, 501 }, [1] = { { 1, 1111 } } },
-                },
-            },
-        }
-        return true
-    end
-    return atlas
-end
-
----LootDBLua's public API: the drops of a mob, best first, with drops and kills.
-local function FakeLootDB()
-    return {
-        GetMobDrops = function(npcID)
-            if npcID ~= 261306 then return nil end
-            return {
-                { itemID = 270227, chancePercent = 8.4, drops = 21, trials = 250 },
-                { itemID = 271096, chancePercent = 3, drops = 1, trials = 30 },
-            }
-        end,
-    }
-end
-
----A logged-in client with the source addons asked for.
----@param with table<string, boolean> fdj, atlasloot, lootdb
----@param opts table? NewClient options
----@return table client
-local function clientWith(with, opts)
-    local client = NewClient(opts):login()
-    _G.ForeverDungeonJournal_NS = with.fdj and FakeDungeonJournal() or nil
-    _G.AtlasLoot = with.atlasloot and FakeAtlasLoot(client) or nil
-    _G.LootDBLua = with.lootdb and FakeLootDB() or nil
-    return client
-end
 
 ---The item IDs of a boss's loot, in order.
 ---@param boss table?
@@ -125,9 +28,7 @@ local function item(boss, itemID)
 end
 
 describe("the loot sources", function()
-    after_each(function()
-        _G.ForeverDungeonJournal_NS, _G.AtlasLoot, _G.LootDBLua, _G.DLAPI = nil, nil, nil, nil
-    end)
+    after_each(lootAddons.remove)
 
     it("know nothing without a loot addon", function()
         local client = clientWith({})
@@ -227,10 +128,94 @@ describe("the loot sources", function()
     end
 end)
 
-describe("the drop chances", function()
-    after_each(function()
-        _G.ForeverDungeonJournal_NS, _G.AtlasLoot, _G.LootDBLua = nil, nil, nil
+describe("a dungeon's bosses", function()
+    after_each(lootAddons.remove)
+
+    it("come from the first source that knows the instance, without its trash", function()
+        local dungeon = clientWith({ fdj = true, atlasloot = true }).Addon:GetDungeon(3065)
+        assert.are.equal("Hall of Thanes", dungeon.name)
+        assert.are.same({
+            { key = 261306, name = "Faldrim Anvilmar" },
+            { key = 261311, name = "Plunder", rare = true },
+            { key = "Magmatus", name = "Magmatus" },
+        }, dungeon.bosses)
     end)
+
+    it("come from AtlasLoot by its instance ID, a boss with several npcIDs once", function()
+        local dungeon = clientWith({ atlasloot = true }).Addon:GetDungeon(3065)
+        assert.are.equal("Hall of Thanes", dungeon.name)
+        assert.are.same({
+            { key = 261306, name = "Faldrim (AtlasLoot)" },
+            { key = 500, name = "Twins", rare = true },
+        }, dungeon.bosses)
+    end)
+
+    it("are those of the wing the journal says the player is in", function()
+        local client = clientWith({ fdj = true })
+        -- Not inside: the journal's wing is of wherever the player is.
+        assert.is_nil(client.Addon:GetDungeon(189))
+        client.instanceID = 189
+        local dungeon = client.Addon:GetDungeon(189)
+        assert.are.equal("Monastery: Library", dungeon.name)
+        assert.are.same(
+            { { key = 3974, name = "Houndmaster" }, { key = 3975, name = "Summoned", rare = true } },
+            dungeon.bosses
+        )
+    end)
+
+    it("are those of every wing when only AtlasLoot knows them, under the game's name", function()
+        local dungeon = clientWith({ atlasloot = true }).Addon:GetDungeon(189)
+        assert.are.equal("Zone 189", dungeon.name)
+        assert.are.same({ { key = 3976, name = "Herod" }, { key = 3974, name = "Houndmaster" } }, dungeon.bosses)
+    end)
+
+    it("are unknown for another instance, or when a source answers in another shape", function()
+        local addon = clientWith({ atlasloot = true }).Addon
+        assert.is_nil(addon:GetDungeon(1))
+        addon:GetSources("loot")[2].GetDungeon = function()
+            return { name = "no bosses" }
+        end
+        assert.is_nil(addon:GetDungeon(3065))
+        assert.is_nil(clientWith({}).Addon:GetDungeon(3065))
+        local client = clientWith({ atlasloot = true })
+        C_AddOns.LoadAddOn = function()
+            return false
+        end
+        assert.is_nil(client.Addon:GetDungeon(3065))
+        client.Addon:GetSources("loot")[2].GetDungeon = error
+        assert.is_nil(client.Addon:GetDungeon(3065))
+        assert.are.same({}, client.errors)
+    end)
+
+    it("have loot by name when the journal has no npcID for them", function()
+        local boss = clientWith({ fdj = true, lootdb = true }).Addon:GetBossLoot("Magmatus")
+        assert.are.same({ 270230 }, ids(boss))
+        assert.is_nil(boss.items[1].chance)
+    end)
+
+    it("are found from the game's encounter ID", function()
+        local addon = clientWith({ fdj = true, atlasloot = true }).Addon
+        assert.are.equal("Magmatus", addon:GetEncounterBoss(9003))
+        assert.is_nil(addon:GetEncounterBoss(1))
+        _G.ForeverDungeonJournal_NS.RUNLOG_ENCOUNTERS = nil
+        assert.is_nil(addon:GetEncounterBoss(9003))
+    end)
+
+    it("have items that open in the journal", function()
+        local client = clientWith({ fdj = true, atlasloot = true })
+        local boss = client.Addon:GetBossLoot(261306)
+        client.Addon:OpenItem(item(boss, 270227))
+        assert.are.same({ 270227 }, _G.ForeverDungeonJournal_NS.opened)
+        -- Only AtlasLoot has this one, which cannot open at an item.
+        assert.is_nil(item(boss, 271099).opener)
+        _G.ForeverDungeonJournal_NS.OpenItemSource = nil
+        client.Addon:OpenItem(item(boss, 270227))
+        assert.are.same({}, client.errors)
+    end)
+end)
+
+describe("the drop chances", function()
+    after_each(lootAddons.remove)
 
     it("come from the first rate source that has one, with its drops and kills", function()
         local boss = clientWith({ fdj = true, atlasloot = true, lootdb = true }).Addon:GetBossLoot(261306)
@@ -265,19 +250,31 @@ describe("the drop chances", function()
         assert.is_nil(bracers.kills)
     end)
 
-    it("are listed LootDBLua first, then AtlasLoot", function()
+    it("come from SourceSeekDB when it has one, else from the next source", function()
+        local with = { fdj = true, atlasloot = true, lootdb = true, sourceseek = true }
+        local boss = clientWith(with).Addon:GetBossLoot(261306)
+        local choker, bracers = item(boss, 270227), item(boss, 271096)
+        assert.are.same(
+            { 19.28, 966, 5011, "sourceseek" },
+            { choker.chance, choker.drops, choker.kills, choker.rateSource }
+        )
+        assert.are.equal("lootdb", bracers.rateSource)
+    end)
+
+    it("are listed with the source with the most kills first", function()
         local keys = {}
         for _, source in ipairs(clientWith({}).Addon:GetSources("rate")) do
             keys[#keys + 1] = source.key
         end
-        assert.are.same({ "lootdb", "atlasloot" }, keys)
+        assert.are.same({ "sourceseek", "lootdb", "atlasloot" }, keys)
+        local addon = clientWith({}).Addon
+        assert.are.equal("AtlasLoot (Classic)", addon:GetSourceName("rate", "atlasloot"))
+        assert.are.equal("gone", addon:GetSourceName("rate", "gone"))
     end)
 end)
 
 describe("the sources' options", function()
-    after_each(function()
-        _G.ForeverDungeonJournal_NS, _G.AtlasLoot, _G.LootDBLua = nil, nil, nil
-    end)
+    after_each(lootAddons.remove)
 
     ---The options of one kind of source, as AceConfig gets them.
     ---@param kind string

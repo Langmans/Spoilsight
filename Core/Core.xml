@@ -3,6 +3,7 @@
     <Script file="Addon.lua"/>
     <Script file="Debug.lua"/>
     <Script file="Sources.lua"/>
+    <Script file="Run.lua"/>
     <Script file="Commands.lua"/>
     <Script file="Options.lua"/>
 </Ui>

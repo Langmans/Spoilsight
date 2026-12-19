@@ -17,13 +17,14 @@ Addon.sourceKinds = { loot = "loot", rate = "rate" }
 ---@type table<string, SpoilsightSource[]>
 local registered = { loot = {}, rate = {} }
 
----npcID -> the merged loot, made once until a setting changes.
----@type table<number, SpoilsightBossLoot|false>
+---A boss's key -> the merged loot, made once until a setting changes.
+---@type table<number|string, SpoilsightBossLoot|false>
 local cache = {}
 
----Forgets the merged loot, after a setting or the profile changed.
+---Forgets the merged loot, after a setting or the profile changed, and shows it anew.
 function Addon:ForgetLoot()
     wipe(cache)
+    self:UpdateWindow()
 end
 
 ---Adds a source. `priority` gives the default order, lowest first.
@@ -65,6 +66,17 @@ function Addon:GetSources(kind)
     return list
 end
 
+---A source's name, as the options and the tooltips show it; its key when there is no such source.
+---@param kind string
+---@param key string
+---@return string
+function Addon:GetSourceName(kind, key)
+    for _, source in ipairs(registered[kind]) do
+        if source.key == key then return source.name end
+    end
+    return key
+end
+
 ---@param kind string
 ---@param key string
 ---@return boolean
@@ -97,8 +109,8 @@ function Addon:MoveSource(kind, key, step)
     self:ForgetLoot()
 end
 
--- Every call into a source goes through one of the three below: in a pcall, so a source whose addon
--- changed is left out with a line in the log rather than breaking the window.
+-- Every call into a source is in a pcall, so a source whose addon changed is left out with a line in
+-- the log rather than breaking the window.
 
 ---Logs a source's error.
 ---@param source SpoilsightSource
@@ -118,10 +130,10 @@ end
 
 ---A boss as a loot source knows it, when the answer has the right shape.
 ---@param source SpoilsightSource
----@param npcID number
+---@param key number|string
 ---@return SpoilsightFoundBoss?
-local function FoundBoss(source, npcID)
-    local ok, found = pcall(source.GetBoss --[[@as fun(npcID: number): SpoilsightFoundBoss?]], npcID)
+local function FoundBoss(source, key)
+    local ok, found = pcall(source.GetBoss --[[@as fun(key: number|string): SpoilsightFoundBoss?]], key)
     if not ok then
         Failed(source, "GetBoss", found)
         return nil
@@ -256,16 +268,61 @@ function Addon:SourceOptions()
     }
 end
 
+---The bosses of an instance, from the first usable loot source that knows it.
+---@param instanceID integer
+---@return SpoilsightDungeon?
+function Addon:GetDungeon(instanceID)
+    for _, source in ipairs(Usable(Addon.sourceKinds.loot)) do
+        if source.GetDungeon then
+            local ok, dungeon = pcall(source.GetDungeon, instanceID)
+            if not ok then
+                Failed(source, "GetDungeon", dungeon)
+            elseif type(dungeon) == "table" and type(dungeon.bosses) == "table" and dungeon.bosses[1] then
+                return dungeon
+            end
+        end
+    end
+    return nil
+end
+
+---The name of an encounter's boss, as the first source that knows the encounter has it.
+---@param encounterID integer
+---@return string?
+function Addon:GetEncounterBoss(encounterID)
+    for _, source in ipairs(Usable(Addon.sourceKinds.loot)) do
+        if source.GetEncounter then
+            local ok, name = pcall(source.GetEncounter, encounterID)
+            if not ok then
+                Failed(source, "GetEncounter", name)
+            elseif type(name) == "string" then
+                return name
+            end
+        end
+    end
+    return nil
+end
+
+---Opens the source's own window at an item.
+---@param item SpoilsightLootItem
+function Addon:OpenItem(item)
+    for _, source in ipairs(registered.loot) do
+        if source.key == item.opener and source.OpenItem then
+            local ok, problem = pcall(source.OpenItem, item.itemID)
+            if not ok then Failed(source, "OpenItem", problem) end
+        end
+    end
+end
+
 ---A boss's loot from every usable loot source, merged by itemID, with the drop chances; nil when
 ---no source knows the boss.
----@param npcID number
+---@param key number|string its npcID, or its name when the source of the list has none
 ---@return SpoilsightBossLoot?
-function Addon:GetBossLoot(npcID)
-    if cache[npcID] ~= nil then return cache[npcID] or nil end
-    local boss = { npcID = npcID, items = {} }
+function Addon:GetBossLoot(key)
+    if cache[key] ~= nil then return cache[key] or nil end
+    local boss = { key = key, items = {} }
     local byID = {}
     for _, source in ipairs(Usable(Addon.sourceKinds.loot)) do
-        local found = FoundBoss(source, npcID)
+        local found = FoundBoss(source, key)
         if found then
             boss.name = boss.name or found.name
             boss.dungeon = boss.dungeon or found.dungeon
@@ -278,15 +335,16 @@ function Addon:GetBossLoot(npcID)
                         boss.items[#boss.items + 1] = item
                     end
                     item.sources[source.key] = true
+                    if source.OpenItem and not item.opener then item.opener = source.key end
                 end
             end
         end
     end
     if #boss.items == 0 then
-        cache[npcID] = false
+        cache[key] = false
         return nil
     end
-    AddChances(npcID, boss.items)
-    cache[npcID] = boss
+    if type(key) == "number" then AddChances(key, boss.items) end
+    cache[key] = boss
     return boss
 end

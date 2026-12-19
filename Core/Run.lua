@@ -1,0 +1,158 @@
+local _, ns = ...
+
+-- The dungeon the player is in: its bosses, which are dead, and the one the window (UI\Window.lua)
+-- shows. Entering a dungeon starts a run, a pull moves to that boss, a kill ticks it off and moves
+-- on. The game hides names, GUIDs and positions inside dungeons, but not the encounter events.
+
+---@type Addon
+local Addon = ns
+local L = Addon.L
+
+---What the window does on entering a dungeon.
+Addon.enterModes = { minimized = "minimized", open = "open", closed = "closed" }
+local enterModes = Addon.enterModes
+
+---@type SpoilsightRun?
+local run
+
+---@return SpoilsightRun?
+function Addon:GetRun()
+    return run
+end
+
+---The next boss after `from`, round the end, that is not dead; not a rare one, which may not be
+---there. nil when there is none.
+---@param dungeon SpoilsightDungeon
+---@param killed table<integer, true>
+---@param from integer
+---@return integer?
+local function NextBoss(dungeon, killed, from)
+    local count = #dungeon.bosses
+    for step = 1, count do
+        local index = (from + step - 1) % count + 1
+        if not killed[index] and not dungeon.bosses[index].rare then return index end
+    end
+    return nil
+end
+
+---Makes an instance the current run and shows it. The same dungeon goes on as it was; another wing
+---of the same instance starts over, with the window left as the player had it.
+---@param instanceID integer
+---@param mode string a value of Addon.enterModes
+local function StartRun(instanceID, mode)
+    local dungeon = Addon:GetDungeon(instanceID)
+    local before = run and run.instanceID == instanceID and run or nil
+    if not dungeon then
+        run = before
+    elseif not before or before.dungeon.name ~= dungeon.name then
+        local open, minimized = mode ~= enterModes.closed, mode == enterModes.minimized
+        if before then
+            open, minimized = before.open, before.minimized
+        end
+        run = {
+            instanceID = instanceID,
+            dungeon = dungeon,
+            killed = {},
+            current = NextBoss(dungeon, {}, 0) or 1,
+            open = open,
+            minimized = minimized,
+            listing = false,
+            away = false,
+        }
+    end
+    if run then run.away = false end
+    Addon:UpdateWindow()
+end
+
+---Shows a boss of the run, by its place in the list; past an end it comes in at the other.
+---@param index integer
+function Addon:SelectBoss(index)
+    if not run then return end
+    run.current = (index - 1) % #run.dungeon.bosses + 1
+    run.listing = false
+    self:UpdateWindow()
+end
+
+---Shows or hides the window; without an instance ID the current run's, else that dungeon's.
+---@param instanceID integer?
+function Addon:ToggleWindow(instanceID)
+    if instanceID then
+        if not self:GetDungeon(instanceID) then
+            self:Print(L.UNKNOWN_DUNGEON:format(instanceID))
+            return
+        end
+        StartRun(instanceID, enterModes.open)
+    end
+    if not run then
+        self:Print(L.NO_DUNGEON)
+        return
+    end
+    run.open = instanceID ~= nil or run.away or not run.open
+    if instanceID then run.minimized = false end
+    run.away = false
+    self:UpdateWindow()
+end
+
+---The dungeon or raid the player is in.
+---@return integer? instanceID
+local function CurrentInstance()
+    local _, kind, _, _, _, _, _, instanceID = GetInstanceInfo()
+    return (kind == "party" or kind == "raid") and instanceID or nil
+end
+
+local function OnEnteringWorld()
+    local instanceID = CurrentInstance()
+    if instanceID then
+        StartRun(instanceID, Addon.db.profile.onEnter)
+    elseif run then
+        run.away = true
+        Addon:UpdateWindow()
+    end
+end
+
+---The place in the run's list of the boss of an encounter, by the name a source has for it or
+---else the game's own. Either value may be hidden by the game.
+---@param encounterID integer
+---@param name string
+---@return integer?
+local function EncounterBoss(encounterID, name)
+    if not run or run.away then return nil end
+    if issecretvalue and (issecretvalue(encounterID) or issecretvalue(name)) then return nil end
+    local known = Addon:GetEncounterBoss(encounterID)
+    for index, boss in ipairs(run.dungeon.bosses) do
+        if boss.name == known or boss.name == name then return index end
+    end
+    return nil
+end
+
+---A pull: by now the game knows which wing this is. A boss that was dead already means a new run.
+---@param _ string the event
+---@param encounterID integer
+---@param name string
+local function OnEncounterStart(_, encounterID, name)
+    local instanceID = CurrentInstance()
+    if instanceID then StartRun(instanceID, Addon.db.profile.onEnter) end
+    local index = EncounterBoss(encounterID, name)
+    if not run or not index then return end
+    if run.killed[index] then wipe(run.killed) end
+    Addon:SelectBoss(index)
+end
+
+---@param _ string the event
+---@param encounterID integer
+---@param name string
+---@param _difficulty integer
+---@param _size integer
+---@param success integer 1 for a kill
+local function OnEncounterEnd(_, encounterID, name, _difficulty, _size, success)
+    local index = EncounterBoss(encounterID, name)
+    if not run or not index or success ~= 1 then return end
+    run.killed[index] = true
+    Addon:SelectBoss(NextBoss(run.dungeon, run.killed, index) or index)
+end
+
+function Addon:SetupRun()
+    self:RegisterEvent("PLAYER_ENTERING_WORLD", OnEnteringWorld)
+    self:RegisterEvent("ENCOUNTER_START", OnEncounterStart)
+    self:RegisterEvent("ENCOUNTER_END", OnEncounterEnd)
+end

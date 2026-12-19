@@ -31,6 +31,9 @@ local function Usage()
     end
 end
 
+AddCommand("show", "[ID]", L.HELP_SHOW, function(rest)
+    Addon:ToggleWindow(tonumber(rest))
+end)
 AddCommand("options", "", L.HELP_OPTIONS, function()
     Addon:OpenOptions()
 end)

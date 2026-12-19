@@ -1,6 +1,6 @@
 ## Interface: 11509
 ## Title: Spoilsight
-## Notes: Shows the loot of the dungeon boss you are near, marked for your class and specs.
+## Notes: Shows the loot of the dungeon you are in, boss by boss, with the drop chances.
 ## Author: Langmans
 ## Version: @project-version@
 ## SavedVariables: SpoilsightDB
@@ -13,6 +13,7 @@ embeds.xml
 Locales\enUS.lua
 Core\Core.xml
 Sources\Sources.xml
+UI\Window.lua
 #@debug@
 Core\Dev.lua
 InGame\Tests.lua

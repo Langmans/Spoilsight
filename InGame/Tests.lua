@@ -18,6 +18,13 @@ function Tests:CallsExist()
     Exists(C_AddOns.GetAddOnMetadata)
     Exists(Settings.RegisterAddOnCategory)
     Exists(Screenshot)
+    Exists(GetInstanceInfo)
+    Exists(GetRealZoneText)
+    Exists(C_Item.GetItemInfo)
+    Exists(C_Item.GetItemInfoInstant)
+    Exists(C_Item.GetItemQualityColor)
+    Exists(IsModifiedClick)
+    Exists(HandleModifiedItemClick)
 end
 
 function Tests:SavedDataIsLoaded()

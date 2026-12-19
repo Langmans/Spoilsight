@@ -10,7 +10,7 @@ local Addon = ns
 Addon:RegisterSource(Addon.sourceKinds.rate, {
     key = "lootdb",
     name = "LootDBLua",
-    priority = 1,
+    priority = 2, -- its chances for bosses rest on fewer than 20 kills
     IsAvailable = function()
         return type(LootDBLua) == "table" and type(LootDBLua.GetMobDrops) == "function"
     end,

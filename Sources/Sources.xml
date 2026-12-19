@@ -3,4 +3,5 @@
     <Script file="DungeonJournal.lua"/>
     <Script file="AtlasLoot.lua"/>
     <Script file="LootDB.lua"/>
+    <Script file="SourceSeek.lua"/>
 </Ui>

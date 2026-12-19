@@ -146,15 +146,26 @@ loot adapters:
   answer wins.
 - When the drops and kills are known, they are shown ("12%, 240 kills"). A
   chance resting on fewer than 20 kills is dimmed.
-- "?" when no adapter knows the item.
+- A chance on fewer than 20 kills gives way to the next adapter's. It only
+  shows when there is no better one.
+- Nothing when no adapter knows the item.
+
+Measured on 2026-12-19 over the journal's 2497 boss items:
+
+| Adapter | Items with a chance | On 20+ kills |
+|---|---|---|
+| SourceSeekDB | 2265 | 2243 |
+| LootDBLua | 1142 listed, many without a chance | 0 |
+| AtlasLoot (Classic) | 1033, none of the new Forever items | no counts |
 
 Rate adapters, in default order:
-1. **LootDBLua** (Forever): `GetDropChance` / `GetMobDrops`, measured on
-   Forever with drops and kills. Ruben's pick.
-2. **DropTables_Data** (Forever): `DropTablesData.GetChance`.
-3. **SourceSeekDB** (Forever): `GetDropChance(item, "npc", id)`.
-4. **AtlasLoot** `droprate.lua` (Era and Forever): Classic numbers, tagged
+1. **SourceSeekDB** (Forever): `GetDropChance(item, "npc", id)`, Wowhead's
+   numbers for Forever with the drops and samples.
+2. **LootDBLua** (Forever): `GetMobDrops`, with drops and kills. Good for
+   ordinary mobs, thin for bosses.
+3. **AtlasLoot** `droprate.lua` (Era and Forever): Classic numbers, tagged
    "Classic".
+4. **DropTables_Data** (Forever): `DropTablesData.GetChance`. Not built.
 5. Loot adapters that bring their own chance (Lootified, Spyglass,
    DungeonSmart) can also register as a rate adapter.
 
@@ -260,16 +271,26 @@ in Ragefire Chasm with Oggleflint as the target (2026-12-19):
 | `GetInstanceInfo` | readable, instanceID 389 |
 | `ENCOUNTER_START` | readable, 2732 "Oggleflint" |
 
-Proposal, waiting for Ruben:
+So the encounter events drive it (`Core/Run.lua`):
 
-- **On entering**: the dungeon's boss list by instanceID, minimised; a click on
-  a boss shows its loot. AtlasLoot has `InstanceID` per dungeon, the Dungeon
-  Journal has `FDJ.INSTANCE_ID_TO_DUNGEON`.
-- **On the pull**: `ENCOUNTER_START` selects the boss. The Dungeon Journal
-  (`Data/RunLogEncounters.lua`) and LibItemDB (`EncounterGameIDs.lua`,
-  encounterID to npcID) map the encounter; else match the name.
-- **On the kill**: `ENCOUNTER_END` ticks the boss off and selects the next one.
-  Not tested in the game yet.
+- **On entering**: the dungeon's bosses by instanceID, minimised, or open, or
+  nothing, as the options say. AtlasLoot has `InstanceID` per dungeon, the
+  Dungeon Journal `INSTANCE_ID_TO_DUNGEON`. Of an instance with several wings
+  the journal says which one the player is in (`CurrentDungeon`); it may only
+  know later, so it is asked again on every pull.
+- **On the pull**: `ENCOUNTER_START` selects the boss, by the journal's
+  `RUNLOG_ENCOUNTERS` (272 of its 274 encounters are in a boss list), else by
+  name. A pull of a boss that was ticked off means a new run: the ticks go.
+- **On the kill**: `ENCOUNTER_END` ticks the boss off and selects the next one
+  that is not rare. The journal's saved data shows the event arrives on
+  Forever; Spoilsight's own use of it is an in-game check.
+
+The player's choice stays: closed stays closed and minimised stays minimised
+for the whole run, also after leaving and coming back.
+
+The journal does compute a live position in dungeons, through the waypoint
+arrow (`Systems/DungeonPosition.lua`), but takes over the player's waypoint for
+it and does not share the result. Not used.
 
 Era: target and position not tested yet.
 

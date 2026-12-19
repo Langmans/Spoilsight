@@ -6,7 +6,26 @@
 ![WoW Classic Era](https://img.shields.io/badge/WoW-Classic%20Era%20(11509)-c79c6e)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Shows the loot of the dungeon boss you are near, marked for your class and specs.
+Shows the loot of the dungeon you are in, boss by boss, with the drop chances.
+
+## Use
+
+- On entering a dungeon a line with the first boss shows. Click it for the loot, click the boss's
+  name for the list of bosses, or step through them with the arrows.
+- On a pull it moves to that boss. When the boss dies it is ticked off and the next one shows.
+- The book next to an item opens the Dungeon Journal there. Shift-click links an item.
+- A chance in grey rests on fewer than 20 kills. The tooltip says which source it is from.
+- `/spoil show` shows or hides the window, `/spoil show 389` that of any instance by its ID.
+  `/spoil options` has what happens on entering, and which sources are asked in what order.
+
+Spoilsight has no loot data of its own. It needs at least one of these:
+
+| Addon | Loot | Drop chances |
+|---|---|---|
+| Exehn's Dungeon Journal (Forever) | yes | |
+| AtlasLoot (Forever and Era) | yes | from Classic |
+| SourceSeekDB (Forever) | | from Wowhead, with the number of kills |
+| LootDBLua (Forever) | | with the number of kills, few for bosses |
 
 ## Development
 

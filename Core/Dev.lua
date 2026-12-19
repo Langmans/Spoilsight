@@ -62,6 +62,14 @@ hooksecurefunc(Addon, "OpenOptions", function()
     Flush()
 end)
 
+hooksecurefunc(Addon, "UpdateWindow", function()
+    local run = Addon:GetRun()
+    local window = _G[Addon.Global("Window")] --[[@as SpoilsightWindow?]]
+    if not run or not window or not window:IsShown() or window.waiting then return end
+    Notice(run.minimized and "minimized window" or run.listing and "boss list" or "boss loot")
+    Flush()
+end)
+
 ---The switch and the forget button, a box on the general options page.
 ---@return table
 function Addon:DevOptions()

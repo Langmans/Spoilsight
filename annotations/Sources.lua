@@ -6,6 +6,10 @@
 ---@class ForeverDungeonJournalNS
 ---@field DB table<string, ForeverDungeonJournalDungeon>
 ---@field GetBossSharedLoot? fun(dungeon: string, boss: ForeverDungeonJournalBoss): ForeverDungeonJournalRow[]?
+---@field INSTANCE_ID_TO_DUNGEON table<integer, string> for one with several wings a name DB does not have
+---@field RUNLOG_ENCOUNTERS table<integer, string[]> encounter ID -> { dungeon, boss }
+---@field CurrentDungeon fun(): string? the dungeon or wing the player is in
+---@field OpenItemSource fun(itemID: number): boolean opens the journal at the item
 
 ---@class ForeverDungeonJournalDungeon
 ---@field bosses? ForeverDungeonJournalBoss[]
@@ -14,6 +18,12 @@
 ---@field name string
 ---@field npcID? number
 ---@field loot? ForeverDungeonJournalRow[]
+---@field rare? boolean
+---@field optional? boolean
+---@field trash? boolean the dungeon's trash, not a boss
+---@field recipeTab? boolean the dungeon's recipes, not a boss
+---@field childOf? string one of several that make up another boss
+---@field trackerHidden? boolean summoned for a quest
 
 ---{ itemID, name, "Slot, Type", quality }
 ---@alias ForeverDungeonJournalRow (number|string)[]
@@ -34,12 +44,15 @@ ForeverDungeonJournal_NS = nil
 ---A dungeon of a loot module; the module also holds AtlasLoot's own entries of other shapes.
 ---@class AtlasLootDungeon
 ---@field name? string
+---@field InstanceID? integer several wings can have the same one
 ---@field items? AtlasLootBoss[]
 
 ---A boss: rows per difficulty under number keys.
 ---@class AtlasLootBoss
 ---@field name? string
 ---@field npcID? number|number[]
+---@field specialType? string "rare" for one that is not always there
+---@field ExtraList? boolean trash, keys and the like
 ---@field [integer] AtlasLootRow[]
 
 ---{ position, itemID or a header text, ... }
@@ -59,3 +72,9 @@ AtlasLoot = nil
 
 ---@type LootDBLuaLib?
 LootDBLua = nil
+
+---@class SourceSeekLib
+---@field GetDropChance fun(self: SourceSeekLib, itemID: number, kind: string, id: number): number?, number?, number? chance in percent, drops, samples
+
+---@type SourceSeekLib?
+SourceSeekDB = nil

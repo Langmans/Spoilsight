@@ -70,6 +70,33 @@ local function Index(module)
     return index
 end
 
+---The bosses of an instance: those of every wing together, under the instance's own name.
+---@param module table<string, AtlasLootDungeon>
+---@param instanceID integer
+---@return SpoilsightDungeon?
+local function Dungeon(module, instanceID)
+    ---@type string[]
+    local wings = {}
+    for key, dungeon in pairs(module) do
+        if type(dungeon) == "table" and dungeon.InstanceID == instanceID then wings[#wings + 1] = key end
+    end
+    if #wings == 0 then return nil end
+    table.sort(wings)
+    ---@type SpoilsightDungeonBoss[]
+    local bosses = {}
+    for _, key in ipairs(wings) do
+        for _, boss in ipairs(module[key].items or {}) do
+            local npcID = boss.npcID
+            if type(npcID) == "table" then npcID = npcID[1] end
+            if npcID and boss.name and not boss.ExtraList then
+                bosses[#bosses + 1] = { key = npcID, name = boss.name, rare = boss.specialType == "rare" or nil }
+            end
+        end
+    end
+    local name = #wings == 1 and module[wings[1]].name or GetRealZoneText(instanceID)
+    return { name = name, bosses = bosses }
+end
+
 ---@return boolean
 local function IsAvailable()
     return Atlas() ~= nil
@@ -88,12 +115,16 @@ Addon:RegisterSource(Addon.sourceKinds.loot, {
         end
         return byNPC[npcID]
     end,
+    GetDungeon = function(instanceID)
+        local module = Module(Atlas() --[[@as AtlasLootLib]])
+        return module and Dungeon(module, instanceID)
+    end,
 })
 
 Addon:RegisterSource(Addon.sourceKinds.rate, {
     key = "atlasloot",
     name = "AtlasLoot (Classic)",
-    priority = 2,
+    priority = 3,
     IsAvailable = IsAvailable,
     GetChance = function(npcID, itemID)
         local atlas = Atlas() --[[@as AtlasLootLib]]

@@ -2,14 +2,14 @@ local _, ns = ...
 
 -- Loot from Exehn's Dungeon Journal (ForeverDungeonJournal, Forever only). It has no API: its
 -- namespace ForeverDungeonJournal_NS holds DB[dungeon].bosses = { name, npcID, loot = { {itemID,
--- name, type, quality} } }, plus loot several bosses share through GetBossSharedLoot. Indexed by
--- npcID once; a boss without an npcID cannot be matched and is left out.
+-- name, type, quality} } }, plus loot several bosses share through GetBossSharedLoot. Indexed
+-- once, by npcID, or by name for the few bosses without one.
 
 ---@type Addon
 local Addon = ns
 
----@type table<number, SpoilsightFoundBoss>?
-local byNPC
+---@type table<number|string, SpoilsightFoundBoss>?
+local byKey
 
 ---The journal's namespace, when it is loaded and has its data.
 ---@return ForeverDungeonJournalNS?
@@ -30,23 +30,35 @@ local function AddRows(items, rows)
     end
 end
 
----npcID -> boss, built from the whole journal.
+---Every boss of the journal by its key.
 ---@param fdj ForeverDungeonJournalNS
----@return table<number, SpoilsightFoundBoss>
+---@return table<number|string, SpoilsightFoundBoss>
 local function Index(fdj)
     local index = {}
     for dungeonName, dungeon in pairs(fdj.DB) do
         local bosses = type(dungeon) == "table" and dungeon.bosses
         for _, boss in ipairs(type(bosses) == "table" and bosses or {}) do
-            if type(boss) == "table" and type(boss.npcID) == "number" then
+            local key = boss.npcID or boss.name
+            if key then
                 local items = {}
                 AddRows(items, boss.loot)
                 if fdj.GetBossSharedLoot then AddRows(items, fdj.GetBossSharedLoot(dungeonName, boss)) end
-                index[boss.npcID] = { name = boss.name, dungeon = dungeonName, items = items }
+                index[key] = { name = boss.name, dungeon = dungeonName, items = items }
             end
         end
     end
     return index
+end
+
+---The journal's name for an instance. One with several wings only has one for the player's own.
+---@param fdj ForeverDungeonJournalNS
+---@param instanceID integer
+---@return string?
+local function DungeonName(fdj, instanceID)
+    local name = fdj.INSTANCE_ID_TO_DUNGEON[instanceID]
+    if name and fdj.DB[name] then return name end
+    if select(8, GetInstanceInfo()) == instanceID then return fdj.CurrentDungeon() end
+    return nil
 end
 
 Addon:RegisterSource(Addon.sourceKinds.loot, {
@@ -56,8 +68,35 @@ Addon:RegisterSource(Addon.sourceKinds.loot, {
     IsAvailable = function()
         return Journal() ~= nil
     end,
-    GetBoss = function(npcID)
-        byNPC = byNPC or Index(Journal() --[[@as ForeverDungeonJournalNS]])
-        return byNPC[npcID]
+    GetBoss = function(key)
+        byKey = byKey or Index(Journal() --[[@as ForeverDungeonJournalNS]])
+        return byKey[key]
+    end,
+    GetDungeon = function(instanceID)
+        local fdj = Journal() --[[@as ForeverDungeonJournalNS]]
+        local name = DungeonName(fdj, instanceID)
+        if not name then return nil end
+        ---@type SpoilsightDungeonBoss[]
+        local bosses = {}
+        for _, boss in ipairs(fdj.DB[name].bosses or {}) do
+            -- trackerHidden: summoned for a quest, so there only sometimes.
+            if not (boss.trash or boss.recipeTab or boss.childOf) then
+                bosses[#bosses + 1] = {
+                    key = boss.npcID or boss.name,
+                    name = boss.name,
+                    rare = (boss.rare or boss.optional or boss.trackerHidden) and true or nil,
+                }
+            end
+        end
+        return { name = name, bosses = bosses }
+    end,
+    GetEncounter = function(encounterID)
+        local fdj = Journal() --[[@as ForeverDungeonJournalNS]]
+        local encounter = fdj.RUNLOG_ENCOUNTERS[encounterID]
+        return encounter and encounter[2]
+    end,
+    OpenItem = function(itemID)
+        local fdj = Journal() --[[@as ForeverDungeonJournalNS]]
+        fdj.OpenItemSource(itemID)
     end,
 })

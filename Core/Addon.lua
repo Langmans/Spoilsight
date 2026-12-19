@@ -30,6 +30,8 @@ local DEFAULTS = {
             loot = { order = {}, off = {} },
             rate = { order = {}, off = {} },
         },
+        onEnter = "minimized", -- a value of Addon.enterModes (Core\Run.lua)
+        position = {},
     },
     global = {},
 }
@@ -37,8 +39,18 @@ local DEFAULTS = {
 function Addon:OnInitialize()
     self.db = LibStub("AceDB-3.0"):New(Addon.Global("DB"), DEFAULTS, true) --[[@as AddonDB]]
     for _, event in ipairs({ "OnProfileChanged", "OnProfileCopied", "OnProfileReset" }) do
-        self.db.RegisterCallback(self, event, "ForgetLoot")
+        self.db.RegisterCallback(self, event, "OnProfile")
     end
     self:SetupCommands()
     self:SetupOptions()
+end
+
+function Addon:OnEnable()
+    self:SetupRun()
+end
+
+---Another profile's settings count from now on.
+function Addon:OnProfile()
+    self:ForgetLoot()
+    self:PlaceWindow()
 end

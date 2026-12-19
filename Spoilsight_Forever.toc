@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: Spoilsight
+## Notes: Shows the loot of the dungeon boss you are near, marked for your class and specs.
+## Author: Langmans
+## Version: @project-version@
+## SavedVariables: SpoilsightDB
+## OptionalDeps: Ace3, LibStub, WoWUnit, _DebugLog, ForeverDungeonJournal, AtlasLootClassic, ElvUI, EllesmereUI
+## IconTexture: Interface\Icons\INV_Misc_QuestionMark
+## X-License: MIT
+## X-Website: https://github.com/Langmans/Spoilsight
+
+embeds.xml
+Locales\enUS.lua
+Core\Core.xml
+#@debug@
+Core\Dev.lua
+InGame\Tests.lua
+#@end-debug@

@@ -1,0 +1,247 @@
+# Spoilsight: design
+
+When the player gets close to a dungeon boss, a small window shows that boss's
+loot table. It is quick to close or minimize, marks what is for the player's
+class and specs, and gives drop chances.
+
+Targets: **WoW Forever** (interface 16001) first, then **Classic Era** (11509)
+where the data allows.
+
+Sources worth reading again: LibAppropriateItems
+(`repos.wowace.com/wow/libappropriateitems-1-0`) and EllesmereUI
+(`github.com/EllesmereGaming/EllesmereUI`, all rights reserved: use its API, do
+not copy its code).
+
+The window:
+- One window per boss.
+- A header with the boss name, the dungeon, "3 of 6" and the distance, plus
+  minimize and close buttons.
+- A filter that switches between "For me" and "All".
+- One row per item: icon, name in its quality colour, slot and type, a fit
+  marker, and the drop chance with a source tag.
+- Minimized, it is one line: the boss name plus "2 for you".
+
+## Loot data: source adapters, all asked at once
+
+Decided 2026-12-19: every loot addon is an **adapter** with the same shape
+(`IsAvailable()`, `GetBoss(npcID)` → items with itemID and, when known, the drop
+chance and where it came from, `Open(itemID)`). The options list every adapter
+with a **checkbox**. All checked adapters that are available are asked at
+once, and their answers are merged by itemID:
+
+- An item in any source is shown once. A small source tag says where it came
+  from (DJ, AL).
+- When the sources disagree on a field, the first adapter in the **priority
+  order** wins (a list the player can reorder). The default is Dungeon Journal,
+  then AtlasLoot.
+- Drop chance: the first adapter that has one. "?" when none has one.
+- The "open" button opens the source that delivered the item; when both did,
+  the first in the priority order.
+- A new loot addon is one new adapter file, with no change elsewhere. Era only
+  has the AtlasLoot adapter available.
+
+### ForeverDungeonJournal (Exehn, `/dj`, v3.0.11, Forever only)
+
+- Namespace global `ForeverDungeonJournal_NS` (FDJ). No public API: internal
+  data, may change between versions. Guard every access.
+- `Data/Dungeons.lua`: per dungeon `bosses = { { name, npcID, aliases, loot = {
+  {itemID, name, "Slot, Type", quality}, ... } } }`. Items may carry `dropNote`.
+- `Data/SharedLoot.lua`: items that drop from many bosses, per dungeon per boss.
+- Boss positions on the dungeon map: `Systems/MapMarkers.lua` (targets with
+  `x`, `y`, `mapID`; it computes distance to the player itself, line ~152).
+  Player position via `C_Map.GetBestMapForUnit` + `C_Map.GetPlayerMapPosition`,
+  all wrapped in `pcall`.
+- **No drop chances.** `Core/Journal.lua:6318` calls
+  `FDJ.DropChanceText(dungeon, boss, itemID)` but nothing defines it in 3.0.11.
+  If it appears later, use it first.
+- Open at an item: `FDJ.OpenItemSource(itemID)` (Systems/ItemSource.lua:250)
+  opens the journal at the boss that drops it. Internal, use `pcall`.
+
+### AtlasLootClassic ("AtlasLoot Forever", Era + Forever)
+
+- `AtlasLootClassic_DungeonsAndRaids`: `data.lua`, `forever.lua`; bosses carry
+  `npcID`. No boss coordinates.
+- `droprate.lua`: `[npcID] = { [itemID] = percent }`, read through
+  `AtlasLoot.Data.Droprate:GetData(npcID, itemID)`. **Classic numbers**; the
+  new Forever items (ids 25xxxx/27xxxx) are missing entirely.
+- `AtlasLootClassic/Data/ClassFilter.lua`: own class bitmask filter by slot,
+  item class/subclass and stats.
+- `Core/TargetScan.lua` has its target/mouseover scanner disabled because of
+  secret-value errors on modern clients: unit GUIDs are not a safe proximity
+  trigger on Forever.
+- Open the window: `AtlasLoot.GUI.frame:Show()`; with `enableAutoSelect` it
+  picks the current instance and boss itself. Explicit selection (internal):
+  `frame.moduleSelect:SetSelected(module)`, `frame.subCatSelect:SetSelected(instance)`,
+  `frame.boss:SetSelected(index)`.
+
+### Other data looked at
+
+- **LibForeverData** (Polestar): `item` records hold `sources` with `chance`,
+  but only for quest-related items, not dungeon gear.
+- **LibItemDB / Polestar_ItemDB**: item data only, no boss→loot mapping.
+- **thott.bot**: gives the Classic Era community percentage, flagged "Forever
+  may differ". No Forever drop rates found anywhere.
+
+### More sources found (survey of 2026-12-19)
+
+**Raccoon** (github.com/yenst/raccoon, MIT, 16001) already does this: a loot
+card per boss, from 7 source addons through `Providers\*.lua` and
+`RaccoonAPI.RegisterProvider`. It recognises the boss by target or mouseover
+GUID, nameplates and `ENCOUNTER_START` (`Core.lua:338, 625-683`). Read it before
+writing Spoilsight's adapters, and settle what Spoilsight adds on top of it.
+
+Forever hides which creature is targeted inside instances: `UnitGUID` there can
+be a secret value. The trigger has to use `ENCOUNTER_START`, the instance's boss
+list or the player's position.
+
+Possible adapters, most useful first:
+
+| Source | Clients | Licence | Data | Chances |
+|---|---|---|---|---|
+| SourceSeekDB | Forever | GPL-3 | `SourceSeekDB:GetNPCLoot(npcID)`, documented API, ~16 MB, trash mixed in | Wowhead Forever, with sample counts |
+| DropTables_Data | Forever | CC BY-SA 4.0 | `DropTablesData.GetChance(npcId, itemId)`; chances only | measured on Forever |
+| Lootified (Continued) | Forever | GPL-3 | `LootifiedAddon.Data.Instances[i].bosses[j]`, internal | CMaNGOS/Wowhead |
+| Spyglass | Forever | MIT | `Spyglass.Data:GetBossLoot(encounterID or -npcID)`, documented | recorded plus curated |
+| DungeonSmart | Forever | GPL-3 | `DungeonSmart.instances[key].bosses[i]`, internal | yes |
+| Polestar Codex | Forever | GPL-3 | LoadOnDemand, `Codex.Instance(key).bosses` | on the item |
+| WhatItDrops | Forever (no Era) | GPL-3 | `WhatItDropsFull[npcID]` | CMaNGOS plus Forever-measured |
+| Pint's Dungeon Journal | Era + Forever | GPL-3 | `PintsJournalData`, keyed by boss **name** (English only) | yes |
+| DungeonQuestAtlas | Forever | All rights reserved | public API has no loot | — |
+| Blizzard Encounter Journal | Forever? | — | `EJ_*` functions are in the API dump; whether they return loot is an in-game check | — |
+
+Era has only AtlasLootClassic and Pint's. Forever profession plans (2513xx,
+2527xx, 2539xx) show up in many sources with almost no chance: filter them out
+or put them in a group of their own. Every source except SourceSeekDB,
+Spyglass, DropTables and the DQA API exposes unversioned internal tables, so
+each adapter checks the format and runs in `pcall`.
+
+## Drop chances
+
+Shown per item with the source tag:
+
+- **C**: Classic number from AtlasLoot's `droprate.lua` (used whenever AtlasLoot
+  is loaded, also when Dungeon Journal is the loot source).
+- **You**: own kill log ("seen 1 in 4 kills").
+- **?**: unknown (new Forever items).
+
+Option **Drop chances**: Classic + own / own only / off.
+
+## Class check: adapter behind an option
+
+Option **Class check**: Built-in / Unfit-1.0 / LibAppropriateItems-1.0 /
+tooltip scan. Falls back to built-in when the chosen library is not loaded.
+The three-level result: **for you** / **wearable, not your armor type** /
+**can't use**.
+
+### Unfit-1.0 (Jaliborc)
+
+- `Unfit:IsItemUnusable(item)`, `Unfit:IsClassUnusable(itemClass, subclass, slot)`.
+- TOC covers Retail, the Classic flavours, 16001 and 11509. MINOR 14, GPLv3
+  with an embedding exception.
+- Player's own class only (`UnitClassBase('player')` at load). Blacklist per
+  class: lower armor types count as usable. Answers "can equip" only.
+
+### LibAppropriateItems-1.0 (Kemayo, BSD, WowAce git)
+
+- `CanEquip(item [, class])`, `IsAppropriate(item [, class])`: three values,
+  `true` = appropriate, `false` = can equip but not the main armor type,
+  `nil` = can't equip. Any class (classFile or classID).
+- `IsAppropriateForPlayer(item)`: **master only (MINOR 4, 2026-11-21, untagged)**.
+  Uses `IsPlayerSpell` proficiency spells, so a hunter below 40 gets leather as
+  appropriate, and mail returns the unlock level as second value. Cache reset
+  on `SPELLS_CHANGED`.
+- Latest tag v3 = MINOR 3 (2024-09-13), which CurseForge ships; no
+  `IsAppropriateForPlayer` there. Check for the function before calling.
+- TOC on master: `120105, 16001`. An older copy (MINOR 3) is embedded in
+  AppearanceTooltip, whose TOC includes 11509.
+- Gaps for Classic: class tables are retail data. Relics (Libram/Idol/Totem)
+  missing → "can't equip"; Thrown missing for warrior/rogue/hunter; no check of
+  class-restricted items (TODO in the source). Classic weapon differences
+  (paladin polearms, druid fist weapons) still to verify on warcraft.wiki.gg.
+
+### Built-in layer (always on top of the adapter)
+
+- Own class table for armor/weapon types, including relics and thrown.
+- `C_Item.IsItemSpecificToPlayerClass` (present in Forever's APIDump) for
+  "Classes: …" items.
+- The "not your armor type" level comes from here when the adapter only
+  answers can/can't.
+
+### Other libraries looked at, not used as code
+
+Neither has a licence that allows copying, and both are from 2011 (Cataclysm),
+so only ideas are taken.
+
+- **LibCanUse-1.0**: never had a repo of its own. It lived in
+  github.com/jacobh0/EminentDKP `Libs/LibCanUse-1.0/` (2011, removed 2012 as
+  "just not working properly"), and has no licence.
+  - `CanUseItem(class, link)`: scans the first 8 tooltip lines, then checks
+    them against a per-class table (armor type, primary stats, weapons,
+    one-hand only, extras such as Relic and Shield).
+  - Ideas taken:
+    - The table's shape.
+    - The "Classes:" check, done here on `C_TooltipInfo` lines, matched to
+      `ITEM_CLASSES_ALLOWED` and mapped back with `LOCALIZED_CLASS_NAMES_MALE`.
+    - The primary stat as a separate "appropriate" level next to "can equip".
+  - Our own tables are keyed by itemClassID/subClassID, not tooltip text.
+- **LibItemFilter-0.1** (Hascat, repos.wowace.com/wow/libitemfilter): "All
+  Rights Reserved", with no class logic at all.
+  - Predicates for binding, item class, slot, quality, stats and sockets,
+    combined with AND/OR/NOT filters.
+  - Idea taken: the loot window's filter checkboxes as composable predicates.
+
+## Specs (dual spec)
+
+- Forever's APIDump has `C_Item.GetItemSpecInfo` (returns spec IDs),
+  `GetNumSpecializations`, `GetSpecialization`, `GetSpecializationInfoForClassID`,
+  `GetLootSpecialization`. Whether they return data for these items is unknown:
+  needs the in-game probe below.
+- Filter: one chip per spec of the class; the two dual-spec specs on by default.
+- Spec fit, first source that knows: `GetItemSpecInfo` → Pawn scales per spec
+  (if loaded) → built-in mapping of item stats to specs.
+- Era: spec APIs not checked; fall back to Pawn or the built-in mapping with
+  specs ticked by hand.
+- Tooltip scanning tells nothing about specs. Only use it as a fallback adapter
+  for "Classes:" lines and red text, via `C_TooltipInfo.GetItemByID` (present
+  on Forever).
+
+## Proximity trigger
+
+Option **Open on**: within N yards (default 40) / target / manual.
+Collapse after the kill (option). Distance from Dungeon Journal's boss
+positions. Nameplate/GUID scanning is risky on Forever (secret values).
+
+## Skins
+
+Option **Style**: Automatic / Game / ElvUI / EllesmereUI. Automatic picks
+EllesmereUI or ElvUI when loaded, else Game.
+
+- **Game**: Blizzard templates (`ButtonFrameTemplate`, `UIPanelCloseButton`,
+  quality-coloured icon borders).
+- **ElvUI**: ElvUI's Skins module (`HandleFrame`, `HandleButton`,
+  `HandleCloseButton`, `HandleIcon`) plus Eltruism/WindTools shadows, as in the
+  other ElvUI_* skins.
+- **EllesmereUI** (Forever + Retail only, not Era): official API,
+  `SKINNING_API.md` in its repo. `EllesmereUI.RegisterSkin(name, function(S) end)`,
+  `## OptionalDeps: EllesmereUI`. Only runs when the user has its
+  "Blizz UI Enhanced" module enabled; otherwise a silent no-op → use Game style.
+  Keep `S` for rows created later; primitives are idempotent. `S.apiVersion` 4:
+  `S.Shell`, `S.Button`, `S.CloseButton`, `S.ItemButton` (else `S.SquareIcon`),
+  `S.SetTabSelection` for spec chips, `S.OnLooksChanged` for own colours.
+  Licence is all rights reserved: use the API, copy no code.
+
+## Button next to an item
+
+Option **Open in**: Automatic / Dungeon Journal / AtlasLoot; the button hides
+when neither is loaded. Uses the internal calls listed above, each in `pcall`.
+Shift-click on the item = chat link, Ctrl-click = dressing room.
+
+## Later: open the source ahead of time
+
+Ruben's idea from 2026-12-19, for later: when the boss comes near, Spoilsight
+can also open that boss's page in AtlasLoot or the Dungeon Journal in advance
+(an option, off by default), through the same `Open` of the source adapter.
+
+## Open questions for the game
+
+The in-game checks are in `tasks\01-todo\` (local, per client).

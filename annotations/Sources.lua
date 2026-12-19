@@ -81,6 +81,47 @@ LootDBLua = nil
 ---@class LibAppropriateItems
 ---@field IsAppropriate fun(self: LibAppropriateItems, item: number): boolean? true for the class's own armor, false for what it can wear too, nil for what it cannot
 
+---Pawn. Whether an item should have its green arrow; nil when it does not know yet.
+---@type (fun(link: string, checkLevel: boolean?): boolean?)?
+PawnShouldItemLinkHaveUpgradeArrow = nil
+---@type (fun(): boolean?)?
+PawnIsReady = nil
+
+---Forever Leveling BiS's public API; GetGain since its version 2.
+---@class ForeverLevelingBiSAPI
+---@field IsUpgrade fun(link: string): boolean
+---@field GetGain? fun(link: string): number?, boolean? the gain over what is worn, and whether it still loads
+
+---@type ForeverLevelingBiSAPI?
+ForeverLevelingBiS_API = nil
+
+---What GearMatic marks an item in the bags with.
+---@class GearMaticVerdict
+---@field upgrade boolean
+
+---@class GearMaticOverlay
+---@field MarkerVerdict fun(link: string): GearMaticVerdict?
+
+---@class GearMaticAddon
+---@field BagOverlay GearMaticOverlay
+
+---@type GearMaticAddon?
+GearMatic = nil
+
+---What GearDelta makes of an item: per spec its change in percent; none for one that is worn.
+---@class GearDeltaResult
+---@field specs? table<string, { pct: number }>
+
+---@class GearDeltaModel
+---@field CompareItem fun(self: GearDeltaModel, link: string): GearDeltaResult|false|nil false for what is no gear, nil while it loads
+
+---@class GearDeltaAddon
+---@field Model GearDeltaModel
+---@field IconSpecResult fun(self: GearDeltaAddon, result: GearDeltaResult): { pct: number }? for the spec it shows on icons
+
+---@type GearDeltaAddon?
+GearDelta = nil
+
 ---@class SourceSeekLib
 ---@field GetDropChance fun(self: SourceSeekLib, itemID: number, kind: string, id: number): number?, number?, number? chance in percent, drops, samples
 

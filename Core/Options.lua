@@ -53,6 +53,67 @@ local function ProfileOptions()
     return { type = "group", name = shared.name, desc = shared.desc, handler = shared.handler, order = 100, args = args }
 end
 
+---Why a choice cannot be used now; nil for one that can, and for one this client never has.
+---@param choice SpoilsightChoice
+---@return string?
+local function MissingReason(choice)
+    if choice.IsUsable() or not choice.WhyMissing then return nil end
+    return choice.WhyMissing()
+end
+
+---A dropdown of things that other addons bring: those that can be used now, and in grey at the end
+---those the player could get. A dropdown cannot disable one entry, so a click on a grey one is
+---ignored.
+---@param option SpoilsightChoiceOption
+---@return table
+function Addon.ChoiceOption(option)
+    local choices = option.choices
+    return {
+        type = "select",
+        name = option.name,
+        desc = option.desc,
+        order = option.order,
+        width = 1.5,
+        values = function()
+            local values = {}
+            for _, entry in ipairs(option.always) do
+                values[entry.key] = entry.name
+            end
+            for _, choice in ipairs(choices) do
+                local reason = MissingReason(choice)
+                if reason then
+                    values[choice.key] = "|cff808080" .. choice.name .. " " .. reason .. "|r"
+                elseif choice.IsUsable() then
+                    values[choice.key] = choice.name
+                end
+            end
+            return values
+        end,
+        sorting = function()
+            local keys = {}
+            for i, entry in ipairs(option.always) do
+                keys[i] = entry.key
+            end
+            for _, choice in ipairs(choices) do
+                if choice.IsUsable() then keys[#keys + 1] = choice.key end
+            end
+            for _, choice in ipairs(choices) do
+                if MissingReason(choice) then keys[#keys + 1] = choice.key end
+            end
+            return keys
+        end,
+        get = option.get,
+        ---@param _ table AceConfig's info
+        ---@param value string
+        set = function(_, value)
+            for _, choice in ipairs(choices) do
+                if choice.key == value and not choice.IsUsable() then return end
+            end
+            option.set(value)
+        end,
+    }
+end
+
 ---@return table
 function Addon:GetOptionsTable()
     return {

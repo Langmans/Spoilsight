@@ -388,59 +388,23 @@ function Addon:GetStyle()
     return styles[i]
 end
 
----Why a style cannot be used now; nil for one that can, and for one this client never has.
----@param style SpoilsightStyle
----@return string?
-local function MissingReason(style)
-    if style.IsUsable() or not style.WhyMissing then return nil end
-    return style.WhyMissing()
-end
-
----The Style dropdown: the styles that can be used now, and in grey those the player could get. A
----dropdown cannot disable one entry, so a click on a grey one is ignored.
+---The Style dropdown.
 ---@return table
 function Addon:StyleOption()
-    return {
-        type = "select",
+    return Addon.ChoiceOption({
         name = L.STYLE,
         desc = L.STYLE_DESC,
         order = 3,
-        width = 1.5,
-        values = function()
-            local values = { [AUTO] = L.STYLE_AUTO }
-            for _, style in ipairs(styles) do
-                local reason = MissingReason(style)
-                if reason then
-                    values[style.key] = "|cff808080" .. style.name .. " " .. reason .. "|r"
-                elseif style.IsUsable() then
-                    values[style.key] = style.name
-                end
-            end
-            return values
-        end,
-        sorting = function()
-            local keys = { AUTO }
-            for _, style in ipairs(styles) do
-                if style.IsUsable() then keys[#keys + 1] = style.key end
-            end
-            for _, style in ipairs(styles) do
-                if MissingReason(style) then keys[#keys + 1] = style.key end
-            end
-            return keys
-        end,
+        always = { { key = AUTO, name = L.STYLE_AUTO } },
+        choices = styles,
         get = function()
             local chosen = ChosenStyle()
             return chosen and chosen.key or AUTO
         end,
-        ---@param _ table AceConfig's info
-        ---@param value string
-        set = function(_, value)
-            for _, style in ipairs(styles) do
-                if style.key == value and not style.IsUsable() then return end
-            end
+        set = function(key)
             local profile = self.db.profile
-            profile.style = value
+            profile.style = key
             self:RestyleWindow()
         end,
-    }
+    })
 end

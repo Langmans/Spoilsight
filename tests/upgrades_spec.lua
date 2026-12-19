@@ -1,0 +1,255 @@
+-- The upgrade arrow (Core\Upgrades.lua): which addon says so, and what the window does with it.
+
+local lootAddons = require("tests.loot_addons")
+
+local HALL_OF_THANES = 3065
+local CHOKER, BRACERS = 270227, 271096
+local CHOKER_LINK = "[Ephemeral Choker]"
+
+---The globals the upgrade addons have.
+local GLOBALS =
+    { "PawnIsReady", "PawnShouldItemLinkHaveUpgradeArrow", "ForeverLevelingBiS_API", "GearMatic", "GearDelta" }
+
+---@return table
+local function window()
+    return _G[TOC_NAME .. "Window"]
+end
+
+---The row of an item.
+---@param itemID integer
+---@return table
+local function rowOf(itemID)
+    for _, row in ipairs(window().rows) do
+        if row:IsShown() and row.item and row.item.itemID == itemID then return row end
+    end
+    error("no row for " .. itemID)
+end
+
+---A client in the Hall of Thanes with the window open, after `addons` has made the globals.
+---@param addons fun()?
+---@param opts table? NewClient options
+---@return table client
+local function inDungeon(addons, opts)
+    local client = lootAddons.clientWith({ fdj = true, atlasloot = opts and opts.era }, opts)
+    if addons then addons() end
+    client.Addon.db.profile.onEnter = "open"
+    return client:enter(HALL_OF_THANES)
+end
+
+---Pawn, with the answer for an item's link.
+---@param answer fun(link: string): boolean?
+---@return fun()
+local function pawn(answer)
+    return function()
+        _G.PawnIsReady = function()
+            return true
+        end
+        _G.PawnShouldItemLinkHaveUpgradeArrow = answer
+    end
+end
+
+---@param link string
+---@return boolean
+local function isChoker(link)
+    return link == CHOKER_LINK
+end
+
+---@return table
+local function option()
+    return LibStub("AceConfigRegistry-3.0"):GetOptionsTable(TOC_NAME, "dialog", "test-1").args.fit.args.upgrades
+end
+
+---The tooltip's lines for an item's row.
+---@param itemID integer
+---@return string
+local function tooltipOf(itemID)
+    local lines = {}
+    GameTooltip.AddLine = function(_, line)
+        lines[#lines + 1] = line
+    end
+    local row = rowOf(itemID)
+    row.scripts.OnEnter(row)
+    return table.concat(lines, "\n")
+end
+
+describe("the upgrade arrow", function()
+    after_each(function()
+        lootAddons.remove()
+        for _, name in ipairs(GLOBALS) do
+            _G[name] = nil
+        end
+    end)
+
+    for name, era in pairs(CLIENTS) do
+        it("is on what Pawn calls an upgrade: " .. name, function()
+            -- AtlasLoot on Era does not have the choker.
+            local item = era and BRACERS or CHOKER
+            local client = inDungeon(
+                pawn(function(link)
+                    return link == (era and "[Aetherwisp Bracers]" or CHOKER_LINK)
+                end),
+                { era = era, class = "MAGE" }
+            )
+            assert.are.equal("bags-greenarrow", rowOf(item).upgrade.atlas)
+            assert.is_true(rowOf(item).upgrade:IsShown())
+            assert.truthy(tooltipOf(item):find("Upgrade, says Pawn", 1, true))
+            assert.are.same({}, client.errors)
+        end)
+    end
+
+    it("is not on the other items, nor without such an addon", function()
+        inDungeon(pawn(isChoker))
+        assert.is_false(rowOf(BRACERS).upgrade:IsShown())
+        assert.is_nil(tooltipOf(BRACERS):find("Upgrade", 1, true))
+        _G.PawnIsReady = nil
+        inDungeon()
+        assert.is_false(rowOf(CHOKER).upgrade:IsShown())
+    end)
+
+    it("is not on what the player has, or cannot use", function()
+        local client = inDungeon(pawn(function()
+            return true
+        end))
+        client.items[BRACERS] = { "Wand", "Weapon", "Wands", "INVTYPE_RANGEDRIGHT", 2, 19 }
+        client.owned[CHOKER] = 1
+        client.Addon:ForgetFits()
+        assert.is_false(rowOf(CHOKER).upgrade:IsShown())
+        assert.is_false(rowOf(BRACERS).upgrade:IsShown())
+    end)
+
+    it("is not on a boss's line, nor on an item that still loads", function()
+        local client = inDungeon(pawn(function()
+            return true
+        end))
+        local row = rowOf(CHOKER)
+        client.items[BRACERS] = nil
+        client.Addon:ForgetFits()
+        assert.is_false(rowOf(BRACERS).upgrade:IsShown())
+        window().titleButton.scripts.OnClick(window().titleButton)
+        assert.is_false(row.upgrade:IsShown())
+    end)
+
+    it("follows when Pawn needs a moment, and does not keep asking for ever", function()
+        local answer, asked = nil, 0
+        local client = inDungeon(pawn(function(link)
+            if link ~= CHOKER_LINK then return false end
+            asked = asked + 1
+            return answer
+        end))
+        assert.is_false(rowOf(CHOKER).upgrade:IsShown())
+        answer = true
+        client:advance(0.3)
+        assert.is_true(rowOf(CHOKER).upgrade:IsShown())
+
+        answer, asked = nil, 0
+        client.Addon:UpdateWindow()
+        for _ = 1, 30 do
+            client:advance(0.3)
+        end
+        assert.is_true(asked > 1 and asked < 10)
+        -- Something changed: worth asking again.
+        answer = true
+        client:fire("BAG_UPDATE_DELAYED"):advance(0.3)
+        assert.is_true(rowOf(CHOKER).upgrade:IsShown())
+    end)
+
+    it("comes from Forever Leveling BiS, by its gain or else its own arrow", function()
+        local gain, loading = 2.5, nil
+        inDungeon(function()
+            _G.ForeverLevelingBiS_API = {
+                IsUpgrade = function()
+                    return false
+                end,
+                GetGain = function()
+                    return gain, loading
+                end,
+            }
+        end)
+        assert.truthy(tooltipOf(CHOKER):find("Upgrade, says Forever Leveling BiS", 1, true))
+        local Addon = lootAddons.addon()
+        gain = 0
+        assert.is_false(Addon:GetUpgrade(CHOKER))
+        gain = nil
+        assert.is_false(Addon:GetUpgrade(CHOKER))
+        loading = true
+        assert.is_nil(Addon:GetUpgrade(CHOKER))
+        _G.ForeverLevelingBiS_API = { IsUpgrade = isChoker }
+        assert.is_true(Addon:GetUpgrade(CHOKER))
+        assert.is_false(Addon:GetUpgrade(BRACERS))
+    end)
+
+    it("comes from GearMatic", function()
+        local verdict = { upgrade = true }
+        inDungeon(function()
+            _G.GearMatic = {
+                BagOverlay = {
+                    MarkerVerdict = function()
+                        return verdict
+                    end,
+                },
+            }
+        end)
+        assert.truthy(tooltipOf(CHOKER):find("Upgrade, says GearMatic", 1, true))
+        verdict = nil
+        assert.is_false(lootAddons.addon():GetUpgrade(CHOKER))
+    end)
+
+    it("comes from GearDelta, for the spec it shows on icons", function()
+        local result = { specs = { current = { pct = 1.2 } } }
+        inDungeon(function()
+            _G.GearDelta = {
+                Model = {
+                    CompareItem = function()
+                        return result
+                    end,
+                },
+                IconSpecResult = function(_, compared)
+                    return compared.specs and compared.specs.current
+                end,
+            }
+        end)
+        assert.truthy(tooltipOf(CHOKER):find("Upgrade, says GearDelta", 1, true))
+        local Addon = lootAddons.addon()
+        result = { specs = { current = { pct = -3 } } }
+        assert.is_false(Addon:GetUpgrade(CHOKER))
+        result = { equipped = true }
+        assert.is_false(Addon:GetUpgrade(CHOKER))
+        result = false
+        assert.is_false(Addon:GetUpgrade(CHOKER))
+        result = nil
+        assert.is_nil(Addon:GetUpgrade(CHOKER))
+    end)
+
+    it("has a choice in the options, with what is not installed in grey", function()
+        local client = inDungeon(pawn(isChoker))
+        assert.are.same({ "auto", "none", "pawn", "flbis", "gearmatic", "geardelta" }, option().sorting())
+        assert.are.equal("Pawn", option().values().pawn)
+        assert.are.equal("|cff808080GearDelta (not installed)|r", option().values().geardelta)
+        assert.are.equal("auto", option().get())
+        option().set(nil, "geardelta")
+        assert.are.equal("auto", client.Addon.db.profile.upgrades)
+        option().set(nil, "none")
+        assert.are.equal("none", option().get())
+        assert.is_false(rowOf(CHOKER).upgrade:IsShown())
+        option().set(nil, "pawn")
+        assert.is_true(rowOf(CHOKER).upgrade:IsShown())
+        -- The chosen one is gone: automatic again.
+        client.Addon.db.profile.upgrades = "gearmatic"
+        assert.are.equal("auto", option().get())
+        assert.is_true(client.Addon:GetUpgrade(CHOKER))
+    end)
+
+    it("leaves Forever's addons out on Era", function()
+        inDungeon(nil, { era = true })
+        assert.are.same({ "auto", "none", "pawn", "gearmatic" }, option().sorting())
+        assert.is_nil(option().values().flbis)
+    end)
+
+    it("is left out with a line in the log when the addon breaks", function()
+        local client = inDungeon(pawn(function()
+            error("changed")
+        end))
+        assert.is_false(rowOf(CHOKER).upgrade:IsShown())
+        assert.are.same({}, client.errors)
+    end)
+end)

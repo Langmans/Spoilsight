@@ -36,6 +36,7 @@ local DEFAULTS = {
         grow = "auto", -- a value of Addon.growModes (UI\Window.lua)
         position = {},
         classCheck = "builtin", -- a key of the checks in Core\Fit.lua
+        upgrades = "auto", -- or "none", or the key of a source in Core\Upgrades.lua
         onlyMine = false, -- the window leaves out what is not for the player
     },
     -- specs: the ticked ones, spec ID -> true; nil until the player ticks one (Core\Specs.lua).

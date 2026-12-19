@@ -13,6 +13,7 @@ local FOOTER_LINE = 12 -- what a second line adds
 local CHIP_SIZE = 14
 local MAX_ROWS, SCROLL_STEP = 10, 3
 local REDRAW_DELAY = 0.2 -- seconds to gather the item names that come in together
+local MAX_ASKED = 5 -- redraws in a row for an upgrade that is not known yet
 local ARMOR, MISCELLANEOUS = 4, 0 -- item class and subclass IDs
 local KILLED_ICON = "Interface\\RaidFrame\\ReadyCheck-Ready"
 local WINNER_ICON = "|T" .. KILLED_ICON .. ":14|t "
@@ -39,6 +40,7 @@ local NO_ITEMS = {}
 local window
 local offset = 0 -- the rows scrolled past
 local redrawing = false
+local askAgain, timesAsked = false, 0 -- an addon does not know yet whether an item is an upgrade
 
 ---A chance in percent, without a needless ".0".
 ---@param chance number
@@ -60,6 +62,23 @@ local function Describe(itemID)
     if not slot or slot == "" or equipLoc == "INVTYPE_2HWEAPON" then return subtype, icon end
     if classID == ARMOR and subclassID == MISCELLANEOUS then return slot, icon end
     return slot .. ", " .. subtype, icon
+end
+
+---The items that last had the arrow, so it stays while the addon thinks again.
+---@type table<integer, boolean>
+local hadArrow = {}
+
+---Shows the arrow of an upgrade, or has the window ask again when that is not known yet.
+---@param arrow Texture
+---@param itemID integer
+local function DrawArrow(arrow, itemID)
+    local isUpgrade = Addon:GetUpgrade(itemID)
+    if isUpgrade == nil then
+        askAgain = true
+    else
+        hadArrow[itemID] = isUpgrade
+    end
+    arrow:SetShown(hadArrow[itemID] == true)
 end
 
 ---The group of the list an item is in.
@@ -104,6 +123,7 @@ local function DrawItem(row, item, run)
     local hasDropped = group == DROPPED
     row.detail:SetText(hasDropped and Addon:GetWinner(current, item.itemID) or group == OWNED and L.OWNED or detail)
     row.tick:SetShown(hasDropped)
+    DrawArrow(row.upgrade, item.itemID)
     row:SetAlpha(hasDropped and 1 or drops and FADED or fitAlpha[group] or 1)
 end
 
@@ -129,6 +149,7 @@ local function DrawBoss(row, index, run)
     row.name:SetTextColor(1, 0.82, 0)
     row.detail:SetText(drops and DropNames(drops) or boss.rare and L.RARE or "")
     row.slot:Hide()
+    row.upgrade:Hide()
     local killed = run.killed[index] == true
     local hasPortrait = Addon.DrawPortrait(row.portrait, boss, killed)
     row.killed:SetShown(killed and not hasPortrait)
@@ -190,6 +211,8 @@ local function OnRowEnter(row)
     if fit ~= Addon.fits.mine then
         GameTooltip:AddLine(fit == Addon.fits.no and L.FIT_NO or L.FIT_OTHER, 1, 0.5, 0.25, true)
     end
+    local isUpgrade, says = Addon:GetUpgrade(item.itemID)
+    if isUpgrade then GameTooltip:AddLine(L.UPGRADE:format(says), 0.1, 1, 0.1) end
     for _, roll in ipairs(Addon:GetRolls(run.current, item.itemID)) do
         local name, what = Addon.DescribeRoll(roll)
         GameTooltip:AddDoubleLine(roll.isWinner and WINNER_ICON .. name or name, what, 1, 1, 1, 1, 1, 1)
@@ -257,6 +280,10 @@ local function CreateRow(frame, index)
     row.tick:SetSize(16, 16)
     row.tick:SetPoint("BOTTOMRIGHT", 4, -3)
     row.tick:SetTexture(KILLED_ICON)
+    row.upgrade = row.slot:CreateTexture(nil, "OVERLAY", nil, 7)
+    row.upgrade:SetSize(12, 14)
+    row.upgrade:SetPoint("TOPLEFT", -3, 3)
+    row.upgrade:SetAtlas("bags-greenarrow")
     row.killed = row:CreateTexture(nil, "ARTWORK")
     row.killed:SetAllPoints(row.slot)
     row.killed:SetTexture(KILLED_ICON)
@@ -635,8 +662,9 @@ function Addon:UpdateWindow()
     local dungeon, boss = run.dungeon, run.dungeon.bosses[run.current]
     local list = run.listing and dungeon.name or boss.name
     if list ~= drawn then
-        drawn, offset = list, 0
+        drawn, offset, timesAsked = list, 0, 0
     end
+    askAgain = false
     local loot = not run.listing and self:GetBossLoot(boss.key) or nil
     local items = loot and loot.items or NO_ITEMS
     frame.waiting = false
@@ -672,6 +700,8 @@ function Addon:UpdateWindow()
     -- A place saved for another way to grow; the first place, never dragged, is for Automatic.
     local position, mode = self.db.profile.position, self.db.profile.grow
     if position.grow ~= mode and (position.left or mode ~= growModes.auto) then SavePlace(frame) end
+    timesAsked = askAgain and timesAsked + 1 or 0
+    if askAgain and timesAsked <= MAX_ASKED then self:QueueWindow() end
 end
 
 ---Makes the window anew when it should have another style.

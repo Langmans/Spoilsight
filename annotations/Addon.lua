@@ -59,6 +59,7 @@
 ---@field portraits boolean the bosses' faces show
 ---@field grow string where the window grows, a value of Addon.growModes
 ---@field style string the key of the window's style, or "auto" (UI\Style.lua)
+---@field upgrades string the key of the addon that says what an upgrade is, "auto" or "none" (Core\Upgrades.lua)
 
 ---The window's corner that stays put, once the player has moved it: the top left one, or the bottom
 ---left one when it grows up.
@@ -71,6 +72,27 @@
 ---@class SpoilsightSourceSettings
 ---@field order string[] the source keys in the player's order; sources not in it follow by priority
 ---@field off table<string, true> the sources switched off
+
+---One of the things other addons bring, for a dropdown (Addon.ChoiceOption).
+---@class SpoilsightChoice
+---@field key string saved in the settings
+---@field name string
+---@field IsUsable fun(): boolean
+---@field WhyMissing? fun(): string? what to say of it in the options when it cannot be used; nil leaves it out
+
+---@class SpoilsightChoiceOption
+---@field name string
+---@field desc string
+---@field order integer
+---@field always { key: string, name: string }[] the entries that can always be chosen, on top
+---@field choices SpoilsightChoice[]
+---@field get fun(): string
+---@field set fun(key: string)
+
+---An addon that can say what an upgrade is (Core\Upgrades.lua).
+---@class SpoilsightUpgradeSource: SpoilsightChoice
+---@field forever? boolean its addon is only there for Forever
+---@field IsUpgrade fun(link: string): boolean? nil when it cannot say yet
 
 ---A loot or rate source: an adapter for another addon (Sources\).
 ---@class SpoilsightSource
@@ -145,11 +167,7 @@
 ---@field body Frame the frame below the title bar in Forever's look, which a single line hides
 
 ---A look of the window (UI\Style.lua).
----@class SpoilsightStyle
----@field key string saved in the settings
----@field name string
----@field IsUsable fun(): boolean
----@field WhyMissing? fun(): string? what to say of it in the options when it cannot be used; nil leaves it out
+---@class SpoilsightStyle: SpoilsightChoice
 ---@field Window fun(frame: SpoilsightWindow) dresses the window and its title line
 ---@field Row fun(row: SpoilsightRow)
 ---@field Chip fun(chip: SpoilsightSpecButton)
@@ -183,6 +201,7 @@
 ---@field slot Frame the item's icon and what a style draws round it
 ---@field icon Texture
 ---@field tick Texture the item dropped this run
+---@field upgrade Texture the item is an upgrade
 ---@field portrait SpoilsightPortrait
 ---@field killed Texture the boss is dead, where it has no portrait
 ---@field name FontString

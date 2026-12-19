@@ -134,12 +134,22 @@ local function FakeSourceSeek()
     }
 end
 
+---The client clientWith made last.
+---@type table
+local current
+
+---@return table Addon that client's
+function M.addon()
+    return current.Addon
+end
+
 ---A logged-in client with the source addons asked for.
 ---@param with table<string, boolean> fdj, atlasloot, lootdb, sourceseek
 ---@param opts table? NewClient options
 ---@return table client
 function M.clientWith(with, opts)
     local client = NewClient(opts):login()
+    current = client
     _G.ForeverDungeonJournal_NS = with.fdj and FakeDungeonJournal() or nil
     _G.AtlasLoot = with.atlasloot and FakeAtlasLoot(client) or nil
     _G.LootDBLua = with.lootdb and FakeLootDB() or nil

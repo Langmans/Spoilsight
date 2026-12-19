@@ -82,6 +82,18 @@ function Tests:WishlistCallsExist()
     Exists(GameTooltip:HasScript("OnTooltipSetItem") or TooltipDataProcessor.AddTooltipPostCall)
 end
 
+---The arrow, and what Core\Upgrades.lua asks of the addons that are loaded.
+function Tests:UpgradeCallsExist()
+    Exists(C_Texture.GetAtlasInfo("bags-greenarrow"))
+    if PawnIsReady then Exists(PawnShouldItemLinkHaveUpgradeArrow) end
+    if ForeverLevelingBiS_API then Exists(ForeverLevelingBiS_API.IsUpgrade) end
+    if GearMatic then Exists(GearMatic.BagOverlay.MarkerVerdict) end
+    if GearDelta then
+        Exists(GearDelta.Model.CompareItem)
+        Exists(GearDelta.IconSpecResult)
+    end
+end
+
 function Tests:SpecsAreKnown()
     Exists(Addon:GetSpecs()[1])
 end

@@ -5,6 +5,7 @@
     <Script file="Sources.lua"/>
     <Script file="Specs.lua"/>
     <Script file="Fit.lua"/>
+    <Script file="Upgrades.lua"/>
     <Script file="Run.lua"/>
     <Script file="Drops.lua"/>
     <Script file="Rolls.lua"/>

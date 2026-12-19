@@ -24,6 +24,9 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 - What is for you is brightest. Dimmer is what you can use but does not suit your armor type or
   specs, dimmest what you cannot use at all; the tooltip says which. **All** / **For me** leaves
   those out. What you already have, worn, in your bags or in the bank, is dimmed and says so.
+- A green arrow is on what is an upgrade for you, as Pawn, Forever Leveling BiS, GearMatic or
+  GearDelta says it. **Upgrade arrow** on the Class and specs page picks which one; without any of
+  them there is no arrow.
 - Under the list of bosses stands how much the ones still alive have for you.
 - Click the star next to an item to put it on your wishlist. It then goes on top, its boss has a
   star in the list, and its tooltip names the boss and the dungeon wherever you see it. Entering

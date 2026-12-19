@@ -359,6 +359,7 @@ function Addon:FitOptions()
                     Addon:ForgetFits()
                 end,
             },
+            upgrades = Addon:UpgradeOption(),
         },
     }
 end

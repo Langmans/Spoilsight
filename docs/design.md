@@ -334,6 +334,29 @@ is noticed at that pull.
   have, and how many of those bosses there are. An item two bosses share counts
   once. Rare bosses count too.
 
+## Upgrade arrow: another addon says it
+
+Spoilsight does not compare gear itself, other addons do that already (Ruben,
+2026-12-19). It asks one of them, chosen in a dropdown that works like Style:
+Automatic takes the first one there is, missing ones are grey at the end.
+
+| Addon | CurseForge downloads | Clients | What is asked |
+|---|---|---|---|
+| Pawn | 135M | Forever, Era | `PawnShouldItemLinkHaveUpgradeArrow(link)`, made for other addons; nil = ask again |
+| Forever Leveling BiS | 2.0M | Forever | `ForeverLevelingBiS_API.GetGain(link)`, its public API; version 1 has only `IsUpgrade(link)` |
+| GearMatic | 230K | Forever, Era | `GearMatic.BagOverlay.MarkerVerdict(link).upgrade`, internal |
+| GearDelta | not found | Forever | `GearDelta.Model:CompareItem(link)`, internal |
+
+- The downloads are from search results in December 2026, not from the live
+  pages.
+- The Forever Leveling BiS calls are known from the description in Polestar's
+  `Gear\FLB.lua`, not from the addon itself.
+- Also popular but not looked into, as their code was not at hand: ForeverGear
+  (389K), GearFinder (129K) and Poise (74K).
+- Not asked for an item the player has or cannot use.
+- Pawn answers nil once it has used its share of time: the window draws again,
+  at most five times in a row.
+
 ## Where the window grows
 
 Option **Grows**: Automatic / Down / Up. The saved place is the corner that
@@ -414,8 +437,6 @@ Claude's proposals from 2026-12-19, to weigh against Raccoon once Ruben has trie
 - **Other addons' wishlists** (Ruben's idea, for later): count what is on them
   too, behind adapters like the loot sources. Which ones exist for Forever and
   Era, and can be read, is still to be looked up.
-- **Upgrade marker**: compares the item with what is worn in that slot, by
-  item level, or by the Pawn score when Pawn is installed.
 - **Who in the group can use it**: per item, the class icons of the party
   members it fits. This helps with need and greed. It needs only the party's
   classes, which are not secret.

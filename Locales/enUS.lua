@@ -39,6 +39,11 @@ L.CHECK = "Class check"
 L.CHECK_DESC =
     "What decides which armor and weapons your class can use. The other choices show when an addon of yours brings that library."
 L.CHECK_BUILTIN = "Built-in"
+L.UPGRADES = "Upgrade arrow"
+L.UPGRADES_DESC =
+    "Which addon says what an upgrade is for you; those items get a green arrow. Automatic: the first one of the list that you have."
+L.UPGRADES_NONE = "None"
+L.UPGRADE = "Upgrade, says %s"
 L.FIT_OTHER = "You can use this, but it does not suit your armor type or specs."
 L.FIT_NO = "Your class or professions cannot use this."
 L.FOR_ME = "For me"

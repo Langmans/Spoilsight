@@ -325,6 +325,14 @@ is noticed at that pull.
   one beside the window and the boss banner's ring round the small ones. ElvUI
   and EllesmereUI get the square inside the round face.
 
+## Where the window grows
+
+Option **Grows**: Automatic / Down / Up. The saved place is the corner that
+stays put: top left, or bottom left when the window grows up. Automatic decides
+when the window is let go: up when its middle is in the lower half of the
+screen. The way it was saved for is kept with the place, so another setting
+makes the next draw save it anew from where the window is.
+
 ## Position in the journal
 
 The journal does compute a live position in dungeons, through the waypoint

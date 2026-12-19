@@ -35,6 +35,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 - With ElvUI or EllesmereUI the window takes over its look, ElvUI's with the shadow of Eltruism or
   WindTools. Without those it has the bronze frame of WoW: Forever there, and a plain one on Era.
   **Style** in the options sets it by hand.
+- The window is as high as its list. In the lower half of the screen it grows up, else down;
+  **Grows** in the options sets it by hand.
 - `/spoil show` shows or hides the window, `/spoil show 389` that of any instance by its ID.
   `/spoil options` has what happens on entering, which sources are asked in what order, the specs,
   and the class check: the built-in one, or Unfit or LibAppropriateItems when an addon of yours

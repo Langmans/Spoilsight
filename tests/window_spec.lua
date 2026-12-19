@@ -439,9 +439,12 @@ describe("the loot window", function()
         frame.GetTop = function()
             return 700
         end
+        frame.GetBottom = function()
+            return 600
+        end
         frame.scripts.OnDragStart(frame)
         frame.scripts.OnDragStop(frame)
-        assert.are.same({ left = 300, top = 700 }, client.Addon.db.profile.position)
+        assert.are.same({ left = 300, top = 700, grow = "auto" }, client.Addon.db.profile.position)
         -- Another profile has its own place.
         client.Addon.db:SetProfile("other")
         assert.are.equal(320, select(4, frame:GetPoint()))
@@ -453,5 +456,80 @@ describe("the loot window", function()
         newClient({ saved = saved }):enter(HALL_OF_THANES)
         local point, _, relative, x, y = window():GetPoint()
         assert.are.same({ "TOPLEFT", "BOTTOMLEFT", 300, 700 }, { point, relative, x, y })
+    end)
+
+    describe("grows", function()
+        ---The window at a place on the screen, which is 1080 high.
+        ---@param top number
+        ---@param bottom number
+        local function at(top, bottom)
+            local frame = window()
+            frame.GetLeft = function()
+                return 300
+            end
+            frame.GetTop = function()
+                return top
+            end
+            frame.GetBottom = function()
+                return bottom
+            end
+            return frame
+        end
+
+        ---Drags it there.
+        local function dragTo(top, bottom)
+            local frame = at(top, bottom)
+            frame.scripts.OnDragStart(frame)
+            frame.scripts.OnDragStop(frame)
+        end
+
+        ---The corner that stays put, and where.
+        local function anchor()
+            local point, _, relative, x, y = window():GetPoint()
+            return { point, relative, x, y }
+        end
+
+        local function option()
+            local options = LibStub("AceConfigRegistry-3.0"):GetOptionsTable(TOC_NAME, "dialog", "test-1")
+            return options.args.general.args.grow
+        end
+
+        it("down in the upper half of the screen and up in the lower", function()
+            inDungeon()
+            dragTo(700, 600)
+            assert.are.same({ "TOPLEFT", "BOTTOMLEFT", 300, 700 }, anchor())
+            dragTo(400, 200)
+            assert.are.same({ "BOTTOMLEFT", "BOTTOMLEFT", 300, 200 }, anchor())
+            dragTo(900, 800)
+            assert.are.same({ "TOPLEFT", "BOTTOMLEFT", 300, 900 }, anchor())
+        end)
+
+        it("the way that is set, from where the window is", function()
+            inDungeon()
+            assert.are.equal("auto", option().get())
+            dragTo(700, 600)
+            option().set(nil, "up")
+            assert.are.equal("up", option().get())
+            assert.are.same({ "BOTTOMLEFT", "BOTTOMLEFT", 300, 600 }, anchor())
+            dragTo(400, 200)
+            option().set(nil, "down")
+            assert.are.same({ "TOPLEFT", "BOTTOMLEFT", 300, 400 }, anchor())
+        end)
+
+        it("that way without having been dragged, and stays at its own place by Automatic", function()
+            local client = inDungeon()
+            at(900, 800)
+            client.Addon:UpdateWindow()
+            assert.are.same({}, client.Addon.db.profile.position)
+            option().set(nil, "up")
+            assert.are.same({ "BOTTOMLEFT", "BOTTOMLEFT", 300, 800 }, anchor())
+        end)
+
+        it("can be set without a window", function()
+            local client = newClient()
+            option().set(nil, "up")
+            assert.are.equal("up", client.Addon.db.profile.grow)
+            assert.are.same({}, client.errors)
+        end)
     end)
 end)

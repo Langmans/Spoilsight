@@ -33,6 +33,7 @@ local DEFAULTS = {
         onEnter = "minimized", -- a value of Addon.enterModes (Core\Run.lua)
         style = "auto", -- or the key of a style in UI\Style.lua
         portraits = true,
+        grow = "auto", -- a value of Addon.growModes (UI\Window.lua)
         position = {},
         classCheck = "builtin", -- a key of the checks in Core\Fit.lua
         onlyMine = false, -- the window leaves out what is not for the player

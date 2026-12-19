@@ -90,6 +90,7 @@ function Addon:GetOptionsTable()
                     },
                     style = Addon:StyleOption(),
                     portraits = Addon:PortraitOption(),
+                    grow = Addon:GrowOption(),
                     -- Only in a copy straight from the repository (Core\Dev.lua).
                     dev = Addon.DevOptions and Addon:DevOptions() or nil,
                 },

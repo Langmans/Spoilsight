@@ -27,6 +27,10 @@ local DROPPED, WANTED = "dropped", "wanted"
 local groups = { DROPPED, WANTED, Addon.fits.mine, Addon.fits.other, Addon.fits.no }
 local FOR_PLAYER = 3 -- the groups past this one are not for the player
 
+---Where the window grows as its list gets longer; auto is up in the lower half of the screen.
+Addon.growModes = { auto = "auto", down = "down", up = "up" }
+local growModes = Addon.growModes
+
 local NO_ITEMS = {}
 
 ---@type SpoilsightWindow?
@@ -303,11 +307,51 @@ function Addon:PlaceWindow()
     if not window then return end
     local position = self.db.profile.position
     window:ClearAllPoints()
-    if position.left and position.top then
+    if position.left and position.bottom then
+        window:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", position.left, position.bottom)
+    elseif position.left and position.top then
         window:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", position.left, position.top)
     else
         window:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 320, -160)
     end
+end
+
+---Saves where the window is now, by the edge that stays put: the bottom one when it grows up.
+---@param frame SpoilsightWindow
+local function SavePlace(frame)
+    local position, mode = Addon.db.profile.position, Addon.db.profile.grow
+    local top, bottom = frame:GetTop(), frame:GetBottom()
+    local up = mode == growModes.up or mode == growModes.auto and top + bottom < UIParent:GetHeight()
+    position.left, position.grow = frame:GetLeft(), mode
+    position.top, position.bottom = not up and top or nil, up and bottom or nil
+    Addon:PlaceWindow()
+end
+
+---@return table
+function Addon:GrowOption()
+    return {
+        type = "select",
+        name = L.GROW,
+        desc = L.GROW_DESC,
+        order = 5,
+        width = 1.5,
+        values = {
+            [growModes.auto] = L.GROW_AUTO,
+            [growModes.down] = L.GROW_DOWN,
+            [growModes.up] = L.GROW_UP,
+        },
+        sorting = { growModes.auto, growModes.down, growModes.up },
+        get = function()
+            return self.db.profile.grow
+        end,
+        ---@param _ table AceConfig's info
+        ---@param value string
+        set = function(_, value)
+            local profile = self.db.profile
+            profile.grow = value
+            self:UpdateWindow()
+        end,
+    }
 end
 
 ---A small button of the title line.
@@ -348,10 +392,7 @@ local function Draggable(frame, handle)
     end)
     handle:SetScript("OnDragStop", function()
         frame:StopMovingOrSizing()
-        local position = Addon.db.profile.position
-        position.left, position.top = frame:GetLeft(), frame:GetTop()
-        -- By its top left corner again, so it grows downwards.
-        Addon:PlaceWindow()
+        SavePlace(frame)
     end)
 end
 
@@ -605,6 +646,9 @@ function Addon:UpdateWindow()
     -- The portrait stays on the screen too.
     frame:SetClampRectInsets(frame.portrait:IsShown() and -outside or 0, 0, 0, 0)
     frame:Show()
+    -- A place saved for another way to grow; the first place, never dragged, is for Automatic.
+    local position, mode = self.db.profile.position, self.db.profile.grow
+    if position.grow ~= mode and (position.left or mode ~= growModes.auto) then SavePlace(frame) end
 end
 
 ---Makes the window anew when it should have another style.

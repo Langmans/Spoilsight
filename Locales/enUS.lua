@@ -20,6 +20,12 @@ L.STYLE_DESC =
 L.STYLE_AUTO = "Automatic"
 L.STYLE_GAME = "Game"
 L.STYLE_FOREVER = "Forever"
+L.GROW = "Grows"
+L.GROW_DESC =
+    "Which way the window gets higher for a longer list. Automatic: up while the window is in the lower half of the screen, else down."
+L.GROW_AUTO = "Automatic"
+L.GROW_DOWN = "Down"
+L.GROW_UP = "Up"
 L.PORTRAITS = "Boss portraits"
 L.PORTRAITS_DESC = "The face of the boss beside the window, and a small one by each boss in the list."
 

@@ -57,12 +57,16 @@
 ---@field classCheck string the key of the class check (Core\Fit.lua)
 ---@field onlyMine boolean the window leaves out what is not for the player
 ---@field portraits boolean the bosses' faces show
+---@field grow string where the window grows, a value of Addon.growModes
 ---@field style string the key of the window's style, or "auto" (UI\Style.lua)
 
----The window's top left corner, once the player has moved it.
+---The window's corner that stays put, once the player has moved it: the top left one, or the bottom
+---left one when it grows up.
 ---@class SpoilsightPosition
 ---@field left? number
 ---@field top? number
+---@field bottom? number
+---@field grow? string the Addon.growModes value it was saved for
 
 ---@class SpoilsightSourceSettings
 ---@field order string[] the source keys in the player's order; sources not in it follow by priority

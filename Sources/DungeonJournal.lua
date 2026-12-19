@@ -93,7 +93,7 @@ Addon:RegisterSource(Addon.sourceKinds.loot, {
     addon = "Exehn's Dungeon Journal",
     forever = true,
     priority = 1,
-    IsAvailable = function()
+    IsUsable = function()
         return Journal() ~= nil
     end,
     GetBoss = GetBoss,

@@ -12,7 +12,7 @@ Addon:RegisterSource(Addon.sourceKinds.rate, {
     addon = "SourceSeekDB",
     forever = true,
     priority = 1,
-    IsAvailable = function()
+    IsUsable = function()
         return type(SourceSeekDB) == "table" and type(SourceSeekDB.GetDropChance) == "function"
     end,
     GetChance = function(npcID, itemID)

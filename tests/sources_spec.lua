@@ -36,7 +36,7 @@ describe("the loot sources", function()
         local keys = {}
         for _, source in ipairs(client.Addon:GetSources("loot")) do
             keys[#keys + 1] = source.key
-            assert.is_false(source.IsAvailable())
+            assert.is_false(source.IsUsable())
         end
         assert.are.same({ "fdj", "atlasloot" }, keys)
     end)

@@ -129,7 +129,7 @@ local function Dungeon(module, instanceID)
 end
 
 ---@return boolean
-local function IsAvailable()
+local function IsUsable()
     return Atlas() ~= nil
 end
 
@@ -170,7 +170,7 @@ Addon:RegisterSource(Addon.sourceKinds.loot, {
     name = "AtlasLoot",
     addon = ADDON,
     priority = 2,
-    IsAvailable = IsAvailable,
+    IsUsable = IsUsable,
     GetBoss = GetBoss,
     GetWindow = GetWindow,
     ShowBoss = ShowBoss,
@@ -188,7 +188,7 @@ Addon:RegisterSource(Addon.sourceKinds.rate, {
     name = "AtlasLoot (Classic)",
     addon = ADDON,
     priority = 3,
-    IsAvailable = IsAvailable,
+    IsUsable = IsUsable,
     GetChance = function(npcID, itemID)
         local atlas = Atlas() --[[@as AtlasLootLib]]
         Module(atlas)

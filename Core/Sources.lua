@@ -14,8 +14,8 @@ local SOLID_KILLS = 20 -- a chance on fewer kills gives way to another source's
 Addon.sourceKinds = { loot = "loot", rate = "rate" }
 
 ---kind -> the registered adapters, in no order.
----@type table<string, SpoilsightSource[]>
-local registered = { loot = {}, rate = {} }
+---@type table<string, SpoilsightAdapters>
+local registered = { loot = Addon.NewAdapters("sources"), rate = Addon.NewAdapters("sources") }
 
 ---A boss's key -> the merged loot, made once until a setting changes.
 ---@type table<number|string, SpoilsightBossLoot|false>
@@ -28,14 +28,11 @@ function Addon:ForgetLoot()
     self:RecountDungeons()
 end
 
----Adds a source. `priority` gives the default order, lowest first. On Era, one whose addon is only
----there for Forever is left out.
+---Adds a source. `priority` gives the default order, lowest first.
 ---@param kind string a value of Addon.sourceKinds
 ---@param source SpoilsightSource
 function Addon:RegisterSource(kind, source)
-    if source.forever and Addon.isEra then return end
-    local list = registered[kind]
-    list[#list + 1] = source
+    registered[kind]:Add(source)
     wipe(cache)
 end
 
@@ -55,9 +52,10 @@ function Addon:GetSources(kind)
     for i, key in ipairs(Settings(kind).order) do
         rank[key] = i
     end
+    ---@type SpoilsightSource[]
     local list = {}
-    for i, source in ipairs(registered[kind]) do
-        list[i] = source
+    for i, source in ipairs(registered[kind].list) do
+        list[i] = source --[[@as SpoilsightSource]]
     end
     ---@param a SpoilsightSource
     ---@param b SpoilsightSource
@@ -74,10 +72,8 @@ end
 ---@param key string
 ---@return string
 function Addon:GetSourceName(kind, key)
-    for _, source in ipairs(registered[kind]) do
-        if source.key == key then return source.name end
-    end
-    return key
+    local source = registered[kind]:Find(key)
+    return source and source.name or key
 end
 
 ---@param kind string
@@ -95,25 +91,6 @@ function Addon:SetSourceOn(kind, key, on)
     self:ForgetLoot()
 end
 
--- Every call into a source is in a pcall, so a source whose addon changed is left out with a line in
--- the log rather than breaking the window.
-
----Logs a source's error.
----@param source SpoilsightSource
----@param what string
----@param problem string|table|nil the error pcall caught
-local function Failed(source, what, problem)
-    Addon.Log("sources", source.key .. " " .. what, tostring(problem))
-end
-
----@param source SpoilsightSource
----@return boolean
-local function IsAvailable(source)
-    local ok, available = pcall(source.IsAvailable)
-    if not ok then Failed(source, "IsAvailable", available) end
-    return ok and available == true
-end
-
 ---Moves a source one place up (-1) or down (+1) in the order, past those that are not installed;
 ---the whole order is saved.
 ---@param kind string
@@ -127,7 +104,7 @@ function Addon:MoveSource(kind, key, step)
         if source.key == key then from = i end
     end
     local to = from and from + step
-    while to and sources[to] and not IsAvailable(sources[to]) do
+    while to and sources[to] and not registered[kind]:IsUsable(sources[to]) do
         to = to + step
     end
     if not from or not sources[to] then return end
@@ -141,11 +118,7 @@ end
 ---@param key number|string
 ---@return SpoilsightFoundBoss?
 local function FoundBoss(source, key)
-    local ok, found = pcall(source.GetBoss --[[@as fun(key: number|string): SpoilsightFoundBoss?]], key)
-    if not ok then
-        Failed(source, "GetBoss", found)
-        return nil
-    end
+    local _, found = registered.loot:Call(source, "GetBoss", key)
     if type(found) == "table" and type(found.items) == "table" then return found end
     return nil
 end
@@ -158,10 +131,8 @@ end
 ---@return number? drops
 ---@return number? kills
 local function Chance(source, npcID, itemID)
-    local ok, chance, drops, kills =
-        pcall(source.GetChance --[[@as fun(npcID: number, itemID: number): number?, number?, number?]], npcID, itemID)
-    if not ok then Failed(source, "GetChance", chance) end
-    if not ok or type(chance) ~= "number" then return nil end
+    local _, chance, drops, kills = registered.rate:Call(source, "GetChance", npcID, itemID)
+    if type(chance) ~= "number" then return nil end
     return chance, type(drops) == "number" and drops or nil, type(kills) == "number" and kills or nil
 end
 
@@ -171,7 +142,7 @@ end
 local function Usable(kind)
     local list = {}
     for _, source in ipairs(Addon:GetSources(kind)) do
-        if Addon:IsSourceOn(kind, source.key) and IsAvailable(source) then list[#list + 1] = source end
+        if Addon:IsSourceOn(kind, source.key) and registered[kind]:IsUsable(source) then list[#list + 1] = source end
     end
     return list
 end
@@ -200,25 +171,6 @@ local function AddChances(npcID, items)
     end
 end
 
----A source whose addon is not installed: greyed out, with what to look for.
----@param source SpoilsightSource
----@param order integer
----@return table
-local function MissingOption(source, order)
-    local L = Addon.L
-    return {
-        type = "toggle",
-        name = source.name .. " " .. L.SOURCE_MISSING,
-        desc = L.SOURCE_INSTALL:format(source.addon),
-        order = order,
-        width = "full",
-        disabled = true,
-        get = function()
-            return false
-        end,
-    }
-end
-
 ---The options of one kind of source: per installed source a checkbox and buttons to move it up or
 ---down the order, and below those the ones the player could install.
 ---@param kind string
@@ -228,31 +180,23 @@ end
 local function KindOptions(kind, name, order)
     local L = Addon.L
     local args = {}
-    ---@type SpoilsightSource[]
-    local sources = {}
+    local adapters = registered[kind]
+    ---@type string[]
+    local usable = {}
     for i, source in ipairs(Addon:GetSources(kind)) do
-        if IsAvailable(source) then
-            sources[#sources + 1] = source
-        else
-            args[source.key] = MissingOption(source, 100 + i)
-        end
-    end
-    for i, source in ipairs(sources) do
         local key = source.key
-        args[key] = {
-            type = "toggle",
-            name = source.name,
-            order = i * 3,
-            width = 1.4,
-            get = function()
-                return Addon:IsSourceOn(kind, key)
-            end,
-            ---@param _ table AceConfig's info
-            ---@param value boolean
-            set = function(_, value)
-                Addon:SetSourceOn(kind, key, value)
-            end,
-        }
+        local isUsable = adapters:IsUsable(source)
+        if isUsable then usable[#usable + 1] = key end
+        local toggle = adapters:Toggle(source, isUsable and #usable * 3 or 100 + i, function()
+            return Addon:IsSourceOn(kind, key)
+        end, function(on)
+            Addon:SetSourceOn(kind, key, on)
+        end)
+        -- The buttons are beside it.
+        if isUsable then toggle.width = 1.4 end
+        args[key] = toggle
+    end
+    for i, key in ipairs(usable) do
         args[key .. "Up"] = {
             type = "execute",
             name = L.MOVE_UP,
@@ -268,7 +212,7 @@ local function KindOptions(kind, name, order)
             name = L.MOVE_DOWN,
             order = i * 3 + 2,
             width = 0.5,
-            disabled = i == #sources,
+            disabled = i == #usable,
             func = function()
                 Addon:MoveSource(kind, key, 1)
             end,
@@ -316,10 +260,8 @@ end
 function Addon:GetDungeon(instanceID)
     for _, source in ipairs(Usable(Addon.sourceKinds.loot)) do
         if source.GetDungeon then
-            local ok, dungeon = pcall(source.GetDungeon, instanceID)
-            if not ok then
-                Failed(source, "GetDungeon", dungeon)
-            elseif type(dungeon) == "table" and type(dungeon.bosses) == "table" and dungeon.bosses[1] then
+            local _, dungeon = registered.loot:Call(source, "GetDungeon", instanceID)
+            if type(dungeon) == "table" and type(dungeon.bosses) == "table" and dungeon.bosses[1] then
                 return dungeon
             end
         end
@@ -336,10 +278,11 @@ function Addon:GetDungeons()
     ---@type table<number|string, true>
     local known = {}
     for _, source in ipairs(Usable(Addon.sourceKinds.loot)) do
-        local ok, dungeons = pcall(source.GetDungeons --[[@as fun(): SpoilsightListedDungeon[] ]])
-        if not ok then Failed(source, "GetDungeons", dungeons) end
+        local _, dungeons = registered.loot:Call(source, "GetDungeons")
         local first = #list + 1
-        for _, dungeon in ipairs(ok and dungeons or {}) do
+        for _, dungeon in
+            ipairs((dungeons or {}) --[[@as SpoilsightListedDungeon[] ]])
+        do
             local isNew = true
             for _, boss in ipairs(dungeon.bosses) do
                 isNew = isNew and not known[boss.key]
@@ -361,12 +304,8 @@ end
 function Addon:GetEncounterBoss(encounterID)
     for _, source in ipairs(Usable(Addon.sourceKinds.loot)) do
         if source.GetEncounter then
-            local ok, name = pcall(source.GetEncounter, encounterID)
-            if not ok then
-                Failed(source, "GetEncounter", name)
-            elseif type(name) == "string" then
-                return name
-            end
+            local _, name = registered.loot:Call(source, "GetEncounter", encounterID)
+            if type(name) == "string" then return name end
         end
     end
     return nil
@@ -375,12 +314,8 @@ end
 ---Opens the source's own window at an item.
 ---@param item SpoilsightLootItem
 function Addon:OpenItem(item)
-    for _, source in ipairs(registered.loot) do
-        if source.key == item.opener and source.OpenItem then
-            local ok, problem = pcall(source.OpenItem, item.itemID)
-            if not ok then Failed(source, "OpenItem", problem) end
-        end
-    end
+    local source = registered.loot:Find(item.opener)
+    if source then registered.loot:Call(source, "OpenItem", item.itemID) end
 end
 
 ---The sources whose window has the hook, and the boss each window was last put at.
@@ -400,8 +335,7 @@ local function ShowBoss(source)
     local key = BossToShow()
     if not key or not Addon:IsSourceOn(Addon.sourceKinds.loot, source.key) then return end
     shownAt[source.key] = key
-    local ok, problem = pcall(source.ShowBoss --[[@as fun(key: number|string)]], key)
-    if not ok then Failed(source, "ShowBoss", problem) end
+    registered.loot:Call(source, "ShowBoss", key)
 end
 
 ---A source's own window, when it has one that can follow.
@@ -409,8 +343,8 @@ end
 ---@return Frame?
 local function WindowOf(source)
     if not source.GetWindow then return nil end
-    local ok, window = pcall(source.GetWindow)
-    return ok and window or nil
+    local _, window = registered.loot:Call(source, "GetWindow")
+    return window --[[@as Frame?]]
 end
 
 ---Puts the sources' own windows at the run's boss: an open one now, a closed one each time the player

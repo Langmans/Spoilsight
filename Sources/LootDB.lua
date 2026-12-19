@@ -13,7 +13,7 @@ Addon:RegisterSource(Addon.sourceKinds.rate, {
     addon = "LootDBLua",
     forever = true,
     priority = 2, -- its chances for bosses rest on fewer than 20 kills
-    IsAvailable = function()
+    IsUsable = function()
         return type(LootDBLua) == "table" and type(LootDBLua.GetMobDrops) == "function"
     end,
     GetChance = function(npcID, itemID)

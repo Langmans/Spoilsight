@@ -21,10 +21,26 @@ The window:
   marker, and the drop chance with a source tag.
 - Minimized, it is one line: the boss name plus "2 for you".
 
+## What every kind of adapter shares
+
+Loot, chances, upgrades, favourites, styles and class checks all come from other
+addons or libraries. `Core/Adapters.lua` has what they share; `Addon.NewAdapters`
+makes the list of one kind.
+
+| Part | What it does |
+|---|---|
+| `Add` | keeps them in order; leaves a Forever-only one out on Era |
+| `IsUsable`, `Call` | ask in a `pcall`: what breaks goes to the log and counts as no answer |
+| `Current` | the one that counts, for a kind where one is chosen: the player's, else the first usable one |
+| `Dropdown` | the option to choose one, with the missing ones in grey |
+| `Toggle` | the checkbox for one, for a kind where all count |
+
+An adapter has `key`, `name` and `IsUsable()`, and the questions of its own kind.
+
 ## Loot data: source adapters, all asked at once
 
 Decided 2026-12-19: every loot addon is an **adapter** with the same shape
-(`IsAvailable()`, `GetBoss(npcID)` → items with itemID and, when known, the drop
+(`GetBoss(npcID)` → items with itemID and, when known, the drop
 chance and where it came from, `Open(itemID)`). The options list every adapter
 with a **checkbox**. All checked adapters that are available are asked at
 once, and their answers are merged by itemID:

@@ -7,7 +7,6 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
-local AUTO = "auto"
 local SQUARE_GAP = 4
 
 ---Hangs the portrait left of the title line, within a margin of its height.
@@ -44,52 +43,29 @@ Addon.styleParts = {
 }
 
 ---In the order Automatic looks for one that can be used; the last always can.
----@type SpoilsightStyle[]
-local styles = {}
+local styles = Addon.NewAdapters("style", "style")
 
 ---Adds a style, after those that were there.
 ---@param style SpoilsightStyle
 function Addon:RegisterStyle(style)
-    styles[#styles + 1] = style
-end
-
----The style the player chose; nil for the automatic choice, also when the chosen one is gone.
----@return SpoilsightStyle?
-local function ChosenStyle()
-    for _, style in ipairs(styles) do
-        if style.key == Addon.db.profile.style and style.IsUsable() then return style end
-    end
-    return nil
+    styles:Add(style)
 end
 
 ---The style the window should have now: the chosen one, else the first that can be used.
 ---@return SpoilsightStyle
 function Addon:GetStyle()
-    local chosen = ChosenStyle()
-    if chosen then return chosen end
-    local i = 1
-    while not styles[i].IsUsable() do
-        i = i + 1
-    end
-    return styles[i]
+    return styles:Current() --[[@as SpoilsightStyle]]
 end
 
 ---The Style dropdown.
 ---@return table
 function Addon:StyleOption()
-    return Addon.ChoiceOption({
+    return styles:Dropdown({
         name = L.STYLE,
         desc = L.STYLE_DESC,
         order = 3,
-        always = { { key = AUTO, name = L.STYLE_AUTO } },
-        choices = styles,
-        get = function()
-            local chosen = ChosenStyle()
-            return chosen and chosen.key or AUTO
-        end,
-        set = function(key)
-            local profile = self.db.profile
-            profile.style = key
+        auto = L.STYLE_AUTO,
+        OnChanged = function()
             self:RestyleWindow()
         end,
     })

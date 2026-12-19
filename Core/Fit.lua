@@ -107,12 +107,25 @@ function Addon.IsForClass(itemID, class, level)
     return isKind and BuiltIn(classID, subclassID, equipLoc, class, level) == true
 end
 
+---@param name string
+---@return fun(): boolean
+local function HasLibrary(name)
+    return function()
+        return LibStub(name, true) ~= nil
+    end
+end
+
+local checks = Addon.NewAdapters("fit", "classCheck")
+
 ---The class checks to choose from, the built-in one first.
 ---@type SpoilsightClassCheck[]
-local checks = {
+local classChecks = {
     {
         key = "builtin",
         name = L.CHECK_BUILTIN,
+        IsUsable = function()
+            return true
+        end,
         ---@param _ number
         ---@param builtIn boolean?
         ---@return boolean?
@@ -123,7 +136,7 @@ local checks = {
     {
         key = "unfit",
         name = "Unfit",
-        library = "Unfit-1.0",
+        IsUsable = HasLibrary("Unfit-1.0"),
         -- Only says what cannot be used; which armour is the class's own comes from the built-in check.
         ---@param itemID number
         ---@param builtIn boolean?
@@ -137,26 +150,14 @@ local checks = {
     {
         key = "appropriate",
         name = "LibAppropriateItems",
-        library = "LibAppropriateItems-1.0",
+        IsUsable = HasLibrary("LibAppropriateItems-1.0"),
         Check = function(itemID)
             return (LibStub("LibAppropriateItems-1.0") --[[@as LibAppropriateItems]]):IsAppropriate(itemID)
         end,
     },
 }
-
----@param check SpoilsightClassCheck
----@return boolean
-local function IsLoaded(check)
-    return check.library == nil or LibStub(check.library, true) ~= nil
-end
-
----The chosen class check, or the built-in one when its library is gone.
----@return SpoilsightClassCheck
-local function CurrentCheck()
-    for _, check in ipairs(checks) do
-        if check.key == Addon.db.profile.classCheck and IsLoaded(check) then return check end
-    end
-    return checks[1]
+for _, check in ipairs(classChecks) do
+    checks:Add(check)
 end
 
 ---The current class check on an item; the built-in one when that fails, and for what the libraries
@@ -170,10 +171,10 @@ local function CheckClass(itemID, classID, subclassID, equipLoc)
     local _, class = UnitClass("player")
     local builtIn = BuiltIn(classID, subclassID, equipLoc, class, UnitLevel("player"))
     if classID == WEAPON and subclassID == THROWN or classID == ARMOR and subclassID >= LIBRAM then return builtIn end
-    local check = CurrentCheck()
-    local ok, answer = pcall(check.Check, itemID, builtIn)
-    if ok then return answer end
-    Addon.Log("fit", check.key, tostring(answer))
+    local ok, answer = checks:Call(checks:Current() --[[@as SpoilsightClassCheck]], "Check", itemID, builtIn)
+    if ok then
+        return answer --[[@as boolean?]]
+    end
     return builtIn
 end
 
@@ -396,30 +397,14 @@ function Addon:FitOptions()
                     Addon:SetSpecOn(id, on)
                 end,
             },
-            check = {
-                type = "select",
+            check = checks:Dropdown({
                 name = L.CHECK,
                 desc = L.CHECK_DESC,
                 order = 3,
-                width = 1.5,
-                values = function()
-                    local values = {}
-                    for _, check in ipairs(checks) do
-                        if IsLoaded(check) then values[check.key] = check.name end
-                    end
-                    return values
-                end,
-                get = function()
-                    return CurrentCheck().key
-                end,
-                ---@param _ table AceConfig's info
-                ---@param value string
-                set = function(_, value)
-                    local profile = Addon.db.profile
-                    profile.classCheck = value
+                OnChanged = function()
                     Addon:ForgetFits()
                 end,
-            },
+            }),
             upgrades = Addon:UpgradeOption(),
         },
     }

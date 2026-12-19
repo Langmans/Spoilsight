@@ -30,10 +30,7 @@
 ---@field [3]? boolean
 
 ---One of the class checks to choose from (Core\Fit.lua).
----@class SpoilsightClassCheck
----@field key string saved in the settings
----@field name string
----@field library? string the LibStub library it needs
+---@class SpoilsightClassCheck: SpoilsightAdapter
 ---@field Check fun(itemID: number, builtIn: boolean?): boolean? true for the class's own kind, false for what it can use too, nil for what it cannot
 
 ---@class AddonChar
@@ -85,43 +82,45 @@
 ---@field order string[] the source keys in the player's order; sources not in it follow by priority
 ---@field off table<string, true> the sources switched off
 
----One of the things other addons bring, for a dropdown (Addon.ChoiceOption).
----@class SpoilsightChoice
+---What another addon or library brings, as Core\Adapters.lua handles every kind.
+---@class SpoilsightAdapter
 ---@field key string saved in the settings
----@field name string
----@field IsUsable fun(): boolean
----@field WhyMissing? fun(): string? what to say of it in the options when it cannot be used; nil leaves it out
+---@field name string shown in the options
+---@field addon? string what its addon is called on CurseForge, for who does not have it
+---@field forever? boolean its addon is only there for Forever
+---@field IsUsable fun(): boolean its addon is there and can be asked
+---@field WhyMissing? fun(): string? what to say of it in a dropdown when it cannot be used; nil leaves it out
 
----@class SpoilsightChoiceOption
+---What a function of an adapter can give; the caller knows which.
+---@alias SpoilsightAnswer boolean|number|string|table|nil
+
+---A list of one kind of adapter.
+---@class SpoilsightAdapters
+---@field topic string the category in the log
+---@field setting? string the profile's field with the key of the chosen one
+---@field missing? string what to say in a dropdown of one that is not there
+---@field list SpoilsightAdapter[]
+
+---@class SpoilsightAdapterOption
 ---@field name string
 ---@field desc string
 ---@field order integer
----@field always { key: string, name: string }[] the entries that can always be chosen, on top
----@field choices SpoilsightChoice[]
----@field get fun(): string
----@field set fun(key: string)
+---@field auto? string the name of the automatic choice, for a kind that has it
+---@field none? string the name of the choice for none
+---@field OnChanged fun()
 
 ---An addon that can say what an upgrade is (Upgrades\).
----@class SpoilsightUpgradeSource: SpoilsightChoice
----@field forever? boolean its addon is only there for Forever
+---@class SpoilsightUpgradeSource: SpoilsightAdapter
 ---@field IsUpgrade fun(link: string): boolean? nil when it cannot say yet
 ---@field EachSpec? fun(link: string, Add: fun(name: string?, percent: number?)) the specs an upgrade is for, with the gain in percent
 
 ---An addon whose favourites count for the wishlist (Wishlists\).
----@class SpoilsightFavouriteSource
----@field key string saved in the settings
----@field name string
----@field IsUsable fun(): boolean
+---@class SpoilsightFavouriteSource: SpoilsightAdapter
 ---@field IsFavourite fun(itemID: integer): boolean
 
 ---A loot or rate source: an adapter for another addon (Sources\).
----@class SpoilsightSource
----@field key string saved in the settings
----@field name string shown in the options
----@field addon string what its addon is called on CurseForge, for who does not have it
----@field forever? boolean its addon is only there for Forever
+---@class SpoilsightSource: SpoilsightAdapter
 ---@field priority integer the default order, lowest first
----@field IsAvailable fun(): boolean its addon is loaded and has its data
 ---@field GetBoss? fun(key: number|string): SpoilsightFoundBoss? a loot source: the boss's items
 ---@field GetDungeon? fun(instanceID: integer): SpoilsightDungeon? a loot source: an instance's bosses
 ---@field GetDungeons? fun(): SpoilsightListedDungeon[] a loot source: every dungeon it knows, in no order
@@ -243,7 +242,7 @@
 ---@field body Frame the frame below the title bar in Forever's look, which a single line hides
 
 ---A look of the window (UI\Styles).
----@class SpoilsightStyle: SpoilsightChoice
+---@class SpoilsightStyle: SpoilsightAdapter
 ---@field Window fun(frame: SpoilsightShell) dresses a window and its title line
 ---@field Row fun(row: SpoilsightRow)
 ---@field Chip fun(chip: SpoilsightSpecButton)

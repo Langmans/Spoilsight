@@ -3,10 +3,12 @@ local _, ns = ...
 -- The loot and rate sources. A loot source says which items a boss drops, a rate source how likely
 -- each one is. Every source the player has checked and whose addon is installed is asked; a boss's
 -- items are merged by itemID, the first source in the player's order winning, and each item's
--- chance comes from the first rate source that knows it. The adapters are in Sources\.
+-- chance comes from the first rate source that has a solid one. The adapters are in Sources\.
 
 ---@type Addon
 local Addon = ns
+
+local SOLID_KILLS = 20 -- a chance on fewer kills gives way to another source's
 
 ---The two kinds of source.
 Addon.sourceKinds = { loot = "loot", rate = "rate" }
@@ -154,7 +156,14 @@ local function Usable(kind)
     return list
 end
 
----The chance of each item, from the first rate source that knows it.
+---Whether a chance rests on too few kills to say much. A source that gives no kills is trusted.
+---@param kills number?
+---@return boolean
+function Addon.IsThin(kills)
+    return kills ~= nil and kills < SOLID_KILLS
+end
+
+---The chance of each item, from the first rate source with a solid one; else the first thin one.
 ---@param npcID number
 ---@param items SpoilsightLootItem[]
 local function AddChances(npcID, items)
@@ -162,9 +171,10 @@ local function AddChances(npcID, items)
     for _, item in ipairs(items) do
         for _, source in ipairs(sources) do
             local chance, drops, kills = Chance(source, npcID, item.itemID)
-            if chance then
+            local thin = Addon.IsThin(kills)
+            if chance and not (thin and item.chance) then
                 item.chance, item.drops, item.kills, item.rateSource = chance, drops, kills, source.key
-                break
+                if not thin then break end
             end
         end
     end

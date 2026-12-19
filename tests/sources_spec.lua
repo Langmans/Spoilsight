@@ -241,6 +241,22 @@ describe("the drop chances", function()
         assert.is_nil(helm.rateSource)
     end)
 
+    it("prefer a source with a solid chance over one that rests on a few kills", function()
+        local client = clientWith({ fdj = true, atlasloot = true, lootdb = true })
+        _G.LootDBLua.GetMobDrops = function()
+            return {
+                { itemID = 271096, chancePercent = 50, drops = 1, trials = 2 },
+                { itemID = 270227, chancePercent = 100, drops = 1, trials = 1 },
+            }
+        end
+        local boss = client.Addon:GetBossLoot(261306)
+        local bracers, choker = item(boss, 271096), item(boss, 270227)
+        assert.are.same({ 12.5, "atlasloot" }, { bracers.chance, bracers.rateSource })
+        assert.is_nil(bracers.kills)
+        -- No other source has one: better a thin chance than none.
+        assert.are.same({ 100, 1, "lootdb" }, { choker.chance, choker.kills, choker.rateSource })
+    end)
+
     it("fall back to the next source when the first is unchecked", function()
         local addon = clientWith({ fdj = true, atlasloot = true, lootdb = true }).Addon
         addon:SetSourceOn("rate", "lootdb", false)

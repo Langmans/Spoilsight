@@ -98,6 +98,7 @@ Possible adapters, most useful first:
 
 | Source | Clients | Licence | Data | Chances |
 |---|---|---|---|---|
+| LootDBLua (astroVermilion, CurseForge `lootdblua`) | Forever (16001; an older TBC file too) | data CC BY-SA 4.0 / CC BY 4.0; no licence for the code: call its API, copy nothing | `LootDBLua.GetMobDrops(npcID)` → `{itemID, name, drops, trials, chance, chancePercent, provenance, zone, context, lootMode}`, best first; `GetSourcesForItem(itemID)`, `GetDropChance(itemID, npcID, "npc")` | measured on Forever: Drop Tables, Everloot and Efficient Games, with hits/trials, plus the player's own recorded loot windows |
 | SourceSeekDB | Forever | GPL-3 | `SourceSeekDB:GetNPCLoot(npcID)`, documented API, ~16 MB, trash mixed in | Wowhead Forever, with sample counts |
 | DropTables_Data | Forever | CC BY-SA 4.0 | `DropTablesData.GetChance(npcId, itemId)`; chances only | measured on Forever |
 | Lootified (Continued) | Forever | GPL-3 | `LootifiedAddon.Data.Instances[i].bosses[j]`, internal | CMaNGOS/Wowhead |
@@ -108,6 +109,21 @@ Possible adapters, most useful first:
 | Pint's Dungeon Journal | Era + Forever | GPL-3 | `PintsJournalData`, keyed by boss **name** (English only) | yes |
 | DungeonQuestAtlas | Forever | All rights reserved | public API has no loot | — |
 | Blizzard Encounter Journal | Forever? | — | `EJ_*` functions are in the API dump; whether they return loot is an in-game check | — |
+
+**LootDBLua** (v3.0.0, 2026-12-05) is the strongest source for drop chances on
+Forever:
+- `GetMobDrops(npcID)` and `GetSourcesForItem(itemID)` are deliberately
+  public (`Bindings.lua`: "available to other addons").
+- Each row carries `drops` and `trials`, so the window can show "12% (240
+  kills)" and dim chances that rest on a thin sample. It sorts that way
+  itself: observed with 20 or more trials first.
+- It records the player's own loot windows (`LootDBRegistryDB`), so the
+  chances get better with play.
+- Gaps: it has no boss list and no instance grouping (rows carry a zone
+  name), and trash mobs are in it too. Use it as the chance layer on top of
+  a source that knows the bosses (FDJ, AtlasLoot), and as a fallback list
+  of drops by npcID.
+- The data is a dated snapshot in a 1.6 MB file that is always loaded.
 
 Era has only AtlasLootClassic and Pint's. Forever profession plans (2513xx,
 2527xx, 2539xx) show up in many sources with almost no chance: filter them out

@@ -56,6 +56,7 @@
 ---@field position SpoilsightPosition
 ---@field classCheck string the key of the class check (Core\Fit.lua)
 ---@field onlyMine boolean the window leaves out what is not for the player
+---@field rollHelp boolean a line beside the roll window (UI\RollHelp.lua)
 ---@field portraits boolean the bosses' faces show
 ---@field grow string where the window grows, a value of Addon.growModes
 ---@field style string the key of the window's style, or "auto" (UI\Style.lua)
@@ -146,6 +147,13 @@
 ---@field listing boolean the list of bosses instead of the current one's loot
 ---@field away boolean the player left the dungeon
 ---@field savedAt? integer the server's time at the last logout or reload
+
+---A roll window of the game's or ElvUI's.
+---@class SpoilsightRollFrame: Frame
+---@field rollID? integer
+
+---@class SpoilsightRollLabel: Frame
+---@field rollText FontString
 
 ---@class SpoilsightWindow: Frame, BackdropTemplate
 ---@field title FontString

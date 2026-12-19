@@ -106,12 +106,14 @@ end
 
 ---Whether an item the player can use and does not have is an upgrade.
 ---@param itemID integer
+---@param ownLink string? the link of one that drops, which can have stats of its own
 ---@return boolean? isUpgrade nil when the addon cannot say yet
 ---@return string? name the addon that says so
-function Addon:GetUpgrade(itemID)
+function Addon:GetUpgrade(itemID, ownLink)
     local source = CurrentSource()
-    local _, link = C_Item.GetItemInfo(itemID)
-    if not source or not link or Addon.HasItem(itemID) or self:GetFit(itemID) == Addon.fits.no then return false end
+    local _, link = C_Item.GetItemInfo(ownLink or itemID)
+    if not source or not link or Addon.HasItem(itemID) then return false end
+    if self:GetFit(itemID, ownLink) == Addon.fits.no then return false end
     local ok, isUpgrade = pcall(source.IsUpgrade, link)
     if not ok then
         Addon.Log("upgrades", source.key, tostring(isUpgrade))

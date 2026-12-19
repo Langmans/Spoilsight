@@ -94,6 +94,14 @@ function Tests:UpgradeCallsExist()
     end
 end
 
+---The roll windows the line is put beside (UI\RollHelp.lua): the game's own are there at login, and
+---ElvUI's bars unless they are switched off.
+function Tests:RollWindowsExist()
+    Exists(GroupLootFrame1)
+    Exists(GroupLootFrame4)
+    Exists(GameFontNormalOutline)
+end
+
 function Tests:SpecsAreKnown()
     Exists(Addon:GetSpecs()[1])
 end

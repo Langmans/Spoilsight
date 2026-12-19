@@ -197,8 +197,8 @@ local function ReadProfessions()
     end
 end
 
----itemID -> how it fits, until something about the player changes.
----@type table<number, string>
+---Item ID or link -> how it fits, until something about the player changes.
+---@type table<number|string, string>
 local known = {}
 
 ---Forgets how every item fits, and draws the window again.
@@ -217,11 +217,13 @@ end
 
 ---How an item fits the player. Until the game has the item's data, its stats do not count yet.
 ---@param itemID number
+---@param ownLink string? the link of one that drops, which can have stats of its own ("of the Bear")
 ---@return string fit a value of Addon.fits
 ---@return boolean isKnown false while the game still loads the item
-function Addon:GetFit(itemID)
-    if known[itemID] then return known[itemID], true end
-    local _, link = C_Item.GetItemInfo(itemID)
+function Addon:GetFit(itemID, ownLink)
+    local key = ownLink or itemID
+    if known[key] then return known[key], true end
+    local _, link = C_Item.GetItemInfo(key)
     local _, _, subtype, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
     local fit = fits.mine
     if IsForOthers(itemID) then
@@ -240,8 +242,16 @@ function Addon:GetFit(itemID)
             if not self:SuitsSpecs(GetStats(link) or {}, isShield) then fit = fits.other end
         end
     end
-    if link then known[itemID] = fit end
+    if link then known[key] = fit end
     return fit, link ~= nil
+end
+
+---Whether it matters to whom an item goes: gear and recipes, not cloth or potions.
+---@param itemID integer
+---@return boolean
+function Addon.IsPersonal(itemID)
+    local _, _, _, _, _, classID = C_Item.GetItemInfoInstant(itemID)
+    return classID == WEAPON or classID == ARMOR or classID == RECIPE
 end
 
 ---Whether the player has an item, worn, in the bags or in the bank.

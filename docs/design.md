@@ -364,6 +364,25 @@ Automatic takes the first one there is, missing ones are grey at the end.
 - Pawn answers nil once it has used its share of time: the window draws again,
   at most five times in a row.
 
+## Help with rolls
+
+`UI/RollHelp.lua` puts one line beside the roll window: on the wishlist, an
+upgrade, already there, or how the item fits. It never rolls.
+
+- **Two windows**: the game's `GroupLootFrame1` to `4` and ElvUI's
+  `ElvUI_LootRollFrame1` and on. Both keep the roll in `rollID`.
+- **Which side**: left of the game's window, as Pawn has its upgrade panel on
+  the right. While that panel shows, the line leaves the upgrade out. Right of
+  ElvUI's bars, which have the item's icon on the left.
+- **When**: the line is a child of the window, so it draws when the window
+  shows, also for a roll that had to wait for a free one. ElvUI fills a bar
+  again without hiding it, so the start and the end of every roll draw all.
+- **The item's own link** counts, not its ID: what drops can have stats of its
+  own ("of the Bear").
+- Cloth, potions and the like get no line, unless they are on the wishlist.
+- The window for a controller on Forever is another one, and gets no line.
+- Not checked in the game yet.
+
 ## Where the window grows
 
 Option **Grows**: Automatic / Down / Up. The saved place is the corner that
@@ -447,8 +466,6 @@ Claude's proposals from 2026-12-19, to weigh against Raccoon once Ruben has trie
 - **Who in the group can use it**: per item, the class icons of the party
   members it fits. This helps with need and greed. It needs only the party's
   classes, which are not secret.
-- **Roll helper**: when an item comes up for a roll (`START_LOOT_ROLL`), the
-  roll frame shows whether it fits, is starred or is an upgrade.
 - **Quest drops**: an item that starts a quest, or that a quest in the log
   needs, gets a marker of its own.
 ## Later: open the source ahead of time

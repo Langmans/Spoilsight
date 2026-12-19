@@ -16,6 +16,7 @@ Sources\Sources.xml
 UI\Portrait.lua
 UI\Style.lua
 UI\Window.lua
+UI\RollHelp.lua
 #@debug@
 Core\Dev.lua
 InGame\Tests.lua

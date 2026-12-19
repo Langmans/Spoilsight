@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290" width="960" height="290" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="12">
+  <title>The line beside the roll window: left of the game's own, right of ElvUI's bars, with what the item is to you</title>
+  <defs>
+    <style>
+      .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
+      .note { fill: #9aa0b4; font-size: 11px; }
+      .game { fill: #15110c; stroke: #8f6f3a; stroke-width: 2; }
+      .elv { fill: #101013; stroke: #000000; }
+      .time { fill: #c9a400; }
+      .icon { fill: #2a3550; stroke: #0070dd; stroke-width: 1.5; }
+      .rare { fill: #4a9bff; }
+      .good { fill: #1eff00; }
+      .button { fill: #26262c; stroke: #6a6a72; }
+      .letter { fill: #d8d8e0; text-anchor: middle; font-size: 10px; }
+      .line { font-size: 13px; font-weight: bold; }
+      .left { text-anchor: end; }
+      .up { fill: #1aff1a; }
+      .wish { fill: #ffd100; }
+      .mine { fill: #66e666; }
+      .other { fill: #ff8040; }
+      .no { fill: #ff4d4d; }
+      .owned { fill: #999999; }
+    </style>
+    <path id="arrow" d="M0 7L6 0l6 7H8.500v6h-5V7z" fill="#1aff1a"/>
+    <path id="star" d="M6.500 0l2 4.300 4.600.5-3.400 3.200.9 4.700-4.100-2.300-4.100 2.300.9-4.700L0 4.800l4.600-.5z" fill="#ffd100"/>
+    <g id="buttons">
+      <rect class="button" width="20" height="20" rx="3"/><text class="letter" x="10" y="14">N</text>
+      <rect class="button" x="24" width="20" height="20" rx="3"/><text class="letter" x="34" y="14">G</text>
+      <rect class="button" x="48" width="20" height="20" rx="3"/><text class="letter" x="58" y="14">P</text>
+    </g>
+    <g id="game">
+      <rect class="game" width="250" height="60" rx="6"/>
+      <rect class="icon" x="10" y="9" width="34" height="34"/>
+      <rect class="time" x="10" y="49" width="150" height="5"/>
+      <use href="#buttons" x="170" y="16"/>
+    </g>
+    <g id="elv">
+      <rect class="icon" width="30" height="30"/>
+      <rect class="elv" x="33" width="270" height="30"/>
+      <rect class="time" x="33" y="22" width="180" height="8"/>
+      <use href="#buttons" x="230" y="1"/>
+    </g>
+  </defs>
+  <rect width="960" height="290" rx="12" fill="#1b1d26"/>
+
+  <text class="col" x="20" y="32">The game's roll window</text>
+  <text class="note" x="20" y="48">the line is on the left</text>
+  <use href="#game" x="180" y="66"/><text class="rare" x="232" y="97">Cruel Barb</text>
+  <use href="#arrow" x="84" y="86"/><text class="line left up" x="168" y="99">Upgrade</text>
+  <use href="#game" x="180" y="136"/><text class="rare" x="232" y="167">Smite's Hammer</text>
+  <text class="line left no" x="168" y="161">You cannot</text><text class="line left no" x="168" y="177">use this</text>
+  <use href="#game" x="180" y="206"/><text class="good" x="232" y="237">Iron Buckle</text>
+  <text class="line left owned" x="168" y="239">You have this</text>
+
+  <text class="col" x="470" y="32">ElvUI's roll bars</text>
+  <text class="note" x="470" y="48">the line is on the right</text>
+  <use href="#elv" x="470" y="66"/><text class="rare" x="508" y="82">Cape of the Brotherhood</text>
+  <use href="#star" x="782" y="74"/><text class="line wish" x="800" y="86">Wishlist</text>
+  <use href="#elv" x="470" y="106"/><text class="good" x="508" y="122">Bracers of the Bear</text>
+  <text class="line mine" x="782" y="126">For you</text>
+  <use href="#elv" x="470" y="146"/><text class="rare" x="508" y="162">Emberstone Staff</text>
+  <text class="line other" x="782" y="166">Not for your specs</text>
+  <text class="note" x="470" y="206">You roll yourself: the line only tells what it knows.</text>
+  <text class="note" x="470" y="222">Cloth and potions get no line, unless they are on</text>
+  <text class="note" x="470" y="238">your wishlist. N, G, P: need, greed, pass.</text>
+</svg>

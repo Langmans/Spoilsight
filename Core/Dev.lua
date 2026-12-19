@@ -70,6 +70,11 @@ hooksecurefunc(Addon, "UpdateWindow", function()
     Flush()
 end)
 
+hooksecurefunc(Addon, "DrawRoll", function()
+    Notice("roll window")
+    Flush()
+end)
+
 ---The switch and the forget button, a box on the general options page.
 ---@return table
 function Addon:DevOptions()

@@ -1,0 +1,165 @@
+local _, ns = ...
+
+-- A line beside the roll window that says what the item is to the player. It only reads: rolling
+-- stays up to the player. docs\design.md says where the line goes and why.
+
+---@type Addon
+local Addon = ns
+local L = Addon.L
+
+-- Events of its own: the addon object's handler for a roll is in Core\Drops.lua.
+local events = LibStub("AceEvent-3.0"):Embed({}) --[[@as AceEvent-3.0]]
+
+local GAP = 8 -- between the line and the window
+local RETRY_DELAY, MAX_TRIES = 0.3, 10 -- while the game still loads the item, or an addon thinks
+local UPGRADE_ICON = "|A:bags-greenarrow:14:12|a"
+
+---The roll windows there can be, each with a number after its name, and the side that is free: on
+---the game's own Pawn has a panel on the right, ElvUI's bars have their icon on the left.
+---@type { name: string, side: "LEFT"|"RIGHT", pawn: string? }[]
+local windows = {
+    { name = "GroupLootFrame", side = "LEFT", pawn = "PawnUI_LootUpgradeAdvisor" },
+    { name = "ElvUI_LootRollFrame", side = "RIGHT" },
+}
+
+---@type table<Frame, SpoilsightRollLabel>
+local labels = {}
+local tries = 0
+---Whether the line of a window could not be made yet.
+local isWaiting = false
+
+---What to say of a roll, the most important thing first, with its colour.
+---@param link string
+---@param itemID integer
+---@param hasPanel boolean Pawn says on this window that it is an upgrade
+---@return string text
+---@return number r
+---@return number g
+---@return number b
+local function Describe(link, itemID, hasPanel)
+    local isPersonal, isUpgrade = Addon.IsPersonal(itemID), false
+    if isPersonal then
+        local answer = Addon:GetUpgrade(itemID, link)
+        if answer == nil then isWaiting = true end
+        isUpgrade = answer == true and not hasPanel
+    end
+    if Addon:IsWanted(itemID) then
+        return Addon.WISH_ICON .. " " .. (isUpgrade and UPGRADE_ICON .. " " or "") .. L.ROLL_WISH, 1, 0.82, 0
+    end
+    if not isPersonal then return "", 1, 1, 1 end
+    local fit, isKnown = Addon:GetFit(itemID, link)
+    if not isKnown then
+        isWaiting = true
+        return "", 1, 1, 1
+    end
+    if isUpgrade then return UPGRADE_ICON .. " " .. L.ROLL_UPGRADE, 0.1, 1, 0.1 end
+    if fit == Addon.fits.no then return L.ROLL_NO, 1, 0.3, 0.3 end
+    if Addon.HasItem(itemID) then return L.OWNED, 0.6, 0.6, 0.6 end
+    if fit == Addon.fits.other then return L.ROLL_OTHER, 1, 0.5, 0.25 end
+    return L.ROLL_MINE, 0.4, 0.9, 0.4
+end
+
+---Looks at the windows again, for a new roll.
+local function Restart()
+    tries = 0
+    Addon:QueueRolls(0)
+end
+
+---@param frame SpoilsightRollFrame
+---@param side "LEFT"|"RIGHT"
+---@return SpoilsightRollLabel
+local function CreateLabel(frame, side)
+    local label = CreateFrame("Frame", nil, frame) --[[@as SpoilsightRollLabel]]
+    label:SetSize(1, 1)
+    local inner = side == "LEFT" and "RIGHT" or "LEFT"
+    label:SetPoint(inner, frame, side, side == "LEFT" and -GAP or GAP, 0)
+    label.rollText = label:CreateFontString(nil, "OVERLAY", "GameFontNormalOutline")
+    label.rollText:SetPoint(inner)
+    -- It shows with the window, also for a roll that had to wait for a free one.
+    label:SetScript("OnShow", Restart)
+    return label
+end
+
+---Draws the line of a window with a roll.
+---@param frame SpoilsightRollFrame
+---@param side "LEFT"|"RIGHT"
+---@param hasPanel boolean
+function Addon:DrawRoll(frame, side, hasPanel)
+    local label = labels[frame] or CreateLabel(frame, side)
+    labels[frame] = label
+    local link = GetLootRollItemLink(frame.rollID --[[@as integer]])
+    local itemID = Addon.LinkItem(link)
+    if not link or not itemID then
+        isWaiting = true
+        label.rollText:SetText("")
+        return
+    end
+    local text, r, g, b = Describe(link, itemID, hasPanel)
+    label.rollText:SetText(text)
+    label.rollText:SetTextColor(r, g, b)
+end
+
+---Draws the line beside every roll window, and again soon when one could not be made yet.
+function Addon:DrawRolls()
+    isWaiting = false
+    for _, window in ipairs(windows) do
+        local index = 1
+        local frame = _G[window.name .. index] --[[@as SpoilsightRollFrame?]]
+        while frame do
+            if frame.rollID and frame:IsShown() and self.db.profile.rollHelp then
+                local panel = window.pawn and _G[window.pawn .. index] --[[@as Frame?]]
+                self:DrawRoll(frame, window.side, panel ~= nil and panel:IsShown())
+            elseif labels[frame] then
+                labels[frame].rollText:SetText("")
+            end
+            index = index + 1
+            frame = _G[window.name .. index] --[[@as SpoilsightRollFrame?]]
+        end
+    end
+    tries = tries + 1
+    if isWaiting and tries < MAX_TRIES then self:QueueRolls(RETRY_DELAY) end
+end
+
+local isQueued = false
+
+---Draws the lines after a delay; with 0 once the windows themselves are filled.
+---@param delay number in seconds
+function Addon:QueueRolls(delay)
+    if isQueued then return end
+    isQueued = true
+    C_Timer.After(delay, function()
+        isQueued = false
+        self:DrawRolls()
+    end)
+end
+
+function Addon:SetupRollHelp()
+    for _, event in ipairs({
+        "PLAYER_ENTERING_WORLD",
+        "START_LOOT_ROLL",
+        "CANCEL_LOOT_ROLL",
+        "CANCEL_ALL_LOOT_ROLLS",
+    }) do
+        if C_EventUtils.IsEventValid(event) then events:RegisterEvent(event, Restart) end
+    end
+end
+
+---@return table
+function Addon:RollHelpOption()
+    return {
+        type = "toggle",
+        name = L.ROLL_HELP,
+        desc = L.ROLL_HELP_DESC,
+        order = 6,
+        get = function()
+            return self.db.profile.rollHelp
+        end,
+        ---@param _ table AceConfig's info
+        ---@param value boolean
+        set = function(_, value)
+            local profile = self.db.profile
+            profile.rollHelp = value
+            self:DrawRolls()
+        end,
+    }
+end

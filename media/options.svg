@@ -40,6 +40,7 @@
     <rect class="drop" x="280" y="166" width="16" height="16" rx="2"/><path class="tick" d="M284 174l4 4 7-10"/><text class="white" x="304" y="178">Boss portraits</text>
     <text class="label" x="30" y="210">Grows</text>
     <use href="#drop" x="28" y="216"/><text class="white" x="38" y="232">Automatic</text>
+    <rect class="drop" x="280" y="220" width="16" height="16" rx="2"/><path class="tick" d="M284 228l4 4 7-10"/><text class="white" x="304" y="232">Help with rolls</text>
   </g>
 
   <text class="col" x="590" y="32">The styles</text>

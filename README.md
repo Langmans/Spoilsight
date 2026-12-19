@@ -30,6 +30,10 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 - A green arrow is on what is an upgrade for you, as Pawn, Forever Leveling BiS, GearMatic or
   GearDelta says it. **Upgrade arrow** on the Class and specs page picks which one; without any of
   them there is no arrow.
+- When an item comes up for need or greed, a line beside the roll window says what it is to you:
+  on your wishlist, an upgrade, for you, not for your specs, or something you have. It works with
+  the game's roll window and with ElvUI's, and never rolls for you. **Help with rolls** in the
+  options switches it off.
 - Under the list of bosses stands how much the ones still alive have for you.
 - Click the star next to an item to put it on your wishlist. It then goes on top, its boss has a
   star in the list, and its tooltip names the boss and the dungeon wherever you see it. Entering
@@ -48,6 +52,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   `/spoil options` has what happens on entering, which sources are asked in what order, the specs,
   and the class check: the built-in one, or Unfit or LibAppropriateItems when an addon of yours
   brings it.
+
+![The line beside the roll window: left of the game's own, right of ElvUI's bars, with what the item is to you](media/rollhelp.svg)
 
 ![The tooltip of an item that dropped: where its drop chance comes from, and below it who rolled need, greed or pass and how high, the winner with a green check on top](media/rolls.svg)
 

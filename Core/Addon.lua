@@ -37,6 +37,7 @@ local DEFAULTS = {
         position = {},
         classCheck = "builtin", -- a key of the checks in Core\Fit.lua
         upgrades = "auto", -- or "none", or the key of a source in Core\Upgrades.lua
+        rollHelp = true, -- a line beside the roll window (UI\RollHelp.lua)
         onlyMine = false, -- the window leaves out what is not for the player
     },
     -- specs: the ticked ones, spec ID -> true; nil until the player ticks one (Core\Specs.lua).
@@ -60,6 +61,7 @@ function Addon:OnEnable()
     self:SetupRun()
     self:SetupDrops()
     self:SetupWishes()
+    self:SetupRollHelp()
 end
 
 ---Another profile's settings count from now on.

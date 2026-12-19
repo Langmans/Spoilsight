@@ -476,6 +476,10 @@ function NewClient(opts)
         end
         return frame
     end
+    for i = 1, 4 do
+        CreateFrame("Frame", "GroupLootFrame" .. i):Hide()
+    end
+    GameFontNormalOutline = newRegion({ name = "GameFontNormalOutline" })
     UIParent = newRegion({ name = "UIParent", width = 1920, height = 1080 })
     WorldFrame = newRegion()
     GameTooltip = newRegion({ name = "GameTooltip", shown = false })
@@ -492,10 +496,16 @@ function NewClient(opts)
     }
     INVTYPE_NECK, INVTYPE_WRIST, INVTYPE_HEAD, INVTYPE_CHEST = "Neck", "Wrist", "Head", "Chest"
     INVTYPE_2HWEAPON = "Two-Hand"
+    -- client.links: the same for a link of its own, such as an item "of the Bear".
+    client.links = {}
+    ---@param item integer|string an item ID or a link
+    local function itemOf(item)
+        return client.links[item] or client.items[tonumber(item) or tonumber(tostring(item):match("item:(%d+)"))]
+    end
     C_Item = {
-        GetItemInfo = function(itemID)
-            local item = client.items[itemID]
-            if item then return item[1], "[" .. item[1] .. "]", 3 end
+        GetItemInfo = function(idOrLink)
+            local item = itemOf(idOrLink)
+            if item then return item[1], type(idOrLink) == "string" and idOrLink or "[" .. item[1] .. "]", 3 end
         end,
         -- Known without asking the server, so also for an item that is not loaded.
         GetItemInfoInstant = function(itemID)
@@ -505,6 +515,7 @@ function NewClient(opts)
     }
     -- A global on Era, in C_Item on Forever.
     GetItemStats = function(link)
+        if link:find("item:", 1, true) then return itemOf(link)[7] or {} end
         for _, item in pairs(client.items) do
             if "[" .. item[1] .. "]" == link then return item[7] or {} end
         end

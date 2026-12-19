@@ -1,0 +1,192 @@
+-- What an item is to the player, beside the roll window (UI\RollHelp.lua).
+
+local CHOKER, CHEST, PATTERN, CLOTH = 270227, 271099, 270230, 2589
+local GAME, ELVUI = "GroupLootFrame", "ElvUI_LootRollFrame"
+
+---@param itemID integer
+---@return string
+local function linkOf(itemID)
+    return "|cff0070dd|Hitem:" .. itemID .. "::::|h[Name]|h|r"
+end
+
+---A logged-in mage with the roll windows of the game or of ElvUI.
+---@param prefix string
+---@param opts table? NewClient options
+---@return table client
+local function newClient(prefix, opts)
+    opts = opts or {}
+    opts.class = "MAGE"
+    local client = NewClient(opts)
+    if prefix == ELVUI then CreateFrame("Frame", ELVUI .. 1):Hide() end
+    client:login()
+    client.items[CLOTH] = { "Linen Cloth", "Tradeskill", "Cloth", "INVTYPE_NON_EQUIP_IGNORE", 7, 5 }
+    return client
+end
+
+---An item comes up for a roll in a window.
+---@param client table
+---@param itemID integer
+---@param prefix string?
+---@return table frame
+local function roll(client, itemID, prefix)
+    local frame = _G[(prefix or GAME) .. 1]
+    client.rolls[itemID] = client.rolls[itemID] or linkOf(itemID)
+    frame.rollID = itemID
+    frame:Show()
+    client:fire("START_LOOT_ROLL", itemID, 60000):advance(0.1)
+    return frame
+end
+
+---What stands beside a window; nil when nothing does.
+---@param client table
+---@param frame table
+---@return string?
+local function textBeside(client, frame)
+    for _, child in ipairs(client.frames) do
+        if child.parent == frame and child.rollText and child:IsShown() then
+            local text = child.rollText:GetText()
+            return text ~= "" and text or nil
+        end
+    end
+    return nil
+end
+
+---@param client table
+---@param text string
+---@param part string
+local function has(client, text, part)
+    assert.truthy(text and text:find(client.Addon.L[part], 1, true), part .. " is not in: " .. tostring(text))
+end
+
+describe("the roll helper", function()
+    after_each(function()
+        _G.PawnIsReady, _G.PawnShouldItemLinkHaveUpgradeArrow, _G.PawnUI_LootUpgradeAdvisor1 = nil, nil, nil
+    end)
+
+    for _, prefix in ipairs({ GAME, ELVUI }) do
+        for name, era in pairs(CLIENTS) do
+            it("says what an item is to the player: " .. prefix .. ", " .. name, function()
+                local client = newClient(prefix, { era = era })
+                has(client, textBeside(client, roll(client, CHOKER, prefix)), "ROLL_MINE")
+                has(client, textBeside(client, roll(client, CHEST, prefix)), "ROLL_NO")
+                client.owned[CHOKER] = 1
+                has(client, textBeside(client, roll(client, CHOKER, prefix)), "OWNED")
+                assert.are.same({}, client.errors)
+            end)
+        end
+    end
+
+    it("says when the item does not suit the specs or armor", function()
+        local client = newClient(GAME)
+        client.Addon.GetFit = function()
+            return "other", true
+        end
+        has(client, textBeside(client, roll(client, CHOKER)), "ROLL_OTHER")
+    end)
+
+    it("puts the wishlist first, also for what is no gear", function()
+        local client = newClient(GAME)
+        assert.is_nil(textBeside(client, roll(client, CLOTH)))
+        client.Addon:ToggleWish(CLOTH, "Boss", "Dungeon")
+        client.Addon:ToggleWish(PATTERN, "Boss", "Dungeon")
+        has(client, textBeside(client, roll(client, CLOTH)), "ROLL_WISH")
+        has(client, textBeside(client, roll(client, PATTERN)), "ROLL_WISH")
+    end)
+
+    it("says an upgrade, unless Pawn already says so on that window", function()
+        local client = newClient(GAME)
+        _G.PawnIsReady = function()
+            return true
+        end
+        _G.PawnShouldItemLinkHaveUpgradeArrow = function(link)
+            return link == linkOf(CHOKER)
+        end
+        has(client, textBeside(client, roll(client, CHOKER)), "ROLL_UPGRADE")
+        client.Addon:ToggleWish(CHOKER, "Boss", "Dungeon")
+        local both = textBeside(client, roll(client, CHOKER))
+        has(client, both, "ROLL_WISH")
+        assert.truthy(both:find("bags-greenarrow", 1, true))
+        client.Addon:ToggleWish(CHOKER, "Boss", "Dungeon")
+        _G.PawnUI_LootUpgradeAdvisor1 = CreateFrame("Frame")
+        has(client, textBeside(client, roll(client, CHOKER)), "ROLL_MINE")
+    end)
+
+    it("goes by the stats of the very item, such as one of the Bear", function()
+        local client = newClient(GAME)
+        local link = "|Hitem:271096::::::1200|h[Aetherwisp Bracers of the Bear]|h"
+        client.links[link] = { "Aetherwisp Bracers of the Bear", "Armor", "Cloth", "INVTYPE_WRIST", 4, 1 }
+        local asked
+        client.Addon.SuitsSpecs = function()
+            return asked
+        end
+        asked = true
+        assert.are.equal("mine", (client.Addon:GetFit(271096)))
+        asked = false
+        client.rolls[1] = link
+        assert.are.equal("other", (client.Addon:GetFit(271096, link)))
+        assert.are.equal("mine", (client.Addon:GetFit(271096)))
+    end)
+
+    it("waits for an item the game still loads, but not for ever", function()
+        local client = newClient(GAME)
+        local item = client.items[CHOKER]
+        client.items[CHOKER] = nil
+        local frame = roll(client, CHOKER)
+        assert.is_nil(textBeside(client, frame))
+        client.items[CHOKER] = item
+        client:advance(0.5)
+        has(client, textBeside(client, frame), "ROLL_MINE")
+
+        client.items[CHOKER] = nil
+        client.Addon:ForgetFits()
+        roll(client, CHOKER)
+        local asked = 0
+        _G.GetLootRollItemLink = function()
+            asked = asked + 1
+        end
+        for _ = 1, 40 do
+            client:advance(0.3)
+        end
+        assert.is_true(asked > 1 and asked < 15)
+    end)
+
+    it("follows a window that takes the next roll, and empties with it", function()
+        local client = newClient(ELVUI)
+        local frame = roll(client, CHOKER, ELVUI)
+        client.rolls[2] = linkOf(CHEST)
+        frame.rollID = 2
+        client:fire("CANCEL_LOOT_ROLL", CHOKER):advance(0.1)
+        has(client, textBeside(client, frame), "ROLL_NO")
+        frame.rollID = nil
+        client:fire("CANCEL_LOOT_ROLL", 2):advance(0.1)
+        assert.is_nil(textBeside(client, frame))
+        -- A window that shows later, for a roll that had to wait.
+        frame.rollID = CHOKER
+        for _, child in ipairs(client.frames) do
+            if child.parent == frame and child.rollText then child.scripts.OnShow(child) end
+        end
+        client:advance(0.1)
+        has(client, textBeside(client, frame), "ROLL_MINE")
+    end)
+
+    it("is a kind of dev screenshot", function()
+        local client = newClient(GAME, { dev = true })
+        LibStub("AceConfigRegistry-3.0")
+            :GetOptionsTable(TOC_NAME, "dialog", "test-1").args.general.args.dev.args.on
+            .set({}, true)
+        roll(client, CHOKER)
+        assert.is_true(client:printedContains("dev] roll window"))
+    end)
+
+    it("can be switched off", function()
+        local client = newClient(GAME)
+        local option =
+            LibStub("AceConfigRegistry-3.0"):GetOptionsTable(TOC_NAME, "dialog", "test-1").args.general.args.rollHelp
+        assert.is_true(option.get())
+        local frame = roll(client, CHOKER)
+        option.set({}, false)
+        assert.is_nil(textBeside(client, frame))
+        option.set({}, true)
+        has(client, textBeside(client, frame), "ROLL_MINE")
+    end)
+end)

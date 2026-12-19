@@ -30,6 +30,14 @@ L.GROW_DOWN = "Down"
 L.GROW_UP = "Up"
 L.PORTRAITS = "Boss portraits"
 L.PORTRAITS_DESC = "The face of the boss beside the window, and a small one by each boss in the list."
+L.ROLL_HELP = "Help with rolls"
+L.ROLL_HELP_DESC =
+    "When an item comes up for need or greed, a line beside the roll window says what it is to you. It never rolls for you."
+L.ROLL_WISH = "Wishlist"
+L.ROLL_UPGRADE = "Upgrade"
+L.ROLL_MINE = "For you"
+L.ROLL_OTHER = "Not for your specs"
+L.ROLL_NO = "You cannot use this"
 
 L.FIT = "Class and specs"
 L.FIT_DESC =

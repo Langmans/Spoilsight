@@ -15,6 +15,13 @@ local enterModes = Addon.enterModes
 ---@type SpoilsightRun?
 local run
 
+---Whether the game hides a value from addons; Era hides none.
+---@param value string|number|boolean|nil
+---@return boolean
+function Addon.IsSecret(value)
+    return issecretvalue ~= nil and issecretvalue(value)
+end
+
 ---@return SpoilsightRun?
 function Addon:GetRun()
     return run
@@ -53,6 +60,9 @@ local function StartRun(instanceID, mode)
             instanceID = instanceID,
             dungeon = dungeon,
             killed = {},
+            kills = {},
+            drops = {},
+            encounters = {},
             current = NextBoss(dungeon, {}, 0) or 1,
             open = open,
             minimized = minimized,
@@ -117,7 +127,7 @@ end
 ---@return integer?
 local function EncounterBoss(encounterID, name)
     if not run or run.away then return nil end
-    if issecretvalue and (issecretvalue(encounterID) or issecretvalue(name)) then return nil end
+    if Addon.IsSecret(encounterID) or Addon.IsSecret(name) then return nil end
     local known = Addon:GetEncounterBoss(encounterID)
     for index, boss in ipairs(run.dungeon.bosses) do
         if boss.name == known or boss.name == name then return index end
@@ -134,7 +144,12 @@ local function OnEncounterStart(_, encounterID, name)
     if instanceID then StartRun(instanceID, Addon.db.profile.onEnter) end
     local index = EncounterBoss(encounterID, name)
     if not run or not index then return end
-    if run.killed[index] then wipe(run.killed) end
+    if run.killed[index] then
+        wipe(run.killed)
+        wipe(run.kills)
+        wipe(run.drops)
+        wipe(run.encounters)
+    end
     Addon:SelectBoss(index)
 end
 
@@ -147,7 +162,8 @@ end
 local function OnEncounterEnd(_, encounterID, name, _difficulty, _size, success)
     local index = EncounterBoss(encounterID, name)
     if not run or not index or success ~= 1 then return end
-    run.killed[index] = true
+    run.killed[index], run.encounters[index] = true, encounterID
+    table.insert(run.kills, index)
     Addon:SelectBoss(NextBoss(run.dungeon, run.killed, index) or index)
 end
 

@@ -52,6 +52,7 @@ end
 function Addon:OnEnable()
     self:SetupFit()
     self:SetupRun()
+    self:SetupDrops()
 end
 
 ---Another profile's settings count from now on.

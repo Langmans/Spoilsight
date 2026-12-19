@@ -289,6 +289,21 @@ So the encounter events drive it (`Core/Run.lua`):
 The player's choice stays: closed stays closed and minimised stays minimised
 for the whole run, also after leaving and coming back.
 
+## What dropped this run
+
+`Core/Drops.lua`, not checked in the game yet:
+
+- Seen in `LOOT_OPENED`, `START_LOOT_ROLL` and `CHAT_MSG_LOOT`. None names the
+  boss, so an item counts for the last boss killed that has it on its loot
+  table. A message about an item that was already noted stays with that boss: a
+  roll can end after the next kill.
+- The rolls (`Core/Rolls.lua`) come from
+  `C_LootHistory.GetSortedDropsForEncounter(encounterID)`, asked when drawing.
+  Era has an older loot history without encounters: no rolls there.
+- Kept in memory for the run, so a `/reload` loses it, like the kills.
+
+## Position in the journal
+
 The journal does compute a live position in dungeons, through the waypoint
 arrow (`Systems/DungeonPosition.lua`), but takes over the player's waypoint for
 it and does not share the result. Not used.

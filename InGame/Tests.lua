@@ -28,6 +28,12 @@ function Tests:CallsExist()
     ---@diagnostic disable-next-line: wrong-flavor-api
     Exists(C_Item.GetItemStats or GetItemStats)
     Exists(C_EventUtils.IsEventValid)
+    Exists(GetNumLootItems)
+    Exists(GetLootSlotLink)
+    Exists(GetLootRollItemLink)
+    Exists(tContains)
+    ---@diagnostic disable-next-line: wrong-flavor-api
+    Exists(Addon.isEra or C_LootHistory.GetSortedDropsForEncounter)
     Exists(ITEM_CLASSES_ALLOWED)
     ---@diagnostic disable-next-line: wrong-flavor-api
     Exists(GetNumSpecializations or GetNumTalentTabs)

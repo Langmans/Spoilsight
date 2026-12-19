@@ -8,14 +8,17 @@
 
 Shows the loot of the dungeon you are in, boss by boss, with the drop chances and what is for you.
 
-![The loot window three ways: a boss's loot with the drop chances, what is for the player on top and the rest dimmed; the list of bosses with the killed ones ticked off; and the single line it starts as](media/window.svg)
+![The loot window three ways: a boss's loot with the drop chances, what is for the player on top and the rest dimmed; the list of bosses with the killed ones ticked off; and the single line it starts as. After a kill the drop has a green check and its winner](media/window.svg)
 
 ## Use
 
 - On entering a dungeon a line shows with the first boss and how much it has for you. Click it for the loot, click the boss's
   name for the list of bosses, or step through them with the arrows.
 - On a pull it moves to that boss. When the boss dies it is ticked off and the next one shows.
-- What is for you is on top. Dimmer is what you can use but does not suit your armor type or
+- What a killed boss dropped this run gets a green check and goes on top, the rest of its loot
+  fades. Once the rolls are done it says who won. Point at it for every roll (Forever), and at a
+  boss in the list for all its drops.
+- What is for you comes next. Dimmer is what you can use but does not suit your armor type or
   specs, dimmest what you cannot use at all; the tooltip says which. **All** / **For me** leaves
   those out.
 - The icons beside it are your specs. The active ones count, both with dual spec; click one to

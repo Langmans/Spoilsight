@@ -523,6 +523,37 @@ function NewClient(opts)
         return instanceID and "Zone " .. instanceID or "Azeroth"
     end
     -- client.instanceID: the instance the player is in, nil outside.
+    -- client.lootSlots: the links in the open loot window, false for money; client.rolls: those rolled
+    -- for, by roll ID.
+    client.lootSlots, client.rolls = {}, {}
+    function GetNumLootItems()
+        return #client.lootSlots
+    end
+    function GetLootSlotLink(slot)
+        return client.lootSlots[slot] or nil
+    end
+    function GetLootRollItemLink(rollID)
+        return client.rolls[rollID]
+    end
+    -- client.lootHistory: per encounter ID the drops with their rolls. Era's C_LootHistory has none
+    -- of this.
+    client.lootHistory = {}
+    C_LootHistory = {
+        GetSortedDropsForEncounter = not era and function(encounterID)
+            return client.lootHistory[encounterID]
+        end or nil,
+    }
+    RAID_CLASS_COLORS = {}
+    for _, name in ipairs({ "PALADIN", "MAGE", "ROGUE", "PRIEST" }) do
+        RAID_CLASS_COLORS[name] = { colorStr = "fff48cba" }
+    end
+    function tContains(list, value)
+        for _, other in ipairs(list) do
+            if other == value then return true end
+        end
+        return false
+    end
+
     function GetInstanceInfo()
         if client.instanceID then return "Instance", "party", 1, "Normal", 5, 0, false, client.instanceID end
         return "Azeroth", "none", 0, "", 0, 0, false, 0

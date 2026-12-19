@@ -100,6 +100,9 @@
 ---@field instanceID integer
 ---@field dungeon SpoilsightDungeon
 ---@field killed table<integer, true> by the boss's place in the list
+---@field kills integer[] those places in the order they died
+---@field drops table<integer, integer[]> the item IDs each boss dropped, by its place (Core\Drops.lua)
+---@field encounters table<integer, integer> the encounter IDs of the dead ones, by their place
 ---@field current integer the boss that shows, by its place in the list
 ---@field open boolean the player wants the window
 ---@field minimized boolean only the title line
@@ -131,6 +134,7 @@
 ---@field item? SpoilsightLootItem
 ---@field boss? integer
 ---@field icon Texture
+---@field tick Texture the item dropped this run
 ---@field name FontString
 ---@field detail FontString
 ---@field right FontString

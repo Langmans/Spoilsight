@@ -6,6 +6,8 @@
     <Script file="Specs.lua"/>
     <Script file="Fit.lua"/>
     <Script file="Run.lua"/>
+    <Script file="Drops.lua"/>
+    <Script file="Rolls.lua"/>
     <Script file="Commands.lua"/>
     <Script file="Options.lua"/>
 </Ui>

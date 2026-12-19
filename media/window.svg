@@ -94,7 +94,7 @@
     <text class="title" x="52" y="21">The Deadmines</text>
     <text class="grey" x="52" y="39">2 of 4 killed</text>
     <path class="tick" d="M14 65l5 6 9-13"/><text class="title" x="42" y="69">Rhahk'Zor</text>
-    <path class="tick" d="M14 95l5 6 9-13"/><text class="title" x="42" y="99">Sneed</text>
+    <path class="tick" d="M14 95l5 6 9-13"/><text class="title" x="42" y="95">Sneed</text><text class="rare" x="42" y="108" style="font-size:10.5px">This one dropped</text>
     <text class="title" x="42" y="129">Cookie</text>
     <text class="title" x="42" y="159">Edwin VanCleef</text>
   </g>
@@ -109,5 +109,35 @@
   </g>
   <text class="note" x="660" y="114">Click it for the whole window. It moves along to the</text>
   <text class="note" x="660" y="130">boss you pull, and to the next one after the kill.</text>
+
+  <!-- After a kill -->
+  <text class="col" x="660" y="170">After the kill</text>
+  <g transform="translate(660 182)">
+    <rect class="win" width="300" height="142" rx="5"/>
+    <use href="#arrows"/><use href="#minus"/><use href="#close"/>
+    <text class="title" x="52" y="21">Sneed</text>
+    <text class="grey" x="52" y="39">The Deadmines, 2 of 4</text>
+    <text class="white" x="266" y="40" text-anchor="middle">All</text>
+    <g transform="translate(0 50)">
+      <rect class="slot" x="8" y="2" width="26" height="26" fill="#4f5a66"/><path d="M14 23L28 8" stroke="#c9d3dc" stroke-width="4"/>
+      <path class="tick" d="M25 24l4 5 8-11"/>
+      <text class="rare" x="42" y="14">This one dropped</text>
+      <text x="42" y="27" font-size="10.5" fill="#f48cba">Bea</text>
+      <rect x="66" y="18" width="10" height="10" rx="2" fill="#d8c070"/><circle cx="69" cy="21" r="1" fill="#222"/><circle cx="73" cy="25" r="1" fill="#222"/>
+      <text x="80" y="27" font-size="10.5" fill="#ffffff">87</text>
+      <text class="white right" x="268" y="19">24.1%</text><use href="#book"/>
+    </g>
+    <g transform="translate(0 80)" opacity="0.3">
+      <rect class="slot" x="8" y="2" width="26" height="26" fill="#5b4a2a"/><circle cx="21" cy="15" r="7" fill="none" stroke="#e0b84a" stroke-width="3"/>
+      <text class="rare" x="42" y="14">This one did not</text><text class="grey" x="42" y="27">Finger</text>
+      <text class="white right" x="268" y="19">30.2%</text><use href="#book"/>
+    </g>
+    <g transform="translate(0 110)" opacity="0.3">
+      <rect class="slot" x="8" y="2" width="26" height="26" fill="#3a5a72"/><path d="M21 7l8 3v6q-2 6-8 8-6-2-8-8v-6z" fill="#8fb8d8"/>
+      <text class="uncommon" x="42" y="14">Nor did this</text><text class="grey" x="42" y="27">Off Hand, Shields</text>
+      <text class="white right" x="268" y="19">12%</text><use href="#book"/>
+    </g>
+  </g>
+  <text class="note" x="660" y="344">With who won it, and every roll in the tooltip.</text>
   <text class="note" x="660" y="368">A drawing with made-up items, not a screenshot.</text>
 </svg>

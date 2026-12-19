@@ -13,6 +13,7 @@ embeds.xml
 Locales\enUS.lua
 Core\Core.xml
 Sources\Sources.xml
+Upgrades\Upgrades.xml
 UI\Portrait.lua
 UI\Style.lua
 UI\Styles\Styles.xml

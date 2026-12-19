@@ -36,7 +36,7 @@ local DEFAULTS = {
         grow = "auto", -- a value of Addon.growModes (UI\Window.lua)
         position = {},
         classCheck = "builtin", -- a key of the checks in Core\Fit.lua
-        upgrades = "auto", -- or "none", or the key of a source in Core\Upgrades.lua
+        upgrades = "auto", -- or "none", or the key of a source in Upgrades\
         rollHelp = true, -- a line beside the roll window (UI\RollHelp.lua)
         onlyMine = false, -- the window leaves out what is not for the player
     },

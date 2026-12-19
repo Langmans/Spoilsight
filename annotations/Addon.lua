@@ -60,7 +60,7 @@
 ---@field portraits boolean the bosses' faces show
 ---@field grow string where the window grows, a value of Addon.growModes
 ---@field style string the key of the window's style, or "auto" (UI\Style.lua)
----@field upgrades string the key of the addon that says what an upgrade is, "auto" or "none" (Core\Upgrades.lua)
+---@field upgrades string the key of the addon that says what an upgrade is, "auto" or "none" (Upgrades\)
 
 ---The window's corner that stays put, once the player has moved it: the top left one, or the bottom
 ---left one when it grows up.
@@ -90,7 +90,7 @@
 ---@field get fun(): string
 ---@field set fun(key: string)
 
----An addon that can say what an upgrade is (Core\Upgrades.lua).
+---An addon that can say what an upgrade is (Upgrades\).
 ---@class SpoilsightUpgradeSource: SpoilsightChoice
 ---@field forever? boolean its addon is only there for Forever
 ---@field IsUpgrade fun(link: string): boolean? nil when it cannot say yet

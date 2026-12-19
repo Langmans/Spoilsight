@@ -5,7 +5,7 @@
 return {
     statsfile = "coverage/luacov.stats.out",
     reportfile = "coverage/lcov.info",
-    include = { "^%./Core/", "^Core/", "^%./Sources/", "^Sources/", "^%./UI/", "^UI/" },
+    include = { "^%./Core/", "^Core/", "^%./Sources/", "^Sources/", "^%./Upgrades/", "^Upgrades/", "^%./UI/", "^UI/" },
     exclude = { "Libs/", "tests/", "InGame/" },
-    includeuntestedfiles = { "Core", "Sources", "UI" },
+    includeuntestedfiles = { "Core", "Sources", "Upgrades", "UI" },
 }

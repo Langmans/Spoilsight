@@ -82,7 +82,7 @@ function Tests:WishlistCallsExist()
     Exists(GameTooltip:HasScript("OnTooltipSetItem") or TooltipDataProcessor.AddTooltipPostCall)
 end
 
----The arrow, and what Core\Upgrades.lua asks of the addons that are loaded.
+---The arrow, and what the adapters in Upgrades\ ask of the addons that are loaded.
 function Tests:UpgradeCallsExist()
     Exists(C_Texture.GetAtlasInfo("bags-greenarrow"))
     if PawnIsReady then Exists(PawnShouldItemLinkHaveUpgradeArrow) end

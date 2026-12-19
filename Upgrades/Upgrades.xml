@@ -1,0 +1,8 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- One file per addon that can say what an upgrade is, in the order Automatic looks for one:
+         the most used on CurseForge first. -->
+    <Script file="Pawn.lua"/>
+    <Script file="ForeverLevelingBiS.lua"/>
+    <Script file="GearMatic.lua"/>
+    <Script file="GearDelta.lua"/>
+</Ui>

@@ -1,7 +1,8 @@
 local _, ns = ...
 
 -- Whether an item is an upgrade, as another addon says it: Spoilsight does not compare gear itself.
--- One addon is asked, the player's choice or else the first one there is.
+-- One addon is asked, the player's choice or else the first one there is. Each has an adapter in
+-- Upgrades\.
 
 ---@type Addon
 local Addon = ns
@@ -9,98 +10,39 @@ local L = Addon.L
 
 local AUTO, NONE = "auto", "none"
 
+---The sources this client can have, in the order Automatic looks for one.
+---@type SpoilsightUpgradeSource[]
+local sources = {}
+
 ---@return string
 local function NotInstalled()
     return L.SOURCE_MISSING
 end
 
----Link -> when GearMatic first said no to it.
----@type table<string, number>
-local firstNo = {}
-
----In the order Automatic looks for one, the most used on CurseForge first.
----@type SpoilsightUpgradeSource[]
-local sources = {
-    {
-        key = "pawn",
-        name = "Pawn",
-        WhyMissing = NotInstalled,
-        IsUsable = function()
-            return PawnShouldItemLinkHaveUpgradeArrow ~= nil and PawnIsReady ~= nil and PawnIsReady() == true
-        end,
-        -- It spreads its work: nil when it has had its share of this moment.
-        IsUpgrade = function(link)
-            return (PawnShouldItemLinkHaveUpgradeArrow --[[@as fun(link: string): boolean?]])(link)
-        end,
-    },
-    {
-        key = "flbis",
-        name = "Forever Leveling BiS",
-        forever = true,
-        WhyMissing = NotInstalled,
-        IsUsable = function()
-            return ForeverLevelingBiS_API ~= nil
-        end,
-        IsUpgrade = function(link)
-            local api = ForeverLevelingBiS_API --[[@as ForeverLevelingBiSAPI]]
-            -- IsUpgrade is its bag arrow, and says no when the player has those off.
-            if not api.GetGain then return api.IsUpgrade(link) end
-            local gain, isLoading = api.GetGain(link)
-            if not gain and isLoading then return nil end
-            return gain ~= nil and gain > 0
-        end,
-    },
-    {
-        key = "gearmatic",
-        name = "GearMatic",
-        WhyMissing = NotInstalled,
-        IsUsable = function()
-            return GearMatic ~= nil and GearMatic.BagOverlay ~= nil
-        end,
-        IsUpgrade = function(link)
-            local verdict = (GearMatic --[[@as GearMaticAddon]]).BagOverlay.MarkerVerdict(link)
-            if not verdict or verdict.upgrade then return verdict ~= nil end
-            -- It also says no to what it has not looked at yet, so only a no of a later moment counts.
-            firstNo[link] = firstNo[link] or GetTime()
-            if firstNo[link] == GetTime() then return nil end
-            return false
-        end,
-    },
-    {
-        key = "geardelta",
-        name = "GearDelta",
-        forever = true,
-        WhyMissing = NotInstalled,
-        IsUsable = function()
-            return GearDelta ~= nil and GearDelta.Model ~= nil
-        end,
-        IsUpgrade = function(link)
-            local addon = GearDelta --[[@as GearDeltaAddon]]
-            local result = addon.Model:CompareItem(link)
-            if not result then return result end
-            local spec = addon:IconSpecResult(result)
-            return spec ~= nil and spec.pct > 0
-        end,
-    },
-}
-
----The sources this client can have. One whose addon breaks on the question counts as not usable.
----@type SpoilsightUpgradeSource[]
-local known = {}
-for _, source in ipairs(sources) do
-    if not (source.forever and Addon.isEra) then known[#known + 1] = source end
-    local Ask = source.IsUsable
-    source.IsUsable = function()
-        local ok, isUsable = pcall(Ask)
-        return ok and isUsable
+---The same question, with no for an answer when the addon breaks on it.
+---@param Ask fun(): boolean
+---@return fun(): boolean
+local function Guarded(Ask)
+    return function()
+        local ok, answer = pcall(Ask)
+        return ok and answer
     end
+end
+
+---Adds an upgrade source, after those that were there.
+---@param source SpoilsightUpgradeSource
+function Addon:RegisterUpgradeSource(source)
+    if source.forever and Addon.isEra then return end
+    source.IsUsable = Guarded(source.IsUsable)
+    source.WhyMissing = NotInstalled
+    sources[#sources + 1] = source
 end
 
 ---The choice that counts now: automatic when the chosen addon is gone.
 ---@return string
 local function Choice()
     local chosen = Addon.db.profile.upgrades
-    for _, source in ipairs(known) do
+    for _, source in ipairs(sources) do
         if source.key == chosen and source.IsUsable() then return chosen end
     end
     return chosen == NONE and NONE or AUTO
@@ -111,7 +53,7 @@ end
 local function CurrentSource()
     local choice = Choice()
     if choice == NONE then return nil end
-    for _, source in ipairs(known) do
+    for _, source in ipairs(sources) do
         if (choice == AUTO or choice == source.key) and source.IsUsable() then return source end
     end
     return nil
@@ -144,7 +86,7 @@ function Addon:UpgradeOption()
         desc = L.UPGRADES_DESC,
         order = 10,
         always = { { key = AUTO, name = L.STYLE_AUTO }, { key = NONE, name = L.UPGRADES_NONE } },
-        choices = known,
+        choices = sources,
         get = Choice,
         set = function(key)
             local profile = self.db.profile

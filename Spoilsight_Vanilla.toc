@@ -4,7 +4,7 @@
 ## Author: Langmans
 ## Version: @project-version@
 ## SavedVariables: SpoilsightDB
-## OptionalDeps: Ace3, LibStub, WoWUnit, _DebugLog, ForeverDungeonJournal, AtlasLootClassic, ElvUI, EllesmereUI
+## OptionalDeps: Ace3, LibStub, WoWUnit, _DebugLog, AtlasLootClassic, Pawn, GearMatic, ElvUI, EllesmereUI
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_02
 ## X-License: MIT
 ## X-Website: https://github.com/Langmans/Spoilsight

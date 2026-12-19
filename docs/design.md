@@ -236,6 +236,30 @@ Option **Open in**: Automatic / Dungeon Journal / AtlasLoot; the button hides
 when neither is loaded. Uses the internal calls listed above, each in `pcall`.
 Shift-click on the item = chat link, Ctrl-click = dressing room.
 
+## Ideas for players (proposals, not decided)
+
+Claude's proposals from 2026-12-19, to weigh against Raccoon once Ruben has tried it:
+
+- **Wishlist**: star an item in the window. Then:
+  - entering a dungeon says which boss drops a starred item;
+  - the item's tooltip anywhere names the boss and dungeon.
+- **Upgrade marker**: compares the item with what is worn in that slot, by
+  item level, or by the Pawn score when Pawn is installed.
+- **Already owned**: dims items in the bags, the bank or worn, so a second
+  copy is not chased.
+- **Who in the group can use it**: per item, the class icons of the party
+  members it fits. This helps with need and greed. It needs only the party's
+  classes, which are not secret.
+- **Still to come in this run**: a line under the window, "4 items for you
+  left, from 3 bosses". Bosses killed this run (`ENCOUNTER_END`) drop off the
+  count.
+- **Roll helper**: when an item comes up for a roll (`START_LOOT_ROLL`), the
+  roll frame shows whether it fits, is starred or is an upgrade.
+- **Quest drops**: an item that starts a quest, or that a quest in the log
+  needs, gets a marker of its own.
+- **Quiet mode**: the window opens by itself only when the boss has something
+  for the player; otherwise it stays minimized.
+
 ## Later: open the source ahead of time
 
 Ruben's idea from 2026-12-19, for later: when the boss comes near, Spoilsight

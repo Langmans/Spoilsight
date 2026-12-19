@@ -48,6 +48,7 @@
 ---@field position SpoilsightPosition
 ---@field classCheck string the key of the class check (Core\Fit.lua)
 ---@field onlyMine boolean the window leaves out what is not for the player
+---@field style string the key of the window's style, or "auto" (UI\Style.lua)
 
 ---The window's top left corner, once the player has moved it.
 ---@class SpoilsightPosition
@@ -116,12 +117,26 @@
 ---@field titleButton Button
 ---@field previous Button
 ---@field next Button
----@field minimize Button
+---@field minimize SpoilsightMinimizeButton
+---@field style SpoilsightStyle
 ---@field close Button
 ---@field filter SpoilsightFilterButton
 ---@field chips SpoilsightSpecButton[]
 ---@field rows SpoilsightRow[]
 ---@field waiting boolean the game still loads an item
+
+---@class SpoilsightMinimizeButton: Button
+---@field glyph FontString the plus or minus in EllesmereUI's look, which has no picture for it
+
+---A look of the window (UI\Style.lua).
+---@class SpoilsightStyle
+---@field key string saved in the settings
+---@field name string
+---@field IsUsable fun(): boolean
+---@field Window fun(frame: SpoilsightWindow) dresses the window and its title line
+---@field Row fun(row: SpoilsightRow)
+---@field Chip fun(chip: SpoilsightSpecButton)
+---@field Minimize fun(button: SpoilsightMinimizeButton, minimized: boolean) shows what a click does
 
 ---@class SpoilsightFilterButton: Button
 
@@ -133,8 +148,10 @@
 ---@class SpoilsightRow: Button
 ---@field item? SpoilsightLootItem
 ---@field boss? integer
+---@field slot Frame the item's icon and what a style draws round it
 ---@field icon Texture
 ---@field tick Texture the item dropped this run
+---@field killed Texture the boss is dead
 ---@field name FontString
 ---@field detail FontString
 ---@field right FontString

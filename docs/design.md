@@ -315,11 +315,18 @@ Era: target and position not tested yet.
 Option **Style**: Automatic / Game / ElvUI / EllesmereUI. Automatic picks
 EllesmereUI or ElvUI when loaded, else Game.
 
-- **Game**: Blizzard templates (`ButtonFrameTemplate`, `UIPanelCloseButton`,
-  quality-coloured icon borders).
-- **ElvUI**: ElvUI's Skins module (`HandleFrame`, `HandleButton`,
+`UI/Style.lua`: each style dresses the parts `UI/Window.lua` makes, once. A
+skin cannot be taken off again, so another style gets a new window. An item's
+icon has a frame of its own (`row.slot`), because ElvUI and EllesmereUI draw
+their border on the icon's parent: it hides with it in the list of bosses.
+
+- **Game**: the tooltip's backdrop and the game's own buttons. Not
+  `ButtonFrameTemplate`: its title bar is too big for a window of one line.
+- **ElvUI**: `SetTemplate` and the Skins module (`HandleNextPrevButton`,
   `HandleCloseButton`, `HandleIcon`) plus Eltruism/WindTools shadows, as in the
-  other ElvUI_* skins.
+  other ElvUI_* skins. `HandleCloseButton` insets what can be clicked for a
+  button of 32; that is undone. Fonts follow ElvUI's by themselves: it changes
+  the game's font objects.
 - **EllesmereUI** (Forever + Retail only, not Era): official API,
   `SKINNING_API.md` in its repo. `EllesmereUI.RegisterSkin(name, function(S) end)`,
   `## OptionalDeps: EllesmereUI`. Only runs when the user has its

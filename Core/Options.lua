@@ -88,6 +88,7 @@ function Addon:GetOptionsTable()
                             profile.onEnter = value
                         end,
                     },
+                    style = Addon:StyleOption(),
                     -- Only in a copy straight from the repository (Core\Dev.lua).
                     dev = Addon.DevOptions and Addon:DevOptions() or nil,
                 },

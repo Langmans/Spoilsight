@@ -16,12 +16,6 @@ local ARMOR, MISCELLANEOUS = 4, 0 -- item class and subclass IDs
 local KILLED_ICON = "Interface\\RaidFrame\\ReadyCheck-Ready"
 local WINNER_ICON = "|T" .. KILLED_ICON .. ":14|t "
 local BUTTONS = "Interface\\Buttons\\"
-local BACKDROP = {
-    bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-    edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-    edgeSize = 14,
-    insets = { left = 3, right = 3, top = 3, bottom = 3 },
-}
 
 ---How bright a row is, by how its item fits.
 ---@type table<string, number>
@@ -86,7 +80,8 @@ local function DrawItem(row, item, run)
         row.name:SetTextColor(0.5, 0.5, 0.5)
     end
     row.icon:SetTexture(icon)
-    row.icon:Show()
+    row.slot:Show()
+    row.killed:Hide()
     local chance = item.chance and Percent(item.chance) or ""
     row.right:SetText(Addon.IsThin(item.kills) and "|cff808080" .. chance .. "|r" or chance)
     row.open:SetShown(item.opener ~= nil)
@@ -117,9 +112,8 @@ local function DrawBoss(row, index, run)
     row.name:SetText(boss.name)
     row.name:SetTextColor(1, 0.82, 0)
     row.detail:SetText(drops and DropNames(drops) or boss.rare and L.RARE or "")
-    row.icon:SetTexture(KILLED_ICON)
-    row.icon:SetShown(run.killed[index] == true)
-    row.tick:Hide()
+    row.slot:Hide()
+    row.killed:SetShown(run.killed[index] == true)
     row.right:SetText("")
     row.open:Hide()
     row:SetAlpha(1)
@@ -215,13 +209,18 @@ local function CreateRow(frame, index)
     row:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PADDING, top)
     row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
 
-    row.icon = row:CreateTexture(nil, "ARTWORK")
-    row.icon:SetSize(ROW_HEIGHT - 4, ROW_HEIGHT - 4)
-    row.icon:SetPoint("LEFT", 2, 0)
-    row.tick = row:CreateTexture(nil, "OVERLAY")
+    row.slot = CreateFrame("Frame", nil, row)
+    row.slot:SetSize(ROW_HEIGHT - 4, ROW_HEIGHT - 4)
+    row.slot:SetPoint("LEFT", 2, 0)
+    row.icon = row.slot:CreateTexture(nil, "ARTWORK")
+    row.icon:SetAllPoints()
+    row.tick = row.slot:CreateTexture(nil, "OVERLAY", nil, 7)
     row.tick:SetSize(16, 16)
-    row.tick:SetPoint("BOTTOMRIGHT", row.icon, 4, -3)
+    row.tick:SetPoint("BOTTOMRIGHT", 4, -3)
     row.tick:SetTexture(KILLED_ICON)
+    row.killed = row:CreateTexture(nil, "ARTWORK")
+    row.killed:SetAllPoints(row.slot)
+    row.killed:SetTexture(KILLED_ICON)
 
     row.open = CreateFrame("Button", nil, row) --[[@as SpoilsightOpenButton]]
     row.open.row = row
@@ -237,13 +236,13 @@ local function CreateRow(frame, index)
     row.right:SetJustifyH("RIGHT")
 
     row.name = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    row.name:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", 6, 0)
+    row.name:SetPoint("TOPLEFT", row.slot, "TOPRIGHT", 6, 0)
     row.name:SetPoint("RIGHT", row.right, "LEFT", -4, 0)
     row.name:SetJustifyH("LEFT")
     row.name:SetWordWrap(false)
 
     row.detail = row:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    row.detail:SetPoint("BOTTOMLEFT", row.icon, "BOTTOMRIGHT", 6, 0)
+    row.detail:SetPoint("BOTTOMLEFT", row.slot, "BOTTOMRIGHT", 6, 0)
     row.detail:SetPoint("RIGHT", row.right, "LEFT", -4, 0)
     row.detail:SetJustifyH("LEFT")
     row.detail:SetWordWrap(false)
@@ -251,6 +250,7 @@ local function CreateRow(frame, index)
     row:SetScript("OnClick", OnRowClick)
     row:SetScript("OnEnter", OnRowEnter)
     row:SetScript("OnLeave", HideTooltip)
+    frame.style.Row(row)
     return row
 end
 
@@ -351,6 +351,7 @@ local function CreateChip(frame, place, spec)
         ShowHint(chip, spec.name, L.SPEC_DESC)
     end)
     chip:SetScript("OnLeave", HideTooltip)
+    frame.style.Chip(chip)
     return chip
 end
 
@@ -374,10 +375,8 @@ end
 ---@return SpoilsightWindow
 local function CreateWindow()
     local frame = CreateFrame("Frame", Addon.Global("Window"), UIParent, "BackdropTemplate") --[[@as SpoilsightWindow]]
+    frame.style = Addon:GetStyle()
     frame:SetWidth(WIDTH)
-    frame:SetBackdrop(BACKDROP)
-    frame:SetBackdropColor(0, 0, 0, 0.85)
-    frame:SetBackdropBorderColor(0.6, 0.6, 0.6)
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
     frame:SetDontSavePosition(true)
@@ -406,7 +405,7 @@ local function CreateWindow()
     frame.minimize = TitleButton(frame, "UI-MinusButton-Up", function(run)
         run.minimized, run.listing = not run.minimized, false
         Addon:UpdateWindow()
-    end)
+    end) --[[@as SpoilsightMinimizeButton]]
     frame.minimize:SetPoint("RIGHT", frame.close, "LEFT")
 
     frame.title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
@@ -431,6 +430,7 @@ local function CreateWindow()
     frame.rows = {}
     frame.chips = {}
     frame.filter = CreateFilter(frame)
+    frame.style.Window(frame)
     return frame
 end
 
@@ -545,11 +545,19 @@ function Addon:UpdateWindow()
         frame.subtitle:SetText(L.BOSS_OF:format(place, run.current, #dungeon.bosses))
     end
     frame.subtitle:SetShown(not run.minimized)
-    frame.minimize:SetNormalTexture(BUTTONS .. (run.minimized and "UI-PlusButton-Up" or "UI-MinusButton-Up"))
+    frame.style.Minimize(frame.minimize, run.minimized)
     DrawFilter(frame, loot ~= nil and not run.minimized)
     local rowsHeight = DrawRows(frame, run, #items)
     frame:SetHeight(2 * PADDING + (run.minimized and TITLE_HEIGHT or HEADER_HEIGHT) + rowsHeight)
     frame:Show()
+end
+
+---Makes the window anew when it should have another style.
+function Addon:RestyleWindow()
+    if not window or window.style == self:GetStyle() then return end
+    window:Hide()
+    window = nil
+    self:UpdateWindow()
 end
 
 ---Draws the window again soon, once for all that changes together.

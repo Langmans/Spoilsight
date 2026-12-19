@@ -31,6 +31,7 @@ local DEFAULTS = {
             rate = { order = {}, off = {} },
         },
         onEnter = "minimized", -- a value of Addon.enterModes (Core\Run.lua)
+        style = "auto", -- or the key of a style in UI\Style.lua
         position = {},
         classCheck = "builtin", -- a key of the checks in Core\Fit.lua
         onlyMine = false, -- the window leaves out what is not for the player
@@ -60,4 +61,5 @@ function Addon:OnProfile()
     self:ForgetLoot()
     self:ForgetFits()
     self:PlaceWindow()
+    self:RestyleWindow()
 end

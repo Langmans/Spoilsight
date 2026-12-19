@@ -13,6 +13,22 @@ local Addon = ns
 local AreEqual, Exists = Unit.AreEqual, Unit.Exists
 local Tests = Unit(Addon.NAME, "PLAYER_LOGIN")
 
+---What the styles ask of ElvUI and EllesmereUI (UI\Style.lua), for the one that is loaded.
+function Tests:SkinCallsExist()
+    if ElvUI then
+        local engine = (ElvUI --[[@as ElvUIEngine[] ]])[1]
+        local skin = engine:GetModule("Skins")
+        Exists(skin.HandleNextPrevButton)
+        Exists(skin.HandleCloseButton)
+        Exists(skin.HandleIcon)
+        Exists(engine.Media.Textures.PlusButton)
+        Exists(engine.Media.Textures.MinusButton)
+        Exists((UIParent --[[@as ElvUIFrame]]).SetTemplate)
+    end
+    if EllesmereUI then Exists(EllesmereUI.RegisterSkin) end
+    Exists(Addon:GetStyle())
+end
+
 function Tests:CallsExist()
     Exists(C_Timer.After)
     Exists(C_AddOns.GetAddOnMetadata)

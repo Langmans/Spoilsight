@@ -14,6 +14,10 @@ L.ON_ENTER_DESC =
 L.ENTER_MINIMIZED = "Show one line"
 L.ENTER_OPEN = "Show the whole window"
 L.ENTER_CLOSED = "Nothing"
+L.STYLE = "Style"
+L.STYLE_DESC = "The look of the loot window. Automatic takes EllesmereUI's or ElvUI's when you use one of those."
+L.STYLE_AUTO = "Automatic"
+L.STYLE_GAME = "Game"
 
 L.FIT = "Class and specs"
 L.FIT_DESC =

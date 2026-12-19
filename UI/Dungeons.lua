@@ -8,11 +8,11 @@ local Addon = ns
 local L = Addon.L
 
 local WIDTH, PADDING = 360, Addon.PADDING
-local HEADER_HEIGHT, HEADS_HEIGHT, ROW_HEIGHT, FOOTER_HEIGHT = 38, 18, 18, 18
-local MAX_ROWS, SCROLL_STEP = 16, 3
+local HEADER_HEIGHT, HEADS_HEIGHT, ROW_HEIGHT = 38, 18, 18
+local MAX_ROWS = 16
 local RECOUNT_DELAY = 0.5 -- seconds to gather the changes that come together
 local MAX_FINDS = 12 -- lines in a tooltip
-local UPGRADE_ICON = "|A:bags-greenarrow:14:12|a"
+local UPGRADE_ICON = Addon.UPGRADE_ICON
 
 ---The columns right of the name, the last one at the window's edge.
 ---@type SpoilsightColumn[]
@@ -28,8 +28,6 @@ local countKeys = { "upgrades", "wanted", "mine" }
 
 ---@type SpoilsightDungeonWindow?
 local window
-local offset = 0
-local isQueued = false
 ---The dungeons in the list, in order.
 ---@type SpoilsightListedDungeon[]
 local listed = {}
@@ -132,37 +130,26 @@ local function CreateCells(Create, parent)
     return cells
 end
 
----@param frame SpoilsightDungeonWindow
----@param index integer
----@return SpoilsightDungeonRow
-local function CreateRow(frame, index)
-    local row = CreateFrame("Button", nil, frame) --[[@as SpoilsightDungeonRow]]
-    row:SetHeight(ROW_HEIGHT)
-    local top = -(PADDING + HEADER_HEIGHT + HEADS_HEIGHT + (index - 1) * ROW_HEIGHT)
-    row:SetPoint("TOPLEFT", PADDING, top)
-    row:SetPoint("TOPRIGHT", -PADDING, top)
-    row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+---@param row SpoilsightDungeonRow
+local function FillRow(row)
     row.cells = CreateCells(function()
         return row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     end, row) --[[@as table<string, FontString>]]
-    row.name = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    row.name = Addon.CreateText(row, "GameFontNormal")
     row.name:SetPoint("LEFT", 4, 0)
     row.name:SetPoint("RIGHT", row.cells.level, "LEFT", -2, 0)
-    row.name:SetJustifyH("LEFT")
-    row.name:SetWordWrap(false)
     row:SetScript("OnClick", function()
         Addon:ViewDungeon(row.dungeon)
     end)
     row:SetScript("OnEnter", OnRowEnter)
-    row:SetScript("OnLeave", Addon.HideTooltip)
-    return row
 end
 
 ---The head of a column: a click sorts by it.
+---@param frame SpoilsightDungeonWindow
 ---@param parent Frame
 ---@param column SpoilsightColumn
 ---@return Button
-local function CreateHead(parent, column)
+local function CreateHead(frame, parent, column)
     local head = CreateFrame("Button", nil, parent) --[[@as Button]]
     head:SetHeight(HEADS_HEIGHT)
     head:SetNormalFontObject("GameFontDisableSmall")
@@ -170,7 +157,7 @@ local function CreateHead(parent, column)
     head:SetText(column.label)
     head:SetScript("OnClick", function()
         Settings().sort = column.key
-        offset = 0
+        frame.offset = 0
         Addon:UpdateDungeons()
     end)
     head:SetScript("OnEnter", function()
@@ -189,10 +176,10 @@ local function CreateHeads(frame)
     ---@param column SpoilsightColumn
     ---@return Button
     local function Create(column)
-        return CreateHead(line, column)
+        return CreateHead(frame, line, column)
     end
     frame.heads = CreateCells(Create, line) --[[@as table<string, Button>]]
-    local name = CreateHead(line, { key = "name", width = 0, label = L.DUNGEON, hint = L.DUNGEON })
+    local name = CreateHead(frame, line, { key = "name", width = 0, label = L.DUNGEON, hint = L.DUNGEON })
     name:SetPoint("LEFT", 4, 0)
     name:SetWidth(name:GetTextWidth())
     frame.heads.name = name
@@ -220,12 +207,15 @@ end
 ---@return SpoilsightDungeonWindow
 local function CreateWindow()
     local frame = Addon.CreateShell("Dungeons", WIDTH, SavePlace) --[[@as SpoilsightDungeonWindow]]
-    ---@param _ Frame
-    ---@param delta number 1 up, -1 down
-    frame:SetScript("OnMouseWheel", function(_, delta)
-        offset = offset - delta * SCROLL_STEP
-        Addon:UpdateDungeons()
-    end)
+    Addon.CreateList(frame, {
+        top = HEADER_HEIGHT + HEADS_HEIGHT,
+        rowHeight = ROW_HEIGHT,
+        maxRows = MAX_ROWS,
+        FillRow = FillRow --[[@as fun(row: Button)]],
+        Update = function()
+            Addon:UpdateDungeons()
+        end,
+    })
     frame:SetScript("OnHide", function()
         Addon:StopCounting()
     end)
@@ -238,11 +228,10 @@ local function CreateWindow()
     frame.filter = Addon.CreateFilter(frame, L.DUNGEONS_FILTER_DESC, function()
         local settings = Settings()
         settings.all = not settings.all
-        offset = 0
+        frame.offset = 0
         Addon:ShowDungeons()
     end)
     frame.filter:SetWidth(90)
-    frame.rows = {}
     CreateHeads(frame)
     frame.style.Window(frame)
     frame.previous:Hide()
@@ -261,8 +250,9 @@ local function CountText(count)
 end
 
 ---@param row SpoilsightDungeonRow
----@param dungeon SpoilsightListedDungeon
-local function DrawRow(row, dungeon)
+---@param index integer
+local function DrawRow(row, index)
+    local dungeon = listed[index]
     local tally = Addon:GetTally(dungeon.name)
     row.dungeon = dungeon
     row.name:SetText(dungeon.name)
@@ -271,39 +261,21 @@ local function DrawRow(row, dungeon)
     for _, key in ipairs(countKeys) do
         row.cells[key]:SetText(CountText(tally and tally[key]))
     end
-    row:Show()
-end
-
----@param shown integer
----@return string?
-local function FooterText(shown)
-    if Addon:IsCounting() then return L.COUNTING end
-    if #listed == 0 then return L.NO_DUNGEONS_LEVEL end
-    return #listed > shown and L.SCROLLED:format(offset + 1, offset + shown, #listed) or nil
 end
 
 ---Draws the list. Its order stays until everything is counted, so it does not jump about.
 function Addon:UpdateDungeons()
     if not window or not window:IsShown() then return end
     if not self:IsCounting() then table.sort(listed, InOrder) end
-    offset = math.max(0, math.min(offset, #listed - MAX_ROWS))
-    local shown = math.min(#listed, MAX_ROWS)
-    for i = 1, shown do
-        window.rows[i] = window.rows[i] or CreateRow(window, i)
-        DrawRow(window.rows[i], listed[i + offset])
-    end
-    for i = shown + 1, #window.rows do
-        window.rows[i]:Hide()
-    end
+    local rowsHeight, scrolled = Addon.DrawList(window, #listed, DrawRow --[[@as fun(row: Button, index: integer)]])
     window.subtitle:SetText(L.YOUR_LEVEL:format(UnitLevel("player")))
     window.filter:SetText(Settings().all and L.ALL or L.MY_LEVEL)
     for key, head in pairs(window.heads) do
         head:SetAlpha(key == Settings().sort and 1 or 0.6)
     end
-    local footer = FooterText(shown)
-    window.footer:SetText(footer or "")
-    window.footer:SetShown(footer ~= nil)
-    window:SetHeight(2 * PADDING + HEADER_HEIGHT + HEADS_HEIGHT + shown * ROW_HEIGHT + (footer and FOOTER_HEIGHT or 0))
+    local footer = self:IsCounting() and L.COUNTING or #listed == 0 and L.NO_DUNGEONS_LEVEL or scrolled
+    local footerHeight = Addon.DrawFooter(window, footer)
+    window:SetHeight(2 * PADDING + HEADER_HEIGHT + HEADS_HEIGHT + rowsHeight + footerHeight)
 end
 
 ---Shows the list and counts what is in it.
@@ -331,14 +303,13 @@ function Addon:ToggleDungeons()
     end
 end
 
+local Recount = Addon.Gathered(RECOUNT_DELAY, function()
+    if window and window:IsShown() then Addon:ShowDungeons() end
+end)
+
 ---Counts anew soon, once for all that changes together; nothing while the list is closed.
 function Addon:RecountDungeons()
-    if isQueued or not window or not window:IsShown() then return end
-    isQueued = true
-    C_Timer.After(RECOUNT_DELAY, function()
-        isQueued = false
-        if window and window:IsShown() then self:ShowDungeons() end
-    end)
+    if window and window:IsShown() then Recount() end
 end
 
 ---Makes the window anew when it should have another style.

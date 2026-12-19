@@ -8,8 +8,6 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
-Addon.WISH_ICON = "|A:auctionhouse-icon-favorite:12:12|a"
-
 ---The items whose name the options wait for, so each is asked for once.
 ---@type table<integer, true>
 local asked = {}
@@ -17,15 +15,6 @@ local asked = {}
 ---@return table<integer, SpoilsightWish>
 local function Wishes()
     return Addon.db.char.wishes
-end
-
----An item's name in its quality's colour, or that the game still loads it.
----@param itemID integer
----@return string
-function Addon.ItemName(itemID)
-    local name, _, quality = C_Item.GetItemInfo(itemID)
-    if not name then return L.LOADING end
-    return "|c" .. select(4, C_Item.GetItemQualityColor(quality)) .. name .. "|r"
 end
 
 local function RefreshOptions()
@@ -64,8 +53,7 @@ end
 function Addon:GetWanted(boss)
     local wanted = {}
     if not next(Wishes()) and not self:HasFavouriteSource() then return wanted end
-    local loot = self:GetBossLoot(boss.key)
-    for _, item in ipairs(loot and loot.items or {}) do
+    for _, item in ipairs(self:GetBossItems(boss)) do
         if self:IsWanted(item.itemID) then wanted[#wanted + 1] = item.itemID end
     end
     return wanted

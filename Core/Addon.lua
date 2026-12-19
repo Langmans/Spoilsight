@@ -22,6 +22,29 @@ function Addon.Global(suffix)
     return addonName .. suffix
 end
 
+---Whether the game hides a value from addons; Era hides none.
+---@param value string|number|boolean|nil
+---@return boolean
+function Addon.IsSecret(value)
+    return issecretvalue ~= nil and issecretvalue(value)
+end
+
+---A function that runs another a moment later: once, however often it is called until then.
+---@param delay number in seconds
+---@param Run fun()
+---@return fun()
+function Addon.Gathered(delay, Run)
+    local isQueued = false
+    return function()
+        if isQueued then return end
+        isQueued = true
+        C_Timer.After(delay, function()
+            isQueued = false
+            Run()
+        end)
+    end
+end
+
 -- The saved data: the settings per profile, what is the same for every character in global.
 local DEFAULTS = {
     profile = {

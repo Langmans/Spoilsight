@@ -6,6 +6,7 @@
 ---@field NAME string the folder's name
 ---@field SLASH_ALIAS string the slash command's short name
 ---@field WISH_ICON string the wishlist's star, for in a text
+---@field UPGRADE_ICON string the green arrow, for in a text
 ---@field PADDING number between a window's edge and what is in it
 ---@field isEra boolean Classic Era rather than WoW: Forever
 ---@field db AddonDB
@@ -194,6 +195,17 @@
 ---@field next Button
 ---@field minimize SpoilsightMinimizeButton
 ---@field close Button
+---@field list SpoilsightList
+---@field rows Button[]
+---@field offset integer the rows of the list scrolled past
+
+---The list of a window (Addon.CreateList).
+---@class SpoilsightList
+---@field top number how far its first row is below the window's padding
+---@field rowHeight number
+---@field maxRows integer what it shows at once
+---@field FillRow fun(row: Button) puts the parts of a new row in it
+---@field Update fun() draws the window again, after scrolling
 
 ---The list of dungeons (UI\Dungeons.lua).
 ---@class SpoilsightDungeonWindow: SpoilsightShell

@@ -593,8 +593,9 @@ along while it is open.
   `Core/Run.lua`), in front of the real one, which goes on untouched. Closing
   it, a pull or entering a dungeon brings the real one back.
 
-`UI/Shell.lua` has what both windows share: the title line, dragging, the filter
-button and the hints. A style dresses a shell.
+`UI/Shell.lua` has what both windows share: the title line, the list that
+scrolls, the footer, dragging, the filter button and the hints. A style dresses a
+shell.
 
 ## Open questions for the game
 

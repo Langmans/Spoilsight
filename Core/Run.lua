@@ -23,13 +23,6 @@ local run
 ---@type SpoilsightRun?
 local viewed
 
----Whether the game hides a value from addons; Era hides none.
----@param value string|number|boolean|nil
----@return boolean
-function Addon.IsSecret(value)
-    return issecretvalue ~= nil and issecretvalue(value)
-end
-
 ---The run of the dungeon the player is in, or was in last.
 ---@return SpoilsightRun?
 function Addon:GetRun()

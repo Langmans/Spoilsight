@@ -12,7 +12,7 @@ local events = LibStub("AceEvent-3.0"):Embed({}) --[[@as AceEvent-3.0]]
 
 local GAP = 8 -- between the line and the window
 local RETRY_DELAY, MAX_TRIES = 0.3, 10 -- while the game still loads the item, or an addon thinks
-local UPGRADE_ICON = "|A:bags-greenarrow:14:12|a"
+local UPGRADE_ICON = Addon.UPGRADE_ICON
 
 ---The roll windows there can be, each with a number after its name, and the side that is free: on
 ---the game's own Pawn has a panel on the right, ElvUI's bars have their icon on the left.
@@ -161,20 +161,8 @@ end
 
 ---@return table
 function Addon:RollHelpOption()
-    return {
-        type = "toggle",
-        name = L.ROLL_HELP,
-        desc = L.ROLL_HELP_DESC,
-        order = 6,
-        get = function()
-            return self.db.profile.rollHelp
-        end,
-        ---@param _ table AceConfig's info
-        ---@param value boolean
-        set = function(_, value)
-            local profile = self.db.profile
-            profile.rollHelp = value
-            self:DrawRolls()
-        end,
-    }
+    local option = { type = "toggle", name = L.ROLL_HELP, desc = L.ROLL_HELP_DESC, order = 6 }
+    return Addon.SettingOption("rollHelp", option, function()
+        self:DrawRolls()
+    end)
 end

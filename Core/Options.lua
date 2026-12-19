@@ -53,6 +53,25 @@ local function ProfileOptions()
     return { type = "group", name = shared.name, desc = shared.desc, handler = shared.handler, order = 100, args = args }
 end
 
+---Has an option, a checkbox or a dropdown, show and change a setting of the profile.
+---@param setting string
+---@param option table
+---@param OnChanged fun()?
+---@return table option
+function Addon.SettingOption(setting, option, OnChanged)
+    option.get = function()
+        return (Addon.db.profile --[[@as table<string, string|boolean>]])[setting]
+    end
+    ---@param _ table AceConfig's info
+    ---@param value string|boolean
+    option.set = function(_, value)
+        local profile = Addon.db.profile --[[@as table<string, string|boolean>]]
+        profile[setting] = value
+        if OnChanged then OnChanged() end
+    end
+    return option
+end
+
 ---@return table
 function Addon:GetOptionsTable()
     return {
@@ -66,7 +85,7 @@ function Addon:GetOptionsTable()
                 order = 1,
                 args = {
                     desc = { type = "description", name = L.GENERAL_DESC, order = 1 },
-                    onEnter = {
+                    onEnter = Addon.SettingOption("onEnter", {
                         type = "select",
                         name = L.ON_ENTER,
                         desc = L.ON_ENTER_DESC,
@@ -84,16 +103,7 @@ function Addon:GetOptionsTable()
                             Addon.enterModes.open,
                             Addon.enterModes.closed,
                         },
-                        get = function()
-                            return Addon.db.profile.onEnter
-                        end,
-                        ---@param _ table AceConfig's info
-                        ---@param value string
-                        set = function(_, value)
-                            local profile = Addon.db.profile
-                            profile.onEnter = value
-                        end,
-                    },
+                    }),
                     style = Addon:StyleOption(),
                     portraits = Addon:PortraitOption(),
                     grow = Addon:GrowOption(),

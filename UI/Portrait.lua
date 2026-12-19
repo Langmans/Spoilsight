@@ -108,20 +108,8 @@ end
 
 ---@return table
 function Addon:PortraitOption()
-    return {
-        type = "toggle",
-        name = L.PORTRAITS,
-        desc = L.PORTRAITS_DESC,
-        order = 4,
-        get = function()
-            return self.db.profile.portraits
-        end,
-        ---@param _ table AceConfig's info
-        ---@param value boolean
-        set = function(_, value)
-            local profile = self.db.profile
-            profile.portraits = value
-            self:UpdateWindow()
-        end,
-    }
+    local option = { type = "toggle", name = L.PORTRAITS, desc = L.PORTRAITS_DESC, order = 4 }
+    return Addon.SettingOption("portraits", option, function()
+        self:UpdateWindow()
+    end)
 end

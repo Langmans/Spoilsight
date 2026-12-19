@@ -1,17 +1,16 @@
 local _, ns = ...
 
 -- The loot window: the current boss's items, or the dungeon's bosses, or only its title line. It
--- draws the run that shows (Core\Run.lua) and keeps nothing itself but how far the list is scrolled.
+-- draws the run that shows (Core\Run.lua) and keeps nothing of it itself.
 
 ---@type Addon
 local Addon = ns
 local L = Addon.L
 
 local WIDTH, PADDING = 300, Addon.PADDING
-local TITLE_HEIGHT, HEADER_HEIGHT, ROW_HEIGHT, FOOTER_HEIGHT = 22, 38, 30, 18
-local FOOTER_LINE = 12 -- what a second line adds
+local TITLE_HEIGHT, HEADER_HEIGHT, ROW_HEIGHT = 22, 38, 30
 local CHIP_SIZE = 14
-local MAX_ROWS, SCROLL_STEP = 10, 3
+local MAX_ROWS = 10
 local REDRAW_DELAY = 0.2 -- seconds to gather the item names that come in together
 local MAX_ASKED = 5 -- redraws in a row for an upgrade that is not known yet
 local ARMOR, MISCELLANEOUS = 4, 0 -- item class and subclass IDs
@@ -38,8 +37,6 @@ local NO_ITEMS = {}
 
 ---@type SpoilsightWindow?
 local window
-local offset = 0 -- the rows scrolled past
-local redrawing = false
 local askAgain, timesAsked = false, 0 -- an addon does not know yet whether an item is an upgrade
 
 ---A chance in percent, without a needless ".0".
@@ -266,17 +263,9 @@ local function OnStarClick(button)
     Addon:ToggleWish(item.itemID, boss.name, loot and loot.dungeon or run.dungeon.name)
 end
 
----@param frame SpoilsightWindow
----@param index integer
----@return SpoilsightRow
-local function CreateRow(frame, index)
-    local row = CreateFrame("Button", nil, frame) --[[@as SpoilsightRow]]
-    row:SetHeight(ROW_HEIGHT)
-    local top = -(PADDING + HEADER_HEIGHT + (index - 1) * ROW_HEIGHT)
-    row:SetPoint("TOPLEFT", frame, "TOPLEFT", PADDING, top)
-    row:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PADDING, top)
-    row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-
+---@param row SpoilsightRow
+---@param style SpoilsightStyle
+local function FillRow(row, style)
     row.slot = CreateFrame("Frame", nil, row)
     row.slot:SetSize(ROW_HEIGHT - 4, ROW_HEIGHT - 4)
     row.slot:SetPoint("LEFT", 2, 0)
@@ -322,24 +311,17 @@ local function CreateRow(frame, index)
     row.right:SetPoint("RIGHT", row.star, "LEFT", -4, 0)
     row.right:SetJustifyH("RIGHT")
 
-    row.name = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    row.name = Addon.CreateText(row, "GameFontNormal")
     row.name:SetPoint("TOPLEFT", row.slot, "TOPRIGHT", 6, 0)
     row.name:SetPoint("RIGHT", row.right, "LEFT", -4, 0)
-    row.name:SetJustifyH("LEFT")
-    row.name:SetWordWrap(false)
-
-    row.detail = row:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    row.detail = Addon.CreateText(row, "GameFontDisableSmall")
     row.detail:SetPoint("BOTTOMLEFT", row.slot, "BOTTOMRIGHT", 6, 0)
     row.detail:SetPoint("RIGHT", row.right, "LEFT", -4, 0)
-    row.detail:SetJustifyH("LEFT")
-    row.detail:SetWordWrap(false)
 
     row:SetScript("OnClick", OnRowClick)
     row:SetScript("OnEnter", OnRowEnter)
-    row:SetScript("OnLeave", HideTooltip)
-    frame.style.Row(row)
-    frame.style.Portrait(row.portrait, false)
-    return row
+    style.Row(row)
+    style.Portrait(row.portrait, false)
 end
 
 ---Puts the window where the player left it, at first on the left of the screen.
@@ -369,7 +351,7 @@ end
 
 ---@return table
 function Addon:GrowOption()
-    return {
+    return Addon.SettingOption("grow", {
         type = "select",
         name = L.GROW,
         desc = L.GROW_DESC,
@@ -381,17 +363,9 @@ function Addon:GrowOption()
             [growModes.up] = L.GROW_UP,
         },
         sorting = { growModes.auto, growModes.down, growModes.up },
-        get = function()
-            return self.db.profile.grow
-        end,
-        ---@param _ table AceConfig's info
-        ---@param value string
-        set = function(_, value)
-            local profile = self.db.profile
-            profile.grow = value
-            self:UpdateWindow()
-        end,
-    }
+    }, function()
+        self:UpdateWindow()
+    end)
 end
 
 ---Has a button do something with the run that shows.
@@ -412,14 +386,6 @@ local function OnTitleClick(run)
     else
         run.listing = not run.listing
     end
-    Addon:UpdateWindow()
-end
-
----Switches between everything and what is for the player.
-local function OnFilterClick()
-    local profile = Addon.db.profile
-    profile.onlyMine = not profile.onlyMine
-    offset = 0
     Addon:UpdateWindow()
 end
 
@@ -465,12 +431,17 @@ end
 ---@return SpoilsightWindow
 local function CreateWindow()
     local frame = Addon.CreateShell("Window", WIDTH, SavePlace) --[[@as SpoilsightWindow]]
-    ---@param _ Frame
-    ---@param delta number 1 up, -1 down
-    frame:SetScript("OnMouseWheel", function(_, delta)
-        offset = offset - delta * SCROLL_STEP
-        Addon:UpdateWindow()
-    end)
+    Addon.CreateList(frame, {
+        top = HEADER_HEIGHT,
+        rowHeight = ROW_HEIGHT,
+        maxRows = MAX_ROWS,
+        FillRow = function(row)
+            FillRow(row --[[@as SpoilsightRow]], frame.style)
+        end,
+        Update = function()
+            Addon:UpdateWindow()
+        end,
+    })
     OnClick(frame.previous, function(run)
         Addon:SelectBoss(run.current - 1)
     end)
@@ -492,9 +463,13 @@ local function CreateWindow()
         Draggable(frame, button, SavePlace)
     end
 
-    frame.rows = {}
     frame.chips = {}
-    frame.filter = Addon.CreateFilter(frame, L.FILTER_DESC, OnFilterClick)
+    frame.filter = Addon.CreateFilter(frame, L.FILTER_DESC, function()
+        local profile = Addon.db.profile
+        profile.onlyMine = not profile.onlyMine
+        frame.offset = 0
+        Addon:UpdateWindow()
+    end)
     frame.style.Window(frame)
     frame.style.Portrait(frame.portrait, true)
     return frame
@@ -542,18 +517,15 @@ end
 ---@param frame SpoilsightWindow
 ---@param run SpoilsightRun
 ---@param total integer the boss's items, for the player or not
----@param count integer
----@param shown integer
+---@param scrolled string? where a long list is
 ---@return string?
-local function FooterText(frame, run, total, count, shown)
+local function FooterText(frame, run, total, scrolled)
     if run.minimized then return nil end
-    local scrolled = count > shown and L.SCROLLED:format(offset + 1, offset + shown, count) or nil
     if run.listing then
         local toCome = ToComeText(frame, run)
         return scrolled and toCome and scrolled .. "\n" .. toCome or scrolled or toCome
     end
-    if scrolled then return scrolled end
-    if count > 0 then return nil end
+    if #listed > 0 then return scrolled end
     return total > 0 and L.NOTHING_FOR_YOU:format(total) or L.NO_LOOT
 end
 
@@ -564,29 +536,17 @@ end
 ---@return integer height of the rows and the footer
 local function DrawRows(frame, run, total)
     local count = run.minimized and 0 or run.listing and #run.dungeon.bosses or #listed
-    offset = math.max(0, math.min(offset, count - MAX_ROWS))
-    local shown = math.min(count, MAX_ROWS)
-    for i = 1, shown do
-        local row = frame.rows[i] or CreateRow(frame, i)
-        frame.rows[i] = row
-        local index = i + offset
+    local height, scrolled = Addon.DrawList(frame, count, function(button, index)
+        local row = button --[[@as SpoilsightRow]]
         if run.listing then
             DrawBoss(row, index, run)
-        else
-            -- An item that breaks something costs its own row only.
-            local ok, problem = pcall(DrawItem, row, listed[index], run)
-            if not ok then Addon.Log("window", "item " .. listed[index].itemID, tostring(problem)) end
+            return
         end
-        row:Show()
-    end
-    for i = shown + 1, #frame.rows do
-        frame.rows[i]:Hide()
-    end
-    local footer = FooterText(frame, run, total, count, shown)
-    frame.footer:SetText(footer or "")
-    frame.footer:SetShown(footer ~= nil)
-    local footerHeight = footer and FOOTER_HEIGHT + (footer:find("\n") and FOOTER_LINE or 0) or 0
-    return shown * ROW_HEIGHT + footerHeight
+        -- An item that breaks something costs its own row only.
+        local ok, problem = pcall(DrawItem, row, listed[index], run)
+        if not ok then Addon.Log("window", "item " .. listed[index].itemID, tostring(problem)) end
+    end)
+    return height + Addon.DrawFooter(frame, FooterText(frame, run, total, scrolled))
 end
 
 ---What the list shows, so a new boss or the other list starts at its top.
@@ -610,7 +570,7 @@ function Addon:UpdateWindow()
     local dungeon, boss = run.dungeon, run.dungeon.bosses[run.current]
     local list = run.listing and dungeon.name or boss.name
     if list ~= drawn then
-        drawn, offset, timesAsked = list, 0, 0
+        drawn, frame.offset, timesAsked = list, 0, 0
     end
     askAgain = false
     local loot = not run.listing and self:GetBossLoot(boss.key) or nil
@@ -669,14 +629,13 @@ function Addon:RestyleWindow()
     self:UpdateWindow()
 end
 
+local Redraw = Addon.Gathered(REDRAW_DELAY, function()
+    Addon:UpdateWindow()
+end)
+
 ---Draws the window again soon, once for all that changes together.
 function Addon:QueueWindow()
-    if redrawing or not window then return end
-    redrawing = true
-    C_Timer.After(REDRAW_DELAY, function()
-        redrawing = false
-        self:UpdateWindow()
-    end)
+    if window then Redraw() end
 end
 
 ---The player got or lost an item, or put one on.

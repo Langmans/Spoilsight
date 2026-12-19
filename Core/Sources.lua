@@ -233,23 +233,15 @@ function Addon:SourceOptions()
             desc = { type = "description", name = L.SOURCES_DESC, order = 1 },
             loot = KindOptions(Addon.sourceKinds.loot, L.SOURCES_LOOT, 2),
             rate = KindOptions(Addon.sourceKinds.rate, L.SOURCES_RATE, 3),
-            follow = {
+            follow = Addon.SettingOption("followSources", {
                 type = "toggle",
                 name = L.FOLLOW,
                 desc = L.FOLLOW_DESC,
                 order = 4,
                 width = "full",
-                get = function()
-                    return Addon.db.profile.followSources
-                end,
-                ---@param _ table AceConfig's info
-                ---@param value boolean
-                set = function(_, value)
-                    local profile = Addon.db.profile
-                    profile.followSources = value
-                    Addon:FollowInSources()
-                end,
-            },
+            }, function()
+                Addon:FollowInSources()
+            end),
         },
     }
 end
@@ -400,4 +392,15 @@ function Addon:GetBossLoot(key)
     if type(key) == "number" then AddChances(key, boss.items) end
     cache[key] = boss
     return boss
+end
+
+---@type SpoilsightLootItem[]
+local NO_ITEMS = {}
+
+---The items of a boss; none when no source knows it.
+---@param boss SpoilsightDungeonBoss
+---@return SpoilsightLootItem[]
+function Addon:GetBossItems(boss)
+    local loot = self:GetBossLoot(boss.key)
+    return loot and loot.items or NO_ITEMS
 end

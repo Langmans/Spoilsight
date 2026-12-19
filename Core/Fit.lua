@@ -182,18 +182,8 @@ end
 ---@param itemID number
 ---@return boolean
 local function IsForOthers(itemID)
-    ---@diagnostic disable-next-line: wrong-flavor-api
-    local data = C_TooltipInfo and C_TooltipInfo.GetItemByID(itemID)
-    if not data then return false end
-    ---@type string
-    local label = ITEM_CLASSES_ALLOWED:match("^(.-)%%s")
-    for _, line in ipairs(data.lines) do
-        local text = line.leftText
-        if text and not issecretvalue(text) and text:find(label, 1, true) == 1 then
-            return not text:find((UnitClass("player")), 1, true)
-        end
-    end
-    return false
+    local line = Addon.FindTooltipLine(itemID, ITEM_CLASSES_ALLOWED:match("^(.-)%%s") --[[@as string]])
+    return line ~= nil and not line:find((UnitClass("player")), 1, true)
 end
 
 ---The names of the player's professions, as recipes name them.
@@ -289,28 +279,6 @@ function Addon:GetSpecNames(itemID, ownLink)
     local _, link = C_Item.GetItemInfo(ownLink or itemID)
     if not link or classID ~= WEAPON and classID ~= ARMOR then return nil end
     return self:NameSpecs(GetStats(link) or {}, classID == ARMOR and subclassID == SHIELD)
-end
-
----Whether it matters to whom an item goes: gear and recipes, not cloth or potions.
----@param itemID integer
----@return boolean
-function Addon.IsPersonal(itemID)
-    local _, _, _, _, _, classID = C_Item.GetItemInfoInstant(itemID)
-    return classID == WEAPON or classID == ARMOR or classID == RECIPE
-end
-
----The suffix ID in a link, as of one "of the Bear"; 0 or nothing for an item without.
-local SUFFIX = "|Hitem:%d+:[^:]*:[^:]*:[^:]*:[^:]*:[^:]*:(%-?%d+)"
-
----Whether the player has an item, worn, in the bags or in the bank. The game counts by item ID, so
----for one with a suffix it cannot say: the player's may have other stats.
----@param itemID integer
----@param ownLink string? the link of one that drops
----@return boolean
-function Addon.HasItem(itemID, ownLink)
-    local suffix = ownLink and ownLink:match(SUFFIX)
-    if suffix and suffix ~= "0" then return false end
-    return C_Item.GetItemCount(itemID, true) > 0
 end
 
 ---Whether an item is for the player and not there yet.

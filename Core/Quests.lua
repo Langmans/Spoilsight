@@ -51,18 +51,6 @@ local function ReadLog()
     end
 end
 
----@param itemID integer
----@return boolean
-local function Starts(itemID)
-    ---@diagnostic disable-next-line: wrong-flavor-api
-    local data = C_TooltipInfo and C_TooltipInfo.GetItemByID(itemID)
-    for _, line in ipairs(data and data.lines or {}) do
-        local text = line.leftText
-        if text and not Addon.IsSecret(text) and text == ITEM_STARTS_QUEST then return true end
-    end
-    return false
-end
-
 ---What an item is to the player's quests.
 ---@param itemID integer
 ---@return string? use a value of Addon.questUses
@@ -70,7 +58,7 @@ function Addon:GetQuestUse(itemID)
     if isStale then ReadLog() end
     local name = C_Item.GetItemInfo(itemID)
     if name and needed[name] then return uses.needs end
-    return Starts(itemID) and uses.starts or nil
+    return Addon.FindTooltipLine(itemID, ITEM_STARTS_QUEST) and uses.starts or nil
 end
 
 function Addon:SetupQuests()

@@ -1,12 +1,16 @@
 local _, ns = ...
 
--- What the addon's windows have in common: the title line with its buttons and texts, being dragged,
--- and the hints. A style (UI\Styles) dresses these parts; what a window does not use, it hides.
+-- What the addon's windows have in common: the title line with its buttons and texts, the list that
+-- scrolls, the footer, being dragged, and the hints. A style (UI\Styles) dresses these parts; what a
+-- window does not use, it hides.
 
 ---@type Addon
 local Addon = ns
+local L = Addon.L
 
 local BUTTONS = "Interface\\Buttons\\"
+local SCROLL_STEP = 3
+local FOOTER_HEIGHT, FOOTER_LINE = 18, 12 -- the latter is what a second line adds
 
 ---Between a window's edge and what is in it.
 Addon.PADDING = 6
@@ -22,6 +26,17 @@ local function TitleButton(frame, texture)
     button:SetNormalTexture(BUTTONS .. texture)
     button:SetHighlightTexture(BUTTONS .. "UI-Common-MouseHilight", "ADD")
     return button
+end
+
+---A text of one line from the left, cut off where it does not fit.
+---@param parent Frame
+---@param font string
+---@return FontString
+function Addon.CreateText(parent, font)
+    local text = parent:CreateFontString(nil, "ARTWORK", font)
+    text:SetJustifyH("LEFT")
+    text:SetWordWrap(false)
+    return text
 end
 
 ---Makes a frame drag its window.
@@ -63,18 +78,76 @@ function Addon.CreateShell(name, width, OnMoved)
     frame.minimize = TitleButton(frame, "UI-MinusButton-Up") --[[@as SpoilsightMinimizeButton]]
     frame.minimize:SetPoint("RIGHT", frame.close, "LEFT")
 
-    frame.title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    frame.title = Addon.CreateText(frame, "GameFontNormal")
     frame.title:SetPoint("LEFT", frame.next, "RIGHT", 4, 0)
     frame.title:SetPoint("RIGHT", frame.minimize, "LEFT", -4, 0)
-    frame.title:SetJustifyH("LEFT")
-    frame.title:SetWordWrap(false)
-    frame.subtitle = frame:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    frame.subtitle = Addon.CreateText(frame, "GameFontDisableSmall")
     frame.subtitle:SetPoint("TOPLEFT", frame.title, "BOTTOMLEFT", 0, -3)
-    frame.subtitle:SetJustifyH("LEFT")
-    frame.subtitle:SetWordWrap(false)
     frame.footer = frame:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     frame.footer:SetPoint("BOTTOM", 0, PADDING)
     return frame
+end
+
+---Gives a window a list that scrolls with the mouse wheel.
+---@param frame SpoilsightShell
+---@param list SpoilsightList
+function Addon.CreateList(frame, list)
+    frame.list, frame.rows, frame.offset = list, {}, 0
+    ---@param _ Frame
+    ---@param delta number 1 up, -1 down
+    frame:SetScript("OnMouseWheel", function(_, delta)
+        frame.offset = frame.offset - delta * SCROLL_STEP
+        list.Update()
+    end)
+end
+
+---@param frame SpoilsightShell
+---@param place integer
+---@return Button
+local function CreateRow(frame, place)
+    local list = frame.list
+    local row = CreateFrame("Button", nil, frame) --[[@as Button]]
+    row:SetHeight(list.rowHeight)
+    local top = -(PADDING + list.top + (place - 1) * list.rowHeight)
+    row:SetPoint("TOPLEFT", PADDING, top)
+    row:SetPoint("TOPRIGHT", -PADDING, top)
+    row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    row:SetScript("OnLeave", Addon.HideTooltip)
+    list.FillRow(row)
+    return row
+end
+
+---Draws the rows a window's list is scrolled to.
+---@param frame SpoilsightShell
+---@param count integer how long the list is
+---@param Draw fun(row: Button, index: integer)
+---@return integer height of the rows
+---@return string? scrolled where that is, of a list that does not fit
+function Addon.DrawList(frame, count, Draw)
+    local list, rows = frame.list, frame.rows
+    local offset = math.max(0, math.min(frame.offset, count - list.maxRows))
+    frame.offset = offset
+    local shown = math.min(count, list.maxRows)
+    for i = 1, shown do
+        rows[i] = rows[i] or CreateRow(frame, i)
+        Draw(rows[i], i + offset)
+        rows[i]:Show()
+    end
+    for i = shown + 1, #rows do
+        rows[i]:Hide()
+    end
+    local scrolled = count > shown and L.SCROLLED:format(offset + 1, offset + shown, count) or nil
+    return shown * list.rowHeight, scrolled
+end
+
+---Shows a text at the bottom of a window, or nothing.
+---@param frame SpoilsightShell
+---@param text string? of one or two lines
+---@return integer height
+function Addon.DrawFooter(frame, text)
+    frame.footer:SetText(text or "")
+    frame.footer:SetShown(text ~= nil)
+    return text and FOOTER_HEIGHT + (text:find("\n") and FOOTER_LINE or 0) or 0
 end
 
 ---A small text button, right on the line below the title.

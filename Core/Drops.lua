@@ -14,8 +14,7 @@ local Addon = ns
 local function BossWith(run, itemID)
     for i = #run.kills, 1, -1 do
         local index = run.kills[i]
-        local loot = Addon:GetBossLoot(run.dungeon.bosses[index].key)
-        for _, item in ipairs(loot and loot.items or {}) do
+        for _, item in ipairs(Addon:GetBossItems(run.dungeon.bosses[index])) do
             if item.itemID == itemID then return index end
         end
     end
@@ -30,14 +29,6 @@ local function IsNoted(run, itemID)
         if tContains(drops, itemID) then return true end
     end
     return false
-end
-
----The item ID in a link or a text with one; nil also when the game hides it.
----@param link string?
----@return integer?
-function Addon.LinkItem(link)
-    if not link or Addon.IsSecret(link) then return nil end
-    return tonumber(link:match("|Hitem:(%d+)")) --[[@as integer?]]
 end
 
 ---Notes the item of a link as a drop.

@@ -98,8 +98,7 @@ local function CountBoss()
         wipe(seen)
     end
     local boss = dungeon.bosses[nextBoss]
-    local loot = Addon:GetBossLoot(boss.key)
-    for _, item in ipairs(loot and loot.items or {}) do
+    for _, item in ipairs(Addon:GetBossItems(boss)) do
         CountItem(current, item, boss.name)
     end
     nextBoss = nextBoss + 1

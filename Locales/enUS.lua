@@ -10,8 +10,9 @@ L.HELP_SHOW = "shows or hides the loot window; with an instance ID, that dungeon
 
 L.ON_ENTER = "On entering a dungeon"
 L.ON_ENTER_DESC =
-    "What the loot window does when you enter a dungeon. It moves to a boss when you pull it, and on to the next when it dies."
+    "What the loot window does when you enter a dungeon. It moves to a boss when you pull it, and on to the next when it dies. Whole if it has loot for you: at each next boss it opens for items you can use and do not have, or that are on your wishlist, else it is one line."
 L.ENTER_MINIMIZED = "Show one line"
+L.ENTER_WANTED = "Whole if it has loot for you"
 L.ENTER_OPEN = "Show the whole window"
 L.ENTER_CLOSED = "Nothing"
 L.STYLE = "Style"

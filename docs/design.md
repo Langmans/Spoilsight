@@ -289,6 +289,13 @@ So the encounter events drive it (`Core/Run.lua`):
 The player's choice stays: closed stays closed and minimised stays minimised
 for the whole run, also after leaving and coming back.
 
+With **Whole if it has loot for you** (`enterModes.wanted`, not the default)
+the window decides again at each next boss: whole when an item is for the
+player and not there yet, or is on the wishlist, else one line. While the game
+still loads an item it is one line, and opens when that item turns out to be
+for the player. What the player does then stays until the next boss; closed
+stays closed for the whole run.
+
 ## What dropped this run
 
 `Core/Drops.lua`, not checked in the game yet:
@@ -444,9 +451,6 @@ Claude's proposals from 2026-12-19, to weigh against Raccoon once Ruben has trie
   roll frame shows whether it fits, is starred or is an upgrade.
 - **Quest drops**: an item that starts a quest, or that a quest in the log
   needs, gets a marker of its own.
-- **Quiet mode**: the window opens by itself only when the boss has something
-  for the player; otherwise it stays minimized.
-
 ## Later: open the source ahead of time
 
 Ruben's idea from 2026-12-19, for later: when the boss comes near, Spoilsight

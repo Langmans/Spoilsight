@@ -406,7 +406,7 @@ end
 ---@param run SpoilsightRun
 local function OnTitleClick(run)
     if run.minimized then
-        run.minimized = false
+        run.minimized, run.deciding = false, false
     else
         run.listing = not run.listing
     end
@@ -519,7 +519,7 @@ local function CreateWindow()
     end)
     frame.close:SetPoint("TOPRIGHT", -PADDING, -PADDING)
     frame.minimize = TitleButton(frame, "UI-MinusButton-Up", function(run)
-        run.minimized, run.listing = not run.minimized, false
+        run.minimized, run.listing, run.deciding = not run.minimized, false, false
         Addon:UpdateWindow()
     end) --[[@as SpoilsightMinimizeButton]]
     frame.minimize:SetPoint("RIGHT", frame.close, "LEFT")
@@ -669,8 +669,14 @@ function Addon:UpdateWindow()
     local items = loot and loot.items or NO_ITEMS
     frame.waiting = false
     local mine = ListItems(frame, items, run.drops[run.current])
+    local isWanted = #self:GetWanted(boss) > 0
+    if run.deciding then
+        run.minimized = mine == 0 and not isWanted
+        -- One line while the game still loads an item, which may be for the player.
+        run.deciding = run.minimized and frame.waiting
+    end
     local title = run.minimized and mine > 0 and L.FOR_YOU:format(list, mine) or list
-    if run.minimized and #self:GetWanted(boss) > 0 then title = Addon.WISH_ICON .. " " .. title end
+    if run.minimized and isWanted then title = Addon.WISH_ICON .. " " .. title end
     frame.title:SetText(title)
     if run.listing then
         local killed = 0

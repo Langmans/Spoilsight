@@ -135,10 +135,16 @@ function Addon:GetOptionsTable()
                         width = 1.5,
                         values = {
                             [Addon.enterModes.minimized] = L.ENTER_MINIMIZED,
+                            [Addon.enterModes.wanted] = L.ENTER_WANTED,
                             [Addon.enterModes.open] = L.ENTER_OPEN,
                             [Addon.enterModes.closed] = L.ENTER_CLOSED,
                         },
-                        sorting = { Addon.enterModes.minimized, Addon.enterModes.open, Addon.enterModes.closed },
+                        sorting = {
+                            Addon.enterModes.minimized,
+                            Addon.enterModes.wanted,
+                            Addon.enterModes.open,
+                            Addon.enterModes.closed,
+                        },
                         get = function()
                             return Addon.db.profile.onEnter
                         end,

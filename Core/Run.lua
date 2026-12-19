@@ -8,8 +8,9 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
----What the window does on entering a dungeon.
-Addon.enterModes = { minimized = "minimized", open = "open", closed = "closed" }
+---What the window does on entering a dungeon. Wanted: at each next boss it opens whole when that one
+---has something for the player, else it is one line.
+Addon.enterModes = { minimized = "minimized", wanted = "wanted", open = "open", closed = "closed" }
 local enterModes = Addon.enterModes
 
 -- Nothing an addon can read tells two runs of a dungeon apart: the instance ID is the dungeon's. So
@@ -92,6 +93,7 @@ local function StartRun(instanceID, mode)
                 current = NextBoss(dungeon, {}, 0) or 1,
                 open = open,
                 minimized = minimized,
+                deciding = mode == enterModes.wanted,
                 listing = false,
                 away = false,
             }
@@ -106,8 +108,17 @@ end
 function Addon:SelectBoss(index)
     if not run then return end
     run.current = (index - 1) % #run.dungeon.bosses + 1
-    run.listing = false
+    run.listing, run.deciding = false, false
     self:UpdateWindow()
+end
+
+---Goes to the boss the fight is at. For another one than shows, the window may open or shut.
+---@param index integer
+local function FollowTo(index)
+    if not run then return end
+    run.deciding = Addon.db.profile.onEnter == enterModes.wanted and (run.deciding or index ~= run.current)
+    run.current, run.listing = index, false
+    Addon:UpdateWindow()
 end
 
 ---Shows or hides the window; without an instance ID the current run's, else that dungeon's.
@@ -125,7 +136,9 @@ function Addon:ToggleWindow(instanceID)
         return
     end
     run.open = instanceID ~= nil or run.away or not run.open
-    if instanceID then run.minimized = false end
+    if instanceID then
+        run.minimized, run.deciding = false, false
+    end
     run.away = false
     self:UpdateWindow()
 end
@@ -170,7 +183,7 @@ local function OnEncounterStart(_, encounterID, name)
         wipe(run.drops)
         wipe(run.encounters)
     end
-    Addon:SelectBoss(index)
+    FollowTo(index)
 end
 
 ---@param _ string the event
@@ -184,7 +197,7 @@ local function OnEncounterEnd(_, encounterID, name, _difficulty, _size, success)
     if not run or not index or success ~= 1 then return end
     run.killed[index], run.encounters[index] = true, encounterID
     table.insert(run.kills, index)
-    Addon:SelectBoss(NextBoss(run.dungeon, run.killed, index) or index)
+    FollowTo(NextBoss(run.dungeon, run.killed, index) or index)
 end
 
 ---The game says in chat that the player's dungeon was reset: the next time in is a new run.

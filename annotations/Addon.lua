@@ -11,7 +11,7 @@
 ---@field DevOptions? fun(self: Addon): table only in a copy straight from the repository
 ---@field sourceKinds { loot: "loot", rate: "rate" }
 ---@field fits { mine: "mine", other: "other", no: "no" }
----@field enterModes { minimized: "minimized", open: "open", closed: "closed" }
+---@field enterModes { minimized: "minimized", wanted: "wanted", open: "open", closed: "closed" }
 
 ---A spec of the player's class (Core\Specs.lua).
 ---@class SpoilsightSpec
@@ -142,6 +142,7 @@
 ---@field current integer the boss that shows, by its place in the list
 ---@field open boolean the player wants the window
 ---@field minimized boolean only the title line
+---@field deciding boolean the next draw sets minimized, by whether the boss has something for the player
 ---@field listing boolean the list of bosses instead of the current one's loot
 ---@field away boolean the player left the dungeon
 ---@field savedAt? integer the server's time at the last logout or reload

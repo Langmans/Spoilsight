@@ -15,6 +15,9 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 - On entering a dungeon a line shows with the first boss and how much it has for you. Click it for the loot, click the boss's
   name for the list of bosses, or step through them with the arrows.
 - On a pull it moves to that boss. When the boss dies it is ticked off and the next one shows.
+- **On entering a dungeon** in the options can also open it whole, leave it closed, or open it
+  whole only at a boss that has loot for you. What you open or minimize yourself stays so until the
+  next boss.
 - The boss's face hangs beside the window, and a small one is by each boss in the list, grey once
   it is dead. **Boss portraits** in the options switches them off.
 - What a killed boss dropped this run gets a green check and goes on top, the rest of its loot

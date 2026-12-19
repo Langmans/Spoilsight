@@ -27,9 +27,9 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 - What is for you is brightest. Dimmer is what you can use but does not suit your armor type or
   specs, dimmest what you cannot use at all; the tooltip says which. **All** / **For me** leaves
   those out. What you already have, worn, in your bags or in the bank, is dimmed and says so.
-- A green arrow is on what is an upgrade for you, as another addon says it: Pawn, Forever Leveling
-  BiS, Cheap Upgrades, ForeverGear, Blackthornes Equipment, GearMatic or GearDelta. **Upgrade arrow**
-  on the Class and specs page picks which one; without any of them there is no arrow.
+- A green arrow is on what is an upgrade for you, as another addon says it, like Pawn or Cheap
+  Upgrades ([all of them](#works-with)). **Upgrade arrow** on the Class and specs page picks which
+  one; without any of them there is no arrow.
 - With more than one spec, the tooltip and the line beside a roll say which one an item is for, and
   how much better it is when the upgrade addon tells ("Upgrade: Protection +5%").
 - When an item comes up for need or greed, a line beside the roll window says what it is to you:
@@ -69,15 +69,34 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 
 ![The General page of the options: what the window does on entering a dungeon, its style, the boss portraits and which way it grows; beside it the Style list, with a style of an addon you do not have in grey](media/options.svg)
 
+## Works with
+
 Spoilsight has no loot data of its own. It needs at least one of these with loot; the Sources page
 shows the ones you do not have in grey:
 
-| Addon | Loot | Drop chances |
-|---|---|---|
-| Exehn's Dungeon Journal (Forever) | yes | |
-| AtlasLoot (Forever and Era) | yes | from Classic |
-| SourceSeekDB (Forever) | | from Wowhead, with the number of kills |
-| LootDBLua (Forever) | | with the number of kills, few for bosses |
+| Addon | Loot | Drop chances | Favourites |
+|---|---|---|---|
+| [Exehn's Dungeon Journal](https://www.curseforge.com/wow/addons/dungeonjournal) (Forever) | yes | | yes |
+| AtlasLoot ([Forever](https://www.curseforge.com/wow/addons/atlasloot-forever), [Era](https://www.curseforge.com/wow/addons/atlaslootclassic)) | yes | from Classic | yes |
+| [SourceSeekDB](https://www.curseforge.com/wow/addons/sourceseekdb) (Forever) | | from Wowhead, with the number of kills | |
+| [LootDBLua](https://www.curseforge.com/wow/addons/lootdblua) (Forever) | | with the number of kills, few for bosses | |
+
+The rest is optional. One of these says what is an upgrade:
+
+| Addon | Forever | Era | Names the spec |
+|---|---|---|---|
+| [Pawn](https://www.curseforge.com/wow/addons/pawn) | yes | yes | yes |
+| [Forever Leveling BiS](https://www.curseforge.com/wow/addons/forever-leveling-bis) | yes | | |
+| [Cheap Upgrades](https://www.curseforge.com/wow/addons/cheap-upgrades) | yes | | yes |
+| [ForeverGear](https://www.curseforge.com/wow/addons/forevergear) | yes | | yes |
+| [Blackthornes Equipment](https://www.curseforge.com/wow/addons/blackthornes-equipment) | yes | | yes |
+| [GearMatic](https://www.curseforge.com/wow/addons/gearmatic), also for its favourites | yes | yes | |
+| [GearDelta](https://www.curseforge.com/wow/addons/gear-delta-for-wow-forever) | yes | | yes |
+
+And these give the window its look: [ElvUI](https://tukui.org/elvui), with the shadow of
+[Eltruism](https://www.curseforge.com/wow/addons/elvui-eltruism) or
+[WindTools](https://www.curseforge.com/wow/addons/elvui-windtools), and
+[EllesmereUI](https://www.curseforge.com/wow/addons/ellesmereui).
 
 ## Development
 

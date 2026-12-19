@@ -245,11 +245,33 @@ so only ideas are taken.
   for "Classes:" lines and red text, via `C_TooltipInfo.GetItemByID` (present
   on Forever).
 
-## Proximity trigger
+## Trigger
 
-Option **Open on**: within N yards (default 40) / target / manual.
-Collapse after the kill (option). Distance from Dungeon Journal's boss
-positions. Nameplate/GUID scanning is risky on Forever (secret values).
+Opening on distance or target does not work inside a Forever dungeon. Measured
+in Ragefire Chasm with Oggleflint as the target (2026-12-19):
+
+| Call | Result |
+|---|---|
+| `UnitGUID`, `UnitName` | secret |
+| `UnitCreatureID` | nil (needs unit identity access) |
+| `UnitIsBossMob` | false, for a boss |
+| `UnitClassification` | `elite`, as for trash |
+| `GetBestMapForUnit`, `GetPlayerMapPosition(213, …)`, `UnitPosition` | nil |
+| `GetInstanceInfo` | readable, instanceID 389 |
+| `ENCOUNTER_START` | readable, 2732 "Oggleflint" |
+
+Proposal, waiting for Ruben:
+
+- **On entering**: the dungeon's boss list by instanceID, minimised; a click on
+  a boss shows its loot. AtlasLoot has `InstanceID` per dungeon, the Dungeon
+  Journal has `FDJ.INSTANCE_ID_TO_DUNGEON`.
+- **On the pull**: `ENCOUNTER_START` selects the boss. The Dungeon Journal
+  (`Data/RunLogEncounters.lua`) and LibItemDB (`EncounterGameIDs.lua`,
+  encounterID to npcID) map the encounter; else match the name.
+- **On the kill**: `ENCOUNTER_END` ticks the boss off and selects the next one.
+  Not tested in the game yet.
+
+Era: target and position not tested yet.
 
 ## Skins
 

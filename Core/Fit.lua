@@ -215,15 +215,11 @@ function Addon:OnPlayerChanged()
     self:QueueWindow()
 end
 
----How an item fits the player. Until the game has the item's data, its stats do not count yet.
+---Works out how an item fits the player.
 ---@param itemID number
----@param ownLink string? the link of one that drops, which can have stats of its own ("of the Bear")
+---@param link string? nil while the game still loads the item
 ---@return string fit a value of Addon.fits
----@return boolean isKnown false while the game still loads the item
-function Addon:GetFit(itemID, ownLink)
-    local key = ownLink or itemID
-    if known[key] then return known[key], true end
-    local _, link = C_Item.GetItemInfo(key)
+local function FindFit(itemID, link)
     local _, _, subtype, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
     local fit = fits.mine
     if IsForOthers(itemID) then
@@ -239,8 +235,26 @@ function Addon:GetFit(itemID, ownLink)
             fit = fits.other
         elseif link then
             local isShield = classID == ARMOR and subclassID == SHIELD
-            if not self:SuitsSpecs(GetStats(link) or {}, isShield) then fit = fits.other end
+            if not Addon:SuitsSpecs(GetStats(link) or {}, isShield) then fit = fits.other end
         end
+    end
+    return fit
+end
+
+---How an item fits the player. Until the game has the item's data, its stats do not count yet. One
+---that cannot be judged counts as the player's, so it is not overlooked.
+---@param itemID number
+---@param ownLink string? the link of one that drops, which can have stats of its own ("of the Bear")
+---@return string fit a value of Addon.fits
+---@return boolean isKnown false while the game still loads the item
+function Addon:GetFit(itemID, ownLink)
+    local key = ownLink or itemID
+    if known[key] then return known[key], true end
+    local _, link = C_Item.GetItemInfo(key)
+    local ok, fit = pcall(FindFit, itemID, link)
+    if not ok then
+        Addon.Log("fit", "item " .. itemID, tostring(fit))
+        fit = fits.mine
     end
     if link then known[key] = fit end
     return fit, link ~= nil
@@ -254,10 +268,17 @@ function Addon.IsPersonal(itemID)
     return classID == WEAPON or classID == ARMOR or classID == RECIPE
 end
 
----Whether the player has an item, worn, in the bags or in the bank.
+---The suffix ID in a link, as of one "of the Bear"; 0 or nothing for an item without.
+local SUFFIX = "|Hitem:%d+:[^:]*:[^:]*:[^:]*:[^:]*:[^:]*:(%-?%d+)"
+
+---Whether the player has an item, worn, in the bags or in the bank. The game counts by item ID, so
+---for one with a suffix it cannot say: the player's may have other stats.
 ---@param itemID integer
+---@param ownLink string? the link of one that drops
 ---@return boolean
-function Addon.HasItem(itemID)
+function Addon.HasItem(itemID, ownLink)
+    local suffix = ownLink and ownLink:match(SUFFIX)
+    if suffix and suffix ~= "0" then return false end
     return C_Item.GetItemCount(itemID, true) > 0
 end
 

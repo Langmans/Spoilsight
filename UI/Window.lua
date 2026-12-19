@@ -562,14 +562,14 @@ local listed = {}
 ---@param frame SpoilsightWindow
 ---@param items SpoilsightLootItem[]
 ---@param drops integer[]? what the boss dropped this run
----@return integer mine how many are for the player
+---@return integer mine how many are for the player, of those the game has loaded
 local function ListItems(frame, items, drops)
     wipe(listed)
     local mine = 0
     for _, item in ipairs(items) do
         local isForPlayer, isKnown = Addon:IsForPlayer(item.itemID)
         if not isKnown then frame.waiting = true end
-        if isForPlayer then mine = mine + 1 end
+        if isForPlayer and isKnown then mine = mine + 1 end
     end
     for i, group in ipairs(groups) do
         if i <= FOR_PLAYER or not Addon.db.profile.onlyMine then
@@ -627,7 +627,9 @@ local function DrawRows(frame, run, total)
         if run.listing then
             DrawBoss(row, index, run)
         else
-            DrawItem(row, listed[index], run)
+            -- An item that breaks something costs its own row only.
+            local ok, problem = pcall(DrawItem, row, listed[index], run)
+            if not ok then Addon.Log("window", "item " .. listed[index].itemID, tostring(problem)) end
         end
         row:Show()
     end

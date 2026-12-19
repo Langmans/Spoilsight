@@ -363,6 +363,9 @@ Automatic takes the first one there is, missing ones are grey at the end.
 - Not asked for an item the player has or cannot use.
 - Pawn answers nil once it has used its share of time: the window draws again,
   at most five times in a row.
+- GearMatic says no while it has yet to look at an item, so its first no for a
+  link counts as "not known yet".
+- One whose addon breaks, on any question, counts as not there.
 
 ## Help with rolls
 
@@ -379,6 +382,12 @@ upgrade, already there, or how the item fits. It never rolls.
   again without hiding it, so the start and the end of every roll draw all.
 - **The item's own link** counts, not its ID: what drops can have stats of its
   own ("of the Bear").
+- **It cannot break the roll windows**: it draws from a timer of its own, after
+  the window is filled, changes nothing on it and hooks nothing. Each window's
+  line is in a `pcall`, so an odd item costs only its own line, with a word in
+  the log. The loot window's rows work the same way.
+- The game counts what the player has by item ID, so an item with a suffix is
+  never called "already there": the player's may have other stats.
 - Cloth, potions and the like get no line, unless they are on the wishlist.
 - The window for a controller on Forever is another one, and gets no line.
 - Not checked in the game yet.

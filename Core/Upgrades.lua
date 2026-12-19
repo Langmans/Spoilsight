@@ -14,6 +14,10 @@ local function NotInstalled()
     return L.SOURCE_MISSING
 end
 
+---Link -> when GearMatic first said no to it.
+---@type table<string, number>
+local firstNo = {}
+
 ---In the order Automatic looks for one, the most used on CurseForge first.
 ---@type SpoilsightUpgradeSource[]
 local sources = {
@@ -55,7 +59,11 @@ local sources = {
         end,
         IsUpgrade = function(link)
             local verdict = (GearMatic --[[@as GearMaticAddon]]).BagOverlay.MarkerVerdict(link)
-            return verdict ~= nil and verdict.upgrade
+            if not verdict or verdict.upgrade then return verdict ~= nil end
+            -- It also says no to what it has not looked at yet, so only a no of a later moment counts.
+            firstNo[link] = firstNo[link] or GetTime()
+            if firstNo[link] == GetTime() then return nil end
+            return false
         end,
     },
     {
@@ -76,11 +84,16 @@ local sources = {
     },
 }
 
----The sources this client can have.
+---The sources this client can have. One whose addon breaks on the question counts as not usable.
 ---@type SpoilsightUpgradeSource[]
 local known = {}
 for _, source in ipairs(sources) do
     if not (source.forever and Addon.isEra) then known[#known + 1] = source end
+    local Ask = source.IsUsable
+    source.IsUsable = function()
+        local ok, isUsable = pcall(Ask)
+        return ok and isUsable
+    end
 end
 
 ---The choice that counts now: automatic when the chosen addon is gone.
@@ -112,7 +125,7 @@ end
 function Addon:GetUpgrade(itemID, ownLink)
     local source = CurrentSource()
     local _, link = C_Item.GetItemInfo(ownLink or itemID)
-    if not source or not link or Addon.HasItem(itemID) then return false end
+    if not source or not link or Addon.HasItem(itemID, ownLink) then return false end
     if self:GetFit(itemID, ownLink) == Addon.fits.no then return false end
     local ok, isUpgrade = pcall(source.IsUpgrade, link)
     if not ok then

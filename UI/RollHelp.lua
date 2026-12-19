@@ -54,7 +54,7 @@ local function Describe(link, itemID, hasPanel)
     end
     if isUpgrade then return UPGRADE_ICON .. " " .. L.ROLL_UPGRADE, 0.1, 1, 0.1 end
     if fit == Addon.fits.no then return L.ROLL_NO, 1, 0.3, 0.3 end
-    if Addon.HasItem(itemID) then return L.OWNED, 0.6, 0.6, 0.6 end
+    if Addon.HasItem(itemID, link) then return L.OWNED, 0.6, 0.6, 0.6 end
     if fit == Addon.fits.other then return L.ROLL_OTHER, 1, 0.5, 0.25 end
     return L.ROLL_MINE, 0.4, 0.9, 0.4
 end
@@ -99,7 +99,8 @@ function Addon:DrawRoll(frame, side, hasPanel)
     label.rollText:SetTextColor(r, g, b)
 end
 
----Draws the line beside every roll window, and again soon when one could not be made yet.
+---Draws the line beside every roll window, and again soon when one could not be made yet. An
+---item that breaks something gets no line; the other rolls keep theirs.
 function Addon:DrawRolls()
     isWaiting = false
     for _, window in ipairs(windows) do
@@ -108,7 +109,11 @@ function Addon:DrawRolls()
         while frame do
             if frame.rollID and frame:IsShown() and self.db.profile.rollHelp then
                 local panel = window.pawn and _G[window.pawn .. index] --[[@as Frame?]]
-                self:DrawRoll(frame, window.side, panel ~= nil and panel:IsShown())
+                local ok, problem = pcall(self.DrawRoll, self, frame, window.side, panel ~= nil and panel:IsShown())
+                if not ok then
+                    Addon.Log("rolls", window.name .. index, tostring(problem))
+                    if labels[frame] then labels[frame].rollText:SetText("") end
+                end
             elseif labels[frame] then
                 labels[frame].rollText:SetText("")
             end
@@ -120,16 +125,16 @@ function Addon:DrawRolls()
     if isWaiting and tries < MAX_TRIES then self:QueueRolls(RETRY_DELAY) end
 end
 
-local isQueued = false
+---The number of the last draw that was queued: only that one is done, so a new roll need not wait.
+local lastQueued = 0
 
 ---Draws the lines after a delay; with 0 once the windows themselves are filled.
 ---@param delay number in seconds
 function Addon:QueueRolls(delay)
-    if isQueued then return end
-    isQueued = true
+    lastQueued = lastQueued + 1
+    local number = lastQueued
     C_Timer.After(delay, function()
-        isQueued = false
-        self:DrawRolls()
+        if number == lastQueued then self:DrawRolls() end
     end)
 end
 

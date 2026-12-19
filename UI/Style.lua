@@ -262,6 +262,9 @@ local elvui = {
     IsUsable = function()
         return ElvUI ~= nil
     end,
+    WhyMissing = function()
+        return L.SOURCE_MISSING
+    end,
     Window = function(frame)
         local elvFrame = frame --[[@as ElvUIFrame]]
         local skin = ElvUISkin()
@@ -308,6 +311,11 @@ local ellesmere = {
     name = "EllesmereUI",
     IsUsable = function()
         return skin ~= nil
+    end,
+    -- It is not made for Era.
+    WhyMissing = function()
+        if Addon.isEra then return nil end
+        return EllesmereUI and L.STYLE_OFF or L.SOURCE_MISSING
     end,
     Window = function(frame)
         local S = EllesmereSkin()
@@ -380,7 +388,16 @@ function Addon:GetStyle()
     return styles[i]
 end
 
----The Style dropdown, with the styles that can be used now.
+---Why a style cannot be used now; nil for one that can, and for one this client never has.
+---@param style SpoilsightStyle
+---@return string?
+local function MissingReason(style)
+    if style.IsUsable() or not style.WhyMissing then return nil end
+    return style.WhyMissing()
+end
+
+---The Style dropdown: the styles that can be used now, and in grey those the player could get. A
+---dropdown cannot disable one entry, so a click on a grey one is ignored.
 ---@return table
 function Addon:StyleOption()
     return {
@@ -392,9 +409,24 @@ function Addon:StyleOption()
         values = function()
             local values = { [AUTO] = L.STYLE_AUTO }
             for _, style in ipairs(styles) do
-                if style.IsUsable() then values[style.key] = style.name end
+                local reason = MissingReason(style)
+                if reason then
+                    values[style.key] = "|cff808080" .. style.name .. " " .. reason .. "|r"
+                elseif style.IsUsable() then
+                    values[style.key] = style.name
+                end
             end
             return values
+        end,
+        sorting = function()
+            local keys = { AUTO }
+            for _, style in ipairs(styles) do
+                if style.IsUsable() then keys[#keys + 1] = style.key end
+            end
+            for _, style in ipairs(styles) do
+                if MissingReason(style) then keys[#keys + 1] = style.key end
+            end
+            return keys
         end,
         get = function()
             local chosen = ChosenStyle()
@@ -403,6 +435,9 @@ function Addon:StyleOption()
         ---@param _ table AceConfig's info
         ---@param value string
         set = function(_, value)
+            for _, style in ipairs(styles) do
+                if style.key == value and not style.IsUsable() then return end
+            end
             local profile = self.db.profile
             profile.style = value
             self:RestyleWindow()

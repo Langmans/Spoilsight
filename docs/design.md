@@ -344,7 +344,10 @@ Era: target and position not tested yet.
 ## Skins
 
 Option **Style**: Automatic / Game / Forever / ElvUI / EllesmereUI. Automatic
-picks the first that can be used: EllesmereUI, ElvUI, Forever, Game.
+picks the first that can be used: EllesmereUI, ElvUI, Forever, Game. One of an
+addon the player does not have is grey at the end of the list, as are the
+missing sources. AceConfig cannot disable one entry of a dropdown, so a click on
+it changes nothing.
 
 `UI/Style.lua`: each style dresses the parts `UI/Window.lua` makes, once. A
 skin cannot be taken off again, so another style gets a new window. An item's

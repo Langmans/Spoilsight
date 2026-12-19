@@ -20,6 +20,7 @@ L.STYLE_DESC =
 L.STYLE_AUTO = "Automatic"
 L.STYLE_GAME = "Game"
 L.STYLE_FOREVER = "Forever"
+L.STYLE_OFF = "(its skinning is off)"
 L.GROW = "Grows"
 L.GROW_DESC =
     "Which way the window gets higher for a longer list. Automatic: up while the window is in the lower half of the screen, else down."

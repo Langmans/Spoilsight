@@ -42,6 +42,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   and the class check: the built-in one, or Unfit or LibAppropriateItems when an addon of yours
   brings it.
 
+![The General page of the options: what the window does on entering a dungeon, its style, the boss portraits and which way it grows; beside it the Style list, with a style of an addon you do not have in grey](media/options.svg)
+
 Spoilsight has no loot data of its own. It needs at least one of these with loot; the Sources page
 shows the ones you do not have in grey:
 

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 372" width="900" height="372" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="12">
+  <title>The General page of the options: what the window does on entering a dungeon, its style, the boss portraits and which way it grows; beside it the Style list, with a style of an addon you do not have in grey</title>
+  <defs>
+    <style>
+      .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
+      .note { fill: #9aa0b4; font-size: 11px; }
+      .win { fill: #0d0d0f; stroke: #8c8c8c; stroke-width: 1.5; }
+      .page { fill: #17171b; stroke: #55555c; }
+      .tab { fill: #101013; stroke: #55555c; }
+      .label { fill: #ffd100; font-size: 11px; }
+      .drop { fill: #08080a; stroke: #6a6a72; }
+      .white { fill: #ffffff; }
+      .grey { fill: #808080; }
+      .mid { text-anchor: middle; }
+      .arrow { fill: none; stroke: #ffd100; stroke-width: 2; }
+      .tick { fill: none; stroke: #ffd100; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+    <g id="drop"><rect class="drop" width="230" height="24" rx="4"/><path class="arrow" d="M211 10l5 5 5-5"/></g>
+  </defs>
+  <rect width="900" height="372" rx="12" fill="#1b1d26"/>
+
+  <text class="col" x="20" y="32">The options</text>
+  <text class="note" x="20" y="48">/spoil options, or the game's own AddOns settings</text>
+  <g transform="translate(20 60)">
+    <rect class="win" width="540" height="292" rx="5"/>
+    <text class="label mid" x="270" y="20" style="font-size:13px">Spoilsight</text>
+    <g class="mid">
+      <rect class="page" x="16" y="32" width="76" height="24"/><text class="white" x="54" y="48">General</text>
+      <rect class="tab" x="96" y="32" width="76" height="24"/><text class="label" x="134" y="48">Sources</text>
+      <rect class="tab" x="176" y="32" width="118" height="24"/><text class="label" x="235" y="48">Class and specs</text>
+      <rect class="tab" x="298" y="32" width="76" height="24"/><text class="label" x="336" y="48">Wishlist</text>
+      <rect class="tab" x="378" y="32" width="76" height="24"/><text class="label" x="416" y="48">Profiles</text>
+    </g>
+    <rect class="page" x="16" y="56" width="508" height="220"/>
+    <text class="white" x="28" y="78" font-size="11">Shows the loot of the dungeon you are in, boss by boss, with the drop chances.</text>
+    <text class="label" x="30" y="102">On entering a dungeon</text>
+    <use href="#drop" x="28" y="108"/><text class="white" x="38" y="124">Show one line</text>
+    <text class="label" x="30" y="156">Style</text>
+    <use href="#drop" x="28" y="162"/><text class="white" x="38" y="178">Automatic</text>
+    <rect class="drop" x="280" y="166" width="16" height="16" rx="2"/><path class="tick" d="M284 174l4 4 7-10"/><text class="white" x="304" y="178">Boss portraits</text>
+    <text class="label" x="30" y="210">Grows</text>
+    <use href="#drop" x="28" y="216"/><text class="white" x="38" y="232">Automatic</text>
+  </g>
+
+  <text class="col" x="590" y="32">The styles</text>
+  <text class="note" x="590" y="48">on WoW: Forever, with ElvUI</text>
+  <g transform="translate(590 60)">
+    <rect class="win" width="270" height="136" rx="5"/>
+    <path class="tick" d="M13 21l4 4 7-10"/><text class="white" x="36" y="25">Automatic</text>
+    <text class="white" x="36" y="49">ElvUI</text>
+    <text class="white" x="36" y="73">Forever</text>
+    <text class="white" x="36" y="97">Game</text>
+    <text class="grey" x="36" y="121">EllesmereUI (not installed)</text>
+  </g>
+  <text class="note" x="590" y="218">Automatic takes the first you have: EllesmereUI,</text>
+  <text class="note" x="590" y="234">ElvUI, Forever, Game. What you do not have is grey.</text>
+</svg>

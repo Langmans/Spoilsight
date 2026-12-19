@@ -5,6 +5,8 @@ local lootAddons = require("tests.loot_addons")
 
 local HALL_OF_THANES = 3065
 local FALDRIM = 261306
+local NO_ELVUI = "|cff808080ElvUI (not installed)|r"
+local NO_ELLESMERE = "|cff808080EllesmereUI (not installed)|r"
 
 ---@return table
 local function window()
@@ -106,7 +108,8 @@ describe("the style of the window", function()
         assert.are.same({}, client.errors)
         assert.is_table(window().backdrop)
         assert.truthy(window().minimize:GetNormalTexture().texture:find("Minus"))
-        assert.are.same({ auto = "Automatic", game = "Game" }, option().values())
+        -- EllesmereUI is not made for Era, so it is not something to install there.
+        assert.are.same({ auto = "Automatic", game = "Game", elvui = NO_ELVUI }, option().values())
     end)
 
     it("is Forever's own there without a skin addon", function()
@@ -116,7 +119,13 @@ describe("the style of the window", function()
         assert.is_nil(frame.backdrop)
         assert.are.equal("RedButton-Exit", frame.close:GetNormalTexture().atlas)
         assert.are.equal("RedButton-MiniCondense", frame.minimize:GetNormalTexture().atlas)
-        assert.are.same({ auto = "Automatic", game = "Game", forever = "Forever" }, option().values())
+        assert.are.same({
+            auto = "Automatic",
+            game = "Game",
+            forever = "Forever",
+            elvui = NO_ELVUI,
+            ellesmere = NO_ELLESMERE,
+        }, option().values())
     end)
 
     it("is only the title bar of Forever's frame by a single line", function()
@@ -249,7 +258,13 @@ describe("the style of the window", function()
     it("can be chosen, from those that are there, and changes at once", function()
         LoadElvUI()
         inDungeon()
-        assert.are.same({ auto = "Automatic", game = "Game", forever = "Forever", elvui = "ElvUI" }, option().values())
+        assert.are.same({
+            auto = "Automatic",
+            game = "Game",
+            forever = "Forever",
+            elvui = "ElvUI",
+            ellesmere = NO_ELLESMERE,
+        }, option().values())
         assert.are.equal("auto", option().get())
         option().set(nil, "game")
         assert.are.equal("game", option().get())
@@ -259,6 +274,25 @@ describe("the style of the window", function()
         local frame = window()
         option().set(nil, "game")
         assert.are.equal(frame, window())
+    end)
+
+    it("is grey at the end of the list when it cannot be used, and then not chosen by a click", function()
+        local client = inDungeon()
+        local frame = window()
+        assert.are.same({ "auto", "forever", "game", "ellesmere", "elvui" }, option().sorting())
+        option().set(nil, "elvui")
+        assert.are.equal("auto", option().get())
+        assert.are.equal("auto", client.Addon.db.profile.style)
+        assert.are.equal(frame, window())
+    end)
+
+    it("says of EllesmereUI that its skinning is off, until it hands that out", function()
+        local ellesmere = LoadEllesmere()
+        inDungeon()
+        assert.are.equal("|cff808080EllesmereUI (its skinning is off)|r", option().values().ellesmere)
+        ellesmere.run()
+        assert.are.equal("EllesmereUI", option().values().ellesmere)
+        assert.are.same({ "auto", "ellesmere", "forever", "game", "elvui" }, option().sorting())
     end)
 
     it("is picked by itself when the chosen one is gone", function()

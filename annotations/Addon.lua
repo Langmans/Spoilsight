@@ -149,6 +149,7 @@
 ---@field key string saved in the settings
 ---@field name string
 ---@field IsUsable fun(): boolean
+---@field WhyMissing? fun(): string? what to say of it in the options when it cannot be used; nil leaves it out
 ---@field Window fun(frame: SpoilsightWindow) dresses the window and its title line
 ---@field Row fun(row: SpoilsightRow)
 ---@field Chip fun(chip: SpoilsightSpecButton)

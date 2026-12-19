@@ -121,6 +121,12 @@ local function DrawItem(row, item, run)
     row.star:Show()
     local group = GroupOf(item.itemID, drops)
     local hasDropped = group == DROPPED
+    local quest = Addon:GetQuestUse(item.itemID)
+    if quest then
+        detail = quest == Addon.questUses.needs and L.QUEST_NEEDS or L.QUEST_STARTS
+        row.quest:SetTexture(Addon.questIcons[quest])
+    end
+    row.quest:SetShown(quest ~= nil)
     row.detail:SetText(hasDropped and Addon:GetWinner(current, item.itemID) or group == OWNED and L.OWNED or detail)
     row.tick:SetShown(hasDropped)
     DrawArrow(row.upgrade, item.itemID)
@@ -292,6 +298,9 @@ local function CreateRow(frame, index)
     row.upgrade:SetSize(12, 14)
     row.upgrade:SetPoint("TOPLEFT", -3, 3)
     row.upgrade:SetAtlas("bags-greenarrow")
+    row.quest = row.slot:CreateTexture(nil, "OVERLAY", nil, 7)
+    row.quest:SetSize(14, 14)
+    row.quest:SetPoint("BOTTOMLEFT", -4, -2)
     row.killed = row:CreateTexture(nil, "ARTWORK")
     row.killed:SetAllPoints(row.slot)
     row.killed:SetTexture(KILLED_ICON)

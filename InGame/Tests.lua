@@ -82,6 +82,16 @@ function Tests:WishlistCallsExist()
     Exists(GameTooltip:HasScript("OnTooltipSetItem") or TooltipDataProcessor.AddTooltipPostCall)
 end
 
+---The quest log, which each client reads in its own way, and the group (Core\Quests.lua, Core\Group.lua).
+function Tests:QuestAndGroupCallsExist()
+    Exists(C_QuestLog.GetQuestObjectives)
+    ---@diagnostic disable-next-line: wrong-flavor-api
+    Exists(Addon.isEra and GetQuestLogTitle or C_QuestLog.GetInfo)
+    Exists(ITEM_STARTS_QUEST)
+    Exists(UnitInRaid)
+    Exists(C_Texture.GetAtlasInfo("classicon-priest"))
+end
+
 ---The arrow, and what the adapters in Upgrades\ ask of the addons that are loaded.
 function Tests:UpgradeCallsExist()
     Exists(C_Texture.GetAtlasInfo("bags-greenarrow"))

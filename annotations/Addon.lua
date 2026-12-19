@@ -212,6 +212,7 @@
 ---@field icon Texture
 ---@field tick Texture the item dropped this run
 ---@field upgrade Texture the item is an upgrade
+---@field quest Texture the item starts a quest, or a quest needs it
 ---@field portrait SpoilsightPortrait
 ---@field killed Texture the boss is dead, where it has no portrait
 ---@field name FontString

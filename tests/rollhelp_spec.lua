@@ -111,6 +111,15 @@ describe("the roll helper", function()
         assert.is_nil(textBeside(client, roll(client, CLOTH)))
     end)
 
+    it("says that a quest needs the item, or starts from it", function()
+        local client = newClient(GAME)
+        client.quests = { [77] = { { type = "item", text = "Linen Cloth: 0/5", finished = false } } }
+        client:fire("QUEST_LOG_UPDATE")
+        has(client, textBeside(client, roll(client, CLOTH)), "QUEST_NEEDS")
+        client.tooltipLines = { ITEM_STARTS_QUEST }
+        has(client, textBeside(client, roll(client, CHOKER)), "QUEST_STARTS")
+    end)
+
     it("puts the wishlist first, also for what is no gear", function()
         local client = newClient(GAME)
         assert.is_nil(textBeside(client, roll(client, CLOTH)))

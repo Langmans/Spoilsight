@@ -405,6 +405,18 @@ upgrade, already there, or how the item fits. It never rolls.
 - The window for a controller on Forever is another one, and gets no line.
 - Not checked in the game yet.
 
+## Quest items
+
+`Core/Quests.lua`: the question mark of a quest giver on what a quest in the log
+still needs, the exclamation mark on what starts one; also beside a roll.
+
+- The game says neither by item ID. A quest's objectives have the item's name
+  ("Name: 0/5" or "0/5 Name"), compared whole, so "Aetherwisp" is not taken for
+  "Aetherwisp Bracers".
+- `ITEM_STARTS_QUEST` is a line in the item's tooltip, which only Forever gives
+  as data. Era shows no exclamation marks. It is also there for a quest the
+  player has done.
+
 ## Who else in the group it is for
 
 `Core/Group.lua`: class icons in the tooltip and behind the line beside a roll,
@@ -500,8 +512,6 @@ Claude's proposals from 2026-12-19, to weigh against Raccoon once Ruben has trie
 - **Other addons' wishlists** (Ruben's idea, for later): count what is on them
   too, behind adapters like the loot sources. Which ones exist for Forever and
   Era, and can be read, is still to be looked up.
-- **Quest drops**: an item that starts a quest, or that a quest in the log
-  needs, gets a marker of its own.
 ## Later: open the source ahead of time
 
 Ruben's idea from 2026-12-19, for later: when the boss comes near, Spoilsight

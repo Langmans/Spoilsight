@@ -46,6 +46,11 @@ local function Describe(link, itemID, hasPanel)
     if Addon:IsWanted(itemID) then
         return Addon.WISH_ICON .. " " .. (isUpgrade and UPGRADE_ICON .. " " or "") .. L.ROLL_WISH, 1, 0.82, 0
     end
+    local quest = Addon:GetQuestUse(itemID)
+    if quest then
+        local text = quest == Addon.questUses.needs and L.QUEST_NEEDS or L.QUEST_STARTS
+        return ("|T%s:14|t %s"):format(Addon.questIcons[quest], text), 1, 0.82, 0
+    end
     if not isPersonal then return "", 1, 1, 1 end
     local fit, isKnown = Addon:GetFit(itemID, link)
     if not isKnown then

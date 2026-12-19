@@ -232,6 +232,37 @@ function NewClient(opts)
                 end,
             }
         or nil
+    ITEM_STARTS_QUEST = "This Item Begins a Quest"
+    -- client.quests: the quest log, quest ID -> objectives, all below one header.
+    client.quests = {}
+    local function questIDs()
+        local ids = {}
+        for questID in pairs(client.quests) do
+            ids[#ids + 1] = questID
+        end
+        table.sort(ids)
+        return ids
+    end
+    local function countLog()
+        return #questIDs() + 1
+    end
+    C_QuestLog = {
+        GetQuestObjectives = function(questID)
+            return client.quests[questID]
+        end,
+        GetNumQuestLogEntries = not era and countLog or nil,
+        GetInfo = not era and function(index)
+            if index == 1 then return { isHeader = true, questID = 0 } end
+            return { isHeader = false, questID = questIDs()[index - 1] }
+        end or nil,
+    }
+    GetNumQuestLogEntries = era and countLog or nil
+    GetQuestLogTitle = era
+            and function(index)
+                if index == 1 then return "Header", 0, nil, true, nil, nil, nil, 0 end
+                return "Quest", 60, nil, false, nil, nil, nil, questIDs()[index - 1]
+            end
+        or nil
     function UnitRace()
         return "Human", "Human", 1
     end

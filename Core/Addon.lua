@@ -61,6 +61,7 @@ function Addon:OnEnable()
     self:SetupRun()
     self:SetupDrops()
     self:SetupWishes()
+    self:SetupQuests()
     self:SetupRollHelp()
 end
 

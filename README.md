@@ -38,6 +38,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   options switches it off.
 - In a group, the tooltip and that line also show the class icons of the others the item is for:
   who wears that kind of armor or uses that weapon.
+- An item a quest in your log still needs has a question mark on its icon; on WoW Forever one that
+  starts a quest has an exclamation mark.
 - Under the list of bosses stands how much the ones still alive have for you.
 - Click the star next to an item to put it on your wishlist. It then goes on top, its boss has a
   star in the list, and its tooltip names the boss and the dungeon wherever you see it. Entering

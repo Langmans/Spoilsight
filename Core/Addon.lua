@@ -24,12 +24,21 @@ end
 
 -- The saved data: the settings per profile, what is the same for every character in global.
 local DEFAULTS = {
-    profile = {},
+    profile = {
+        -- Per kind of source (Core\Sources.lua): the player's order, and the sources switched off.
+        sources = {
+            loot = { order = {}, off = {} },
+            rate = { order = {}, off = {} },
+        },
+    },
     global = {},
 }
 
 function Addon:OnInitialize()
     self.db = LibStub("AceDB-3.0"):New(Addon.Global("DB"), DEFAULTS, true) --[[@as AddonDB]]
+    for _, event in ipairs({ "OnProfileChanged", "OnProfileCopied", "OnProfileReset" }) do
+        self.db.RegisterCallback(self, event, "ForgetLoot")
+    end
     self:SetupCommands()
     self:SetupOptions()
 end

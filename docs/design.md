@@ -227,13 +227,18 @@ so only ideas are taken.
 
 ## Specs (dual spec)
 
-- Forever's APIDump has `C_Item.GetItemSpecInfo` (returns spec IDs),
-  `GetNumSpecializations`, `GetSpecialization`, `GetSpecializationInfoForClassID`,
-  `GetLootSpecialization`. Whether they return data for these items is unknown:
-  needs the in-game probe below.
+- The game gives no spec fit on Forever. The first probe (2026-12-19) showed
+  `C_Item.GetItemSpecInfo` returns nothing for these items, and at least one of
+  `GetNumSpecializations` / `GetSpecialization` / `GetLootSpecialization` is
+  missing. Forever has no native Encounter Journal (0 tiers), and the item
+  spec data lives there. Raccoon is no help: it only reads the Encounter
+  Journal and has no spec logic of its own.
+- The player's specs, so: the talent trees (`GetNumTalentTabs`,
+  `GetTalentTabInfo`) if Forever has them (the second probe asks), else ticked
+  by hand.
 - Filter: one chip per spec of the class; the two dual-spec specs on by default.
-- Spec fit, first source that knows: `GetItemSpecInfo` → Pawn scales per spec
-  (if loaded) → built-in mapping of item stats to specs.
+- Spec fit, first source that knows: Pawn scales per spec (if loaded) →
+  built-in mapping of item stats and armour/weapon type to specs.
 - Era: spec APIs not checked; fall back to Pawn or the built-in mapping with
   specs ticked by hand.
 - Tooltip scanning tells nothing about specs. Only use it as a fallback adapter

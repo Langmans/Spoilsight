@@ -70,6 +70,7 @@ function Addon:GetOptionsTable()
                     dev = Addon.DevOptions and Addon:DevOptions() or nil,
                 },
             },
+            sources = Addon:SourceOptions(),
             profiles = ProfileOptions(),
         },
     }

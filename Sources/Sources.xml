@@ -1,0 +1,6 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- One file per source addon. The order of registration does not matter: each has a priority. -->
+    <Script file="DungeonJournal.lua"/>
+    <Script file="AtlasLoot.lua"/>
+    <Script file="LootDB.lua"/>
+</Ui>

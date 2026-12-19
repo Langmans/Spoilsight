@@ -12,6 +12,7 @@
 embeds.xml
 Locales\enUS.lua
 Core\Core.xml
+Sources\Sources.xml
 #@debug@
 Core\Dev.lua
 InGame\Tests.lua

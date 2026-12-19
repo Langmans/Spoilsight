@@ -1,0 +1,282 @@
+local _, ns = ...
+
+-- The loot and rate sources. A loot source says which items a boss drops, a rate source how likely
+-- each one is. Every source the player has checked and whose addon is installed is asked; a boss's
+-- items are merged by itemID, the first source in the player's order winning, and each item's
+-- chance comes from the first rate source that knows it. The adapters are in Sources\.
+
+---@type Addon
+local Addon = ns
+
+---The two kinds of source.
+Addon.sourceKinds = { loot = "loot", rate = "rate" }
+
+---kind -> the registered adapters, in no order.
+---@type table<string, SpoilsightSource[]>
+local registered = { loot = {}, rate = {} }
+
+---npcID -> the merged loot, made once until a setting changes.
+---@type table<number, SpoilsightBossLoot|false>
+local cache = {}
+
+---Forgets the merged loot, after a setting or the profile changed.
+function Addon:ForgetLoot()
+    wipe(cache)
+end
+
+---Adds a source. `priority` gives the default order, lowest first.
+---@param kind string a value of Addon.sourceKinds
+---@param source SpoilsightSource
+function Addon:RegisterSource(kind, source)
+    local list = registered[kind]
+    list[#list + 1] = source
+    wipe(cache)
+end
+
+---The player's settings for one kind of source.
+---@param kind string
+---@return SpoilsightSourceSettings
+local function Settings(kind)
+    return Addon.db.profile.sources[kind]
+end
+
+---The sources of a kind in the player's order: those in the saved order first, then the rest by
+---their priority.
+---@param kind string
+---@return SpoilsightSource[]
+function Addon:GetSources(kind)
+    local rank = {}
+    for i, key in ipairs(Settings(kind).order) do
+        rank[key] = i
+    end
+    local list = {}
+    for i, source in ipairs(registered[kind]) do
+        list[i] = source
+    end
+    ---@param a SpoilsightSource
+    ---@param b SpoilsightSource
+    table.sort(list, function(a, b)
+        local ra, rb = rank[a.key], rank[b.key]
+        if ra or rb then return (ra or math.huge) < (rb or math.huge) end
+        return a.priority < b.priority
+    end)
+    return list
+end
+
+---@param kind string
+---@param key string
+---@return boolean
+function Addon:IsSourceOn(kind, key)
+    return not Settings(kind).off[key]
+end
+
+---@param kind string
+---@param key string
+---@param on boolean
+function Addon:SetSourceOn(kind, key, on)
+    Settings(kind).off[key] = not on or nil
+    self:ForgetLoot()
+end
+
+---Moves a source one place up (-1) or down (+1) in the order; the whole order is saved.
+---@param kind string
+---@param key string
+---@param step integer
+function Addon:MoveSource(kind, key, step)
+    local order, from = {}, nil
+    for i, source in ipairs(self:GetSources(kind)) do
+        order[i] = source.key
+        if source.key == key then from = i end
+    end
+    if not from then return end
+    local to = from + step
+    order[from], order[to] = order[to], order[from]
+    Settings(kind).order = order
+    self:ForgetLoot()
+end
+
+-- Every call into a source goes through one of the three below: in a pcall, so a source whose addon
+-- changed is left out with a line in the log rather than breaking the window.
+
+---Logs a source's error.
+---@param source SpoilsightSource
+---@param what string
+---@param problem string|table|nil the error pcall caught
+local function Failed(source, what, problem)
+    Addon.Log("sources", source.key .. " " .. what, tostring(problem))
+end
+
+---@param source SpoilsightSource
+---@return boolean
+local function IsAvailable(source)
+    local ok, available = pcall(source.IsAvailable)
+    if not ok then Failed(source, "IsAvailable", available) end
+    return ok and available == true
+end
+
+---A boss as a loot source knows it, when the answer has the right shape.
+---@param source SpoilsightSource
+---@param npcID number
+---@return SpoilsightFoundBoss?
+local function FoundBoss(source, npcID)
+    local ok, found = pcall(source.GetBoss --[[@as fun(npcID: number): SpoilsightFoundBoss?]], npcID)
+    if not ok then
+        Failed(source, "GetBoss", found)
+        return nil
+    end
+    if type(found) == "table" and type(found.items) == "table" then return found end
+    return nil
+end
+
+---An item's chance as a rate source knows it: chance, drops and kills, each a number or nil.
+---@param source SpoilsightSource
+---@param npcID number
+---@param itemID number
+---@return number? chance
+---@return number? drops
+---@return number? kills
+local function Chance(source, npcID, itemID)
+    local ok, chance, drops, kills =
+        pcall(source.GetChance --[[@as fun(npcID: number, itemID: number): number?, number?, number?]], npcID, itemID)
+    if not ok then Failed(source, "GetChance", chance) end
+    if not ok or type(chance) ~= "number" then return nil end
+    return chance, type(drops) == "number" and drops or nil, type(kills) == "number" and kills or nil
+end
+
+---The sources of a kind the player wants and has installed, in order.
+---@param kind string
+---@return SpoilsightSource[]
+local function Usable(kind)
+    local list = {}
+    for _, source in ipairs(Addon:GetSources(kind)) do
+        if Addon:IsSourceOn(kind, source.key) and IsAvailable(source) then list[#list + 1] = source end
+    end
+    return list
+end
+
+---The chance of each item, from the first rate source that knows it.
+---@param npcID number
+---@param items SpoilsightLootItem[]
+local function AddChances(npcID, items)
+    local sources = Usable(Addon.sourceKinds.rate)
+    for _, item in ipairs(items) do
+        for _, source in ipairs(sources) do
+            local chance, drops, kills = Chance(source, npcID, item.itemID)
+            if chance then
+                item.chance, item.drops, item.kills, item.rateSource = chance, drops, kills, source.key
+                break
+            end
+        end
+    end
+end
+
+---The options of one kind of source: per source a checkbox (greyed out when its addon is not
+---installed) and buttons to move it up or down the order.
+---@param kind string
+---@param name string
+---@param order integer
+---@return table
+local function KindOptions(kind, name, order)
+    local L = Addon.L
+    local args = {}
+    local sources = Addon:GetSources(kind)
+    for i, source in ipairs(sources) do
+        local key = source.key
+        args[key] = {
+            type = "toggle",
+            name = source.name,
+            desc = function()
+                return not IsAvailable(source) and L.SOURCE_MISSING or nil
+            end,
+            order = i * 3,
+            width = 1.4,
+            disabled = function()
+                return not IsAvailable(source)
+            end,
+            get = function()
+                return Addon:IsSourceOn(kind, key)
+            end,
+            ---@param _ table AceConfig's info
+            ---@param value boolean
+            set = function(_, value)
+                Addon:SetSourceOn(kind, key, value)
+            end,
+        }
+        args[key .. "Up"] = {
+            type = "execute",
+            name = L.MOVE_UP,
+            order = i * 3 + 1,
+            width = 0.5,
+            disabled = function()
+                return i == 1
+            end,
+            func = function()
+                Addon:MoveSource(kind, key, -1)
+            end,
+        }
+        args[key .. "Down"] = {
+            type = "execute",
+            name = L.MOVE_DOWN,
+            order = i * 3 + 2,
+            width = 0.5,
+            disabled = function()
+                return i == #sources
+            end,
+            func = function()
+                Addon:MoveSource(kind, key, 1)
+            end,
+        }
+    end
+    return { type = "group", inline = true, name = name, order = order, args = args }
+end
+
+---The Sources tab of the options.
+---@return table
+function Addon:SourceOptions()
+    local L = self.L
+    return {
+        type = "group",
+        name = L.SOURCES,
+        order = 10,
+        args = {
+            desc = { type = "description", name = L.SOURCES_DESC, order = 1 },
+            loot = KindOptions(Addon.sourceKinds.loot, L.SOURCES_LOOT, 2),
+            rate = KindOptions(Addon.sourceKinds.rate, L.SOURCES_RATE, 3),
+        },
+    }
+end
+
+---A boss's loot from every usable loot source, merged by itemID, with the drop chances; nil when
+---no source knows the boss.
+---@param npcID number
+---@return SpoilsightBossLoot?
+function Addon:GetBossLoot(npcID)
+    if cache[npcID] ~= nil then return cache[npcID] or nil end
+    local boss = { npcID = npcID, items = {} }
+    local byID = {}
+    for _, source in ipairs(Usable(Addon.sourceKinds.loot)) do
+        local found = FoundBoss(source, npcID)
+        if found then
+            boss.name = boss.name or found.name
+            boss.dungeon = boss.dungeon or found.dungeon
+            for _, itemID in ipairs(found.items) do
+                if type(itemID) == "number" then
+                    local item = byID[itemID]
+                    if not item then
+                        item = { itemID = itemID, source = source.key, sources = {} }
+                        byID[itemID] = item
+                        boss.items[#boss.items + 1] = item
+                    end
+                    item.sources[source.key] = true
+                end
+            end
+        end
+    end
+    if #boss.items == 0 then
+        cache[npcID] = false
+        return nil
+    end
+    AddChances(npcID, boss.items)
+    cache[npcID] = boss
+    return boss
+end

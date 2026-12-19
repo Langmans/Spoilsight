@@ -94,6 +94,7 @@
 ---@class SpoilsightUpgradeSource: SpoilsightChoice
 ---@field forever? boolean its addon is only there for Forever
 ---@field IsUpgrade fun(link: string): boolean? nil when it cannot say yet
+---@field EachSpec? fun(link: string, Add: fun(name: string?, percent: number?)) the specs an upgrade is for, with the gain in percent
 
 ---A loot or rate source: an adapter for another addon (Sources\).
 ---@class SpoilsightSource

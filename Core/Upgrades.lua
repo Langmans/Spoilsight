@@ -78,6 +78,38 @@ function Addon:GetUpgrade(itemID, ownLink)
     return isUpgrade == true, source.name
 end
 
+---The specs AddSpec has had: their names as keys, and what to show of them in order.
+---@type table<string, true>
+local named = {}
+---@type string[]
+local shown = {}
+
+---Adds a spec an item is an upgrade for. Without a percentage that says something, as for an empty
+---slot, the name stands alone.
+---@param name string?
+---@param percent number?
+local function AddSpec(name, percent)
+    if not name or named[name] then return end
+    named[name] = true
+    local rounded = math.floor((percent or 0) + 0.5)
+    shown[#shown + 1] = rounded > 0 and rounded < 1000 and ("%s +%d%%"):format(name, rounded) or name
+end
+
+---The specs the addon says an upgrade is for, with their gain: "Fire +12%, Frost".
+---@param itemID integer
+---@param ownLink string? the link of one that drops
+---@return string? specs nil when it does not say
+function Addon:GetUpgradeSpecs(itemID, ownLink)
+    local source = CurrentSource()
+    local _, link = C_Item.GetItemInfo(ownLink or itemID)
+    if not source or not source.EachSpec or not link then return nil end
+    wipe(named)
+    wipe(shown)
+    local ok, message = pcall(source.EachSpec, link, AddSpec)
+    if not ok then Addon.Log("upgrades", source.key, tostring(message)) end
+    return #shown > 0 and table.concat(shown, ", ") or nil
+end
+
 ---The dropdown with the addons that can say what an upgrade is.
 ---@return table
 function Addon:UpgradeOption()

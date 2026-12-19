@@ -84,6 +84,25 @@ describe("the roll helper", function()
         has(client, textBeside(client, roll(client, CHOKER)), "ROLL_OTHER")
     end)
 
+    it("names the specs: the upgrade addon's, or else the ones the stats suit", function()
+        local client = newClient(GAME)
+        client.Addon.GetSpecNames = function()
+            return "Fire"
+        end
+        assert.are.equal("For Fire", textBeside(client, roll(client, CHOKER)))
+        _G.PawnIsReady = function()
+            return true
+        end
+        _G.PawnShouldItemLinkHaveUpgradeArrow = _G.PawnIsReady
+        local text = textBeside(client, roll(client, CHOKER))
+        assert.truthy(text:find("Upgrade: Fire", 1, true))
+        client.Addon.GetUpgradeSpecs = function()
+            return "Frost +12%"
+        end
+        text = textBeside(client, roll(client, CHOKER))
+        assert.truthy(text:find("Upgrade: Frost +12%", 1, true))
+    end)
+
     it("puts the wishlist first, also for what is no gear", function()
         local client = newClient(GAME)
         assert.is_nil(textBeside(client, roll(client, CLOTH)))

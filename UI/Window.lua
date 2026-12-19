@@ -210,9 +210,15 @@ local function OnRowEnter(row)
     local fit = Addon:GetFit(item.itemID)
     if fit ~= Addon.fits.mine then
         GameTooltip:AddLine(fit == Addon.fits.no and L.FIT_NO or L.FIT_OTHER, 1, 0.5, 0.25, true)
+    else
+        local specs = Addon:GetSpecNames(item.itemID)
+        if specs then GameTooltip:AddLine(L.FOR_SPECS:format(specs), 0.4, 0.9, 0.4) end
     end
     local isUpgrade, says = Addon:GetUpgrade(item.itemID)
-    if isUpgrade then GameTooltip:AddLine(L.UPGRADE:format(says), 0.1, 1, 0.1) end
+    if isUpgrade then
+        local specs = Addon:GetUpgradeSpecs(item.itemID)
+        GameTooltip:AddLine(specs and L.UPGRADE_FOR:format(says, specs) or L.UPGRADE:format(says), 0.1, 1, 0.1)
+    end
     for _, roll in ipairs(Addon:GetRolls(run.current, item.itemID)) do
         local name, what = Addon.DescribeRoll(roll)
         GameTooltip:AddDoubleLine(roll.isWinner and WINNER_ICON .. name or name, what, 1, 1, 1, 1, 1, 1)

@@ -351,15 +351,28 @@ Automatic takes the first one there is, missing ones are grey at the end.
 |---|---|---|---|
 | Pawn | 135M | Forever, Era | `PawnShouldItemLinkHaveUpgradeArrow(link)`, made for other addons; nil = ask again |
 | Forever Leveling BiS | 2.0M | Forever | `ForeverLevelingBiS_API.GetGain(link)`, its public API; version 1 has only `IsUpgrade(link)` |
-| GearMatic | 230K | Forever, Era | `GearMatic.BagOverlay.MarkerVerdict(link).upgrade`, internal |
-| GearDelta | not found | Forever | `GearDelta.Model:CompareItem(link)`, internal |
+| Cheap Upgrades | 1.7M | Forever | `CheapUpgrades:WatchedInfo(link)`, internal: a verdict per spec the player follows |
+| ForeverGear | 398K | Forever | `ForeverGearAPI:IsUpgrade(link)`, its public API; the profile in use only |
+| Blackthornes Equipment | 298K | Forever | `BlackthornesEquipment.Compare:Judge(link)` and `.OffSpec:Judge(link)`, internal |
+| GearMatic | 245K | Forever, Era | `GearMatic.BagOverlay.MarkerVerdict(link).upgrade`, internal |
+| GearDelta | not found | Forever | `GearDelta.Model:CompareItem(link)`, internal: current, second and planned spec |
 
-- The downloads are from search results in December 2026, not from the live
-  pages.
+Each has an adapter in `Upgrades/` that calls `Addon:RegisterUpgradeSource`;
+their order in `Upgrades.xml` is the one Automatic follows.
+
+- **For which spec**: a player can roll for an off-spec too, so an adapter can
+  have `EachSpec`, which names the specs with their gain ("Fire +12%"). Pawn,
+  Cheap Upgrades, ForeverGear, Blackthornes Equipment and GearDelta have it. For
+  the others, and for what is no upgrade, the ticked specs the stats suit are
+  named, unless that is all of them.
+- The downloads are from December 2026. Those of Pawn and Forever Leveling BiS
+  are from search results, not from the live pages.
 - The Forever Leveling BiS calls are known from the description in Polestar's
   `Gear\FLB.lua`, not from the addon itself.
-- Also popular but not looked into, as their code was not at hand: ForeverGear
-  (389K), GearFinder (129K) and Poise (74K).
+- Looked at and left out: GearFinder Forever and Pro Item Forever keep all in
+  their own files, with nothing to ask from outside. LootOptimizer Forever
+  judges a slot in the bags or the loot window, not a link. ForeverForge Auction
+  and Poise were not looked into.
 - Not asked for an item the player has or cannot use.
 - Pawn answers nil once it has used its share of time: the window draws again,
   at most five times in a row.

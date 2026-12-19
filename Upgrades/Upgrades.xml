@@ -3,6 +3,9 @@
          the most used on CurseForge first. -->
     <Script file="Pawn.lua"/>
     <Script file="ForeverLevelingBiS.lua"/>
+    <Script file="CheapUpgrades.lua"/>
+    <Script file="ForeverGear.lua"/>
+    <Script file="Blackthornes.lua"/>
     <Script file="GearMatic.lua"/>
     <Script file="GearDelta.lua"/>
 </Ui>

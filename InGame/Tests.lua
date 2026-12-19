@@ -85,13 +85,20 @@ end
 ---The arrow, and what the adapters in Upgrades\ ask of the addons that are loaded.
 function Tests:UpgradeCallsExist()
     Exists(C_Texture.GetAtlasInfo("bags-greenarrow"))
-    if PawnIsReady then Exists(PawnShouldItemLinkHaveUpgradeArrow) end
-    if ForeverLevelingBiS_API then Exists(ForeverLevelingBiS_API.IsUpgrade) end
-    if GearMatic then Exists(GearMatic.BagOverlay.MarkerVerdict) end
-    if GearDelta then
-        Exists(GearDelta.Model.CompareItem)
-        Exists(GearDelta.IconSpecResult)
+    if PawnIsReady then
+        Exists(PawnShouldItemLinkHaveUpgradeArrow)
+        Exists(PawnIsItemAnUpgrade)
+        Exists(PawnGetItemData)
     end
+    if ForeverLevelingBiS_API then Exists(ForeverLevelingBiS_API.IsUpgrade) end
+    if CheapUpgrades then Exists(CheapUpgrades.WatchedInfo) end
+    if ForeverGearAPI then Exists(ForeverGearAPI.GetActiveProfileName) end
+    if BlackthornesEquipment then
+        Exists(BlackthornesEquipment.Compare.WearableUpgrade)
+        Exists(BlackthornesEquipment.OffSpec.Judge)
+    end
+    if GearMatic then Exists(GearMatic.BagOverlay.MarkerVerdict) end
+    if GearDelta then Exists(GearDelta.Model.CompareItem) end
 end
 
 ---The roll windows the line is put beside (UI\RollHelp.lua): the game's own are there at login, and

@@ -7,8 +7,18 @@ local CHOKER, BRACERS = 270227, 271096
 local CHOKER_LINK = "[Ephemeral Choker]"
 
 ---The globals the upgrade addons have.
-local GLOBALS =
-    { "PawnIsReady", "PawnShouldItemLinkHaveUpgradeArrow", "ForeverLevelingBiS_API", "GearMatic", "GearDelta" }
+local GLOBALS = {
+    "PawnIsReady",
+    "PawnShouldItemLinkHaveUpgradeArrow",
+    "PawnGetItemData",
+    "PawnIsItemAnUpgrade",
+    "ForeverLevelingBiS_API",
+    "CheapUpgrades",
+    "ForeverGearAPI",
+    "BlackthornesEquipment",
+    "GearMatic",
+    "GearDelta",
+}
 
 ---@return table
 local function window()
@@ -194,7 +204,7 @@ describe("the upgrade arrow", function()
         assert.is_false(lootAddons.addon():GetUpgrade(CHOKER))
     end)
 
-    it("comes from GearDelta, for the spec it shows on icons", function()
+    it("comes from GearDelta, for any of its specs", function()
         local result = { specs = { current = { pct = 1.2 } } }
         inDungeon(function()
             _G.GearDelta = {
@@ -203,9 +213,6 @@ describe("the upgrade arrow", function()
                         return result
                     end,
                 },
-                IconSpecResult = function(_, compared)
-                    return compared.specs and compared.specs.current
-                end,
             }
         end)
         assert.truthy(tooltipOf(CHOKER):find("Upgrade, says GearDelta", 1, true))
@@ -220,9 +227,148 @@ describe("the upgrade arrow", function()
         assert.is_nil(Addon:GetUpgrade(CHOKER))
     end)
 
+    it("names the specs Pawn has a better score for, without the class", function()
+        local upgrades = {
+            { LocalizedScaleName = "Mage: Fire", PercentUpgrade = 0.224 },
+            { LocalizedScaleName = "My own", PercentUpgrade = 100 },
+        }
+        inDungeon(function()
+            pawn(isChoker)()
+            _G.PawnGetItemData = function(link)
+                return { Link = link }
+            end
+            _G.PawnIsItemAnUpgrade = function(item)
+                return item.Link == CHOKER_LINK and upgrades or nil
+            end
+        end, { class = "MAGE" })
+        assert.truthy(tooltipOf(CHOKER):find("Upgrade, says Pawn: Fire +22%, My own", 1, true))
+        -- By item level only: Pawn has no specs to name.
+        upgrades = nil
+        assert.truthy(tooltipOf(CHOKER):find("Upgrade, says Pawn", 1, true))
+        assert.is_nil(tooltipOf(CHOKER):find("says Pawn:", 1, true))
+    end)
+
+    it("names GearDelta's specs, each once", function()
+        inDungeon(function()
+            _G.GearDelta = {
+                Model = {
+                    CompareItem = function()
+                        return {
+                            specs = {
+                                current = { pct = -2, specName = "Frost" },
+                                secondary = { pct = 3.4, specName = "Fire" },
+                                planned = { pct = 4, specName = "Fire" },
+                            },
+                        }
+                    end,
+                },
+            }
+        end)
+        assert.truthy(tooltipOf(CHOKER):find("Upgrade, says GearDelta: Fire +3%", 1, true))
+        assert.is_nil(tooltipOf(CHOKER):find("+4%", 1, true))
+    end)
+
+    it("comes from Cheap Upgrades, for each spec the player follows", function()
+        local watched = {
+            { info = { state = "worse", specName = "Frost", pct = -4 } },
+            { info = { state = "upgrade", specName = "Fire", pct = 12.3 } },
+            { info = { state = "upgrade", specName = "Arcane" } },
+        }
+        inDungeon(function()
+            _G.CheapUpgrades = {
+                ctx = {},
+                WatchedInfo = function(_, link)
+                    return link == CHOKER_LINK and watched or {}
+                end,
+            }
+        end)
+        assert.truthy(tooltipOf(CHOKER):find("Upgrade, says Cheap Upgrades: Fire +12%, Arcane", 1, true))
+        assert.is_false(rowOf(BRACERS).upgrade:IsShown())
+        local Addon = lootAddons.addon()
+        -- For a later level.
+        watched = { { info = { state = "upgrade", specName = "Fire", reqLevel = 40 } } }
+        assert.is_false(Addon:GetUpgrade(CHOKER))
+        _G.CheapUpgrades.ctx = nil
+        assert.is_nil(Addon:GetUpgrade(CHOKER))
+    end)
+
+    it("comes from ForeverGear, for the profile in use", function()
+        local ready, profile = true, "Mage Fire"
+        inDungeon(function()
+            _G.ForeverGearAPI = {
+                IsReady = function()
+                    return ready
+                end,
+                IsUpgrade = function(_, link)
+                    return isChoker(link)
+                end,
+                GetActiveProfileName = function()
+                    return profile
+                end,
+            }
+        end)
+        assert.truthy(tooltipOf(CHOKER):find("Upgrade, says ForeverGear: Mage Fire", 1, true))
+        assert.is_false(rowOf(BRACERS).upgrade:IsShown())
+        profile = nil
+        assert.is_nil(tooltipOf(CHOKER):find("says ForeverGear:", 1, true))
+        ready = false
+        assert.is_false(lootAddons.addon():GetUpgrade(CHOKER))
+    end)
+
+    it("comes from Blackthornes Equipment, for the main spec or the off-spec", function()
+        local main = { verdict = "downgrade", percent = -5, specName = "Frost" }
+        local off = { verdict = "upgrade", percent = 8, specName = "Fire" }
+        inDungeon(function()
+            _G.BlackthornesEquipment = {
+                Compare = {
+                    Judge = function()
+                        return main
+                    end,
+                    WearableUpgrade = function(result)
+                        return type(result) == "table" and result.verdict == "upgrade" and not result.level
+                    end,
+                },
+                OffSpec = {
+                    Judge = function()
+                        return off
+                    end,
+                },
+            }
+        end)
+        assert.truthy(tooltipOf(CHOKER):find("Upgrade, says Blackthornes Equipment: Fire +8%", 1, true))
+        main, off = { verdict = "upgrade", specName = "Frost" }, nil
+        assert.truthy(tooltipOf(CHOKER):find("Upgrade, says Blackthornes Equipment: Frost", 1, true))
+        main = nil
+        assert.is_false(lootAddons.addon():GetUpgrade(CHOKER))
+    end)
+
+    it("stays without names when the addon breaks on those", function()
+        local client = inDungeon(function()
+            pawn(isChoker)()
+            _G.PawnGetItemData = error
+        end)
+        assert.truthy(tooltipOf(CHOKER):find("Upgrade, says Pawn", 1, true))
+        assert.is_nil(tooltipOf(CHOKER):find("says Pawn:", 1, true))
+        assert.are.same({}, client.errors)
+        -- The addon went away since the arrow was drawn.
+        _G.PawnIsReady = nil
+        assert.is_nil(client.Addon:GetUpgradeSpecs(CHOKER))
+    end)
+
     it("has a choice in the options, with what is not installed in grey", function()
         local client = inDungeon(pawn(isChoker))
-        assert.are.same({ "auto", "none", "pawn", "flbis", "gearmatic", "geardelta" }, option().sorting())
+        local all = {
+            "auto",
+            "none",
+            "pawn",
+            "flbis",
+            "cheapupgrades",
+            "forevergear",
+            "blackthornes",
+            "gearmatic",
+            "geardelta",
+        }
+        assert.are.same(all, option().sorting())
         assert.are.equal("Pawn", option().values().pawn)
         assert.are.equal("|cff808080GearDelta (not installed)|r", option().values().geardelta)
         assert.are.equal("auto", option().get())

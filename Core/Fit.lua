@@ -260,6 +260,17 @@ function Addon:GetFit(itemID, ownLink)
     return fit, link ~= nil
 end
 
+---Which of the player's specs gear is for, by its stats.
+---@param itemID integer
+---@param ownLink string? the link of one that drops
+---@return string? names nil when it is for all of them, or not known yet
+function Addon:GetSpecNames(itemID, ownLink)
+    local _, _, _, _, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
+    local _, link = C_Item.GetItemInfo(ownLink or itemID)
+    if not link or classID ~= WEAPON and classID ~= ARMOR then return nil end
+    return self:NameSpecs(GetStats(link) or {}, classID == ARMOR and subclassID == SHIELD)
+end
+
 ---Whether it matters to whom an item goes: gear and recipes, not cloth or potions.
 ---@param itemID integer
 ---@return boolean

@@ -158,26 +158,54 @@ function Addon:SetSpecOn(id, on)
     self:ForgetFits()
 end
 
+---Whether an item with these stats suits a spec; one whose stats tell nothing suits all.
+---@param spec SpoilsightSpec
+---@param stats table<string, number>
+---@param isShield boolean
+---@return boolean
+local function Suits(spec, stats, isShield)
+    if isShield and not spec.shield then return false end
+    local neutral = true
+    for stat in pairs(stats) do
+        if spec.wants[stat] then return true end
+        if telling[stat] then neutral = false end
+    end
+    return neutral
+end
+
 ---Whether an item with these stats suits one of the specs that count; it does when none counts.
 ---@param stats table<string, number>
 ---@param isShield boolean
 ---@return boolean
 function Addon:SuitsSpecs(stats, isShield)
-    local neutral = true
-    for stat in pairs(stats) do
-        if telling[stat] then neutral = false end
-    end
     local any = false
     for _, spec in ipairs(self:GetSpecs()) do
         if self:IsSpecOn(spec) then
+            if Suits(spec, stats, isShield) then return true end
             any = true
-            if spec.shield or not isShield then
-                if neutral then return true end
-                for stat in pairs(stats) do
-                    if spec.wants[stat] then return true end
-                end
-            end
         end
     end
     return not any
+end
+
+---@type string[]
+local names = {}
+
+---The names of the specs that count and that an item with these stats suits.
+---@param stats table<string, number>
+---@param isShield boolean
+---@return string? names nil when it suits all of them, or none
+function Addon:NameSpecs(stats, isShield)
+    wipe(names)
+    local isForAll = true
+    for _, spec in ipairs(self:GetSpecs()) do
+        if self:IsSpecOn(spec) then
+            if Suits(spec, stats, isShield) then
+                names[#names + 1] = spec.name
+            else
+                isForAll = false
+            end
+        end
+    end
+    return not isForAll and #names > 0 and table.concat(names, ", ") or nil
 end

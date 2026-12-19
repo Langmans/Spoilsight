@@ -27,9 +27,11 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 - What is for you is brightest. Dimmer is what you can use but does not suit your armor type or
   specs, dimmest what you cannot use at all; the tooltip says which. **All** / **For me** leaves
   those out. What you already have, worn, in your bags or in the bank, is dimmed and says so.
-- A green arrow is on what is an upgrade for you, as Pawn, Forever Leveling BiS, GearMatic or
-  GearDelta says it. **Upgrade arrow** on the Class and specs page picks which one; without any of
-  them there is no arrow.
+- A green arrow is on what is an upgrade for you, as another addon says it: Pawn, Forever Leveling
+  BiS, Cheap Upgrades, ForeverGear, Blackthornes Equipment, GearMatic or GearDelta. **Upgrade arrow**
+  on the Class and specs page picks which one; without any of them there is no arrow.
+- With more than one spec, the tooltip and the line beside a roll say which one an item is for, and
+  how much better it is when the upgrade addon tells ("Upgrade: Protection +5%").
 - When an item comes up for need or greed, a line beside the roll window says what it is to you:
   on your wishlist, an upgrade, for you, not for your specs, or something you have. It works with
   the game's roll window and with ElvUI's, and never rolls for you. **Help with rolls** in the

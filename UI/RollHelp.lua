@@ -52,11 +52,15 @@ local function Describe(link, itemID, hasPanel)
         isWaiting = true
         return "", 1, 1, 1
     end
-    if isUpgrade then return UPGRADE_ICON .. " " .. L.ROLL_UPGRADE, 0.1, 1, 0.1 end
+    if isUpgrade then
+        local specs = Addon:GetUpgradeSpecs(itemID, link) or Addon:GetSpecNames(itemID, link)
+        return UPGRADE_ICON .. " " .. (specs and L.ROLL_UPGRADE_FOR:format(specs) or L.ROLL_UPGRADE), 0.1, 1, 0.1
+    end
     if fit == Addon.fits.no then return L.ROLL_NO, 1, 0.3, 0.3 end
     if Addon.HasItem(itemID, link) then return L.OWNED, 0.6, 0.6, 0.6 end
     if fit == Addon.fits.other then return L.ROLL_OTHER, 1, 0.5, 0.25 end
-    return L.ROLL_MINE, 0.4, 0.9, 0.4
+    local specs = Addon:GetSpecNames(itemID, link)
+    return specs and L.FOR_SPECS:format(specs) or L.ROLL_MINE, 0.4, 0.9, 0.4
 end
 
 ---Looks at the windows again, for a new roll.

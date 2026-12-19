@@ -137,6 +137,24 @@ describe("the specs", function()
         assert.are.equal("mine", fit(client, ARMOR, SHIELD, "INVTYPE_SHIELD", INTELLECT))
     end)
 
+    it("are named when an item suits only some of those that count", function()
+        local client = clientOf("PALADIN", { specs = PALADIN, active = { 3, 1 } })
+        chest(client, STRENGTH)
+        assert.are.equal("Retribution", client.Addon:GetSpecNames(nextID))
+        chest(client, INTELLECT)
+        assert.are.equal("Holy", client.Addon:GetSpecNames(nextID))
+        -- Both, so there is nothing to tell apart.
+        chest(client, { ITEM_MOD_STAMINA_SHORT = 5 })
+        assert.is_nil(client.Addon:GetSpecNames(nextID))
+        -- No spec is told apart by a recipe, nor by an item that still loads.
+        fit(client, RECIPE, 0, "INVTYPE_NON_EQUIP_IGNORE", nil, "Book")
+        assert.is_nil(client.Addon:GetSpecNames(nextID))
+        assert.is_nil(client.Addon:GetSpecNames(9999))
+        client.Addon:SetSpecOn(66, true)
+        chest(client, STRENGTH)
+        assert.are.equal("Protection, Retribution", client.Addon:GetSpecNames(nextID))
+    end)
+
     it("follow the player's ticks, per character", function()
         local client = clientOf("PALADIN", { specs = PALADIN, active = { 3 } })
         local addon = client.Addon

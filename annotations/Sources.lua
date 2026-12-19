@@ -87,6 +87,58 @@ PawnShouldItemLinkHaveUpgradeArrow = nil
 ---@type (fun(): boolean?)?
 PawnIsReady = nil
 
+---@class PawnItem
+
+---One of the player's scales an item scores better for.
+---@class PawnUpgrade
+---@field LocalizedScaleName string "Mage: Fire", or the name the player gave it
+---@field PercentUpgrade number 0.15 for 15%; 100 for an empty slot
+
+---@type (fun(link: string): PawnItem)?
+PawnGetItemData = nil
+---@type (fun(item: PawnItem): PawnUpgrade[]?)?
+PawnIsItemAnUpgrade = nil
+
+---What Cheap Upgrades makes of an item for one spec.
+---@class CheapUpgradesInfo
+---@field state string "upgrade", or another verdict
+---@field specName string
+---@field pct? number the gain in percent; none for an empty slot
+---@field reqLevel? integer when the player's level is too low
+
+---@class CheapUpgradesAddon
+---@field ctx? table what it knows of the player's gear, once it has looked
+---@field WatchedInfo fun(self: CheapUpgradesAddon, link: string): { info: CheapUpgradesInfo }[]
+
+---@type CheapUpgradesAddon?
+CheapUpgrades = nil
+
+---ForeverGear's public API.
+---@class ForeverGearPublicAPI
+---@field IsReady fun(self: ForeverGearPublicAPI): boolean
+---@field IsUpgrade fun(self: ForeverGearPublicAPI, link: string): boolean
+---@field GetActiveProfileName fun(self: ForeverGearPublicAPI): string?
+
+---@type ForeverGearPublicAPI?
+ForeverGearAPI = nil
+
+---@class BlackthornesVerdict
+---@field specName string
+---@field percent? number the gain in percent, when there is something to compare with
+
+---@class BlackthornesJudge
+---@field Judge fun(self: BlackthornesJudge, link: string): BlackthornesVerdict?
+
+---@class BlackthornesCompare: BlackthornesJudge
+---@field WearableUpgrade fun(verdict: BlackthornesVerdict?): boolean
+
+---@class BlackthornesEquipmentAddon
+---@field Compare BlackthornesCompare
+---@field OffSpec BlackthornesJudge no verdict when the player has no off-spec
+
+---@type BlackthornesEquipmentAddon?
+BlackthornesEquipment = nil
+
 ---Forever Leveling BiS's public API; GetGain since its version 2.
 ---@class ForeverLevelingBiSAPI
 ---@field IsUpgrade fun(link: string): boolean
@@ -110,14 +162,13 @@ GearMatic = nil
 
 ---What GearDelta makes of an item: per spec its change in percent; none for one that is worn.
 ---@class GearDeltaResult
----@field specs? table<string, { pct: number }>
+---@field specs? table<string, { pct: number, specName: string }>
 
 ---@class GearDeltaModel
 ---@field CompareItem fun(self: GearDeltaModel, link: string): GearDeltaResult|false|nil false for what is no gear, nil while it loads
 
 ---@class GearDeltaAddon
 ---@field Model GearDeltaModel
----@field IconSpecResult fun(self: GearDeltaAddon, result: GearDeltaResult): { pct: number }? for the spec it shows on icons
 
 ---@type GearDeltaAddon?
 GearDelta = nil

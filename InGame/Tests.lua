@@ -13,7 +13,7 @@ local Addon = ns
 local AreEqual, Exists = Unit.AreEqual, Unit.Exists
 local Tests = Unit(Addon.NAME, "PLAYER_LOGIN")
 
----What the styles ask of ElvUI and EllesmereUI (UI\Style.lua), for the one that is loaded.
+---What the styles ask of ElvUI and EllesmereUI (UI\Styles), for the one that is loaded.
 function Tests:SkinCallsExist()
     if ElvUI then
         local engine = (ElvUI --[[@as ElvUIEngine[] ]])[1]

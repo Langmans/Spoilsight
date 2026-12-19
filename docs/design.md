@@ -416,8 +416,10 @@ addon the player does not have is grey at the end of the list, as are the
 missing sources. AceConfig cannot disable one entry of a dropdown, so a click on
 it changes nothing.
 
-`UI/Style.lua`: each style dresses the parts `UI/Window.lua` makes, once. A
-skin cannot be taken off again, so another style gets a new window. An item's
+Each style is a file in `UI/Styles/` that calls `Addon:RegisterStyle`; their
+order in `Styles.xml` is the one Automatic follows. `UI/Style.lua` picks the one
+that counts and has what they share (`Addon.styleParts`). A style dresses the
+parts `UI/Window.lua` makes, once. A skin cannot be taken off again, so another style gets a new window. An item's
 icon has a frame of its own (`row.slot`), because ElvUI and EllesmereUI draw
 their border on the icon's parent: it hides with it in the list of bosses.
 

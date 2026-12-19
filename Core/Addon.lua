@@ -31,7 +31,7 @@ local DEFAULTS = {
             rate = { order = {}, off = {} },
         },
         onEnter = "minimized", -- a value of Addon.enterModes (Core\Run.lua)
-        style = "auto", -- or the key of a style in UI\Style.lua
+        style = "auto", -- or the key of a style in UI\Styles
         portraits = true,
         grow = "auto", -- a value of Addon.growModes (UI\Window.lua)
         position = {},

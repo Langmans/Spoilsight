@@ -1,0 +1,8 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- One file per style, in the order Automatic looks for one that can be used. The game's own
+         comes last: that one always can. -->
+    <Script file="EllesmereUI.lua"/>
+    <Script file="ElvUI.lua"/>
+    <Script file="Forever.lua"/>
+    <Script file="Game.lua"/>
+</Ui>

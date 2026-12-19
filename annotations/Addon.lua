@@ -175,7 +175,7 @@
 ---@field glyph FontString the plus or minus in EllesmereUI's look, which has no picture for it
 ---@field body Frame the frame below the title bar in Forever's look, which a single line hides
 
----A look of the window (UI\Style.lua).
+---A look of the window (UI\Styles).
 ---@class SpoilsightStyle: SpoilsightChoice
 ---@field Window fun(frame: SpoilsightWindow) dresses the window and its title line
 ---@field Row fun(row: SpoilsightRow)

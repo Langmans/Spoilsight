@@ -15,6 +15,7 @@ Core\Core.xml
 Sources\Sources.xml
 UI\Portrait.lua
 UI\Style.lua
+UI\Styles\Styles.xml
 UI\Window.lua
 UI\RollHelp.lua
 #@debug@

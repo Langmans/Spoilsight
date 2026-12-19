@@ -1,6 +1,6 @@
 ---@meta
 -- Editor-only types: the parts of ElvUI, Eltruism, WindTools and EllesmereUI the styles use
--- (UI\Style.lua), as their own code defines them. Not in the .toc, not in releases.
+-- (UI\Styles), as their own code defines them. Not in the .toc, not in releases.
 
 ---A frame with the methods ElvUI's Toolkit gives every frame.
 ---@class ElvUIFrame: Frame

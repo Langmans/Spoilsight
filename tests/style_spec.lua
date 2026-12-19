@@ -1,4 +1,4 @@
--- The looks of the loot window (UI\Style.lua), with stand-ins for ElvUI, Eltruism, WindTools and
+-- The looks of the loot window (UI\Styles), with stand-ins for ElvUI, Eltruism, WindTools and
 -- EllesmereUI that note what they are asked to skin.
 
 local lootAddons = require("tests.loot_addons")

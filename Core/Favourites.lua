@@ -76,6 +76,7 @@ function Addon:FavouriteOptions()
             set = function(_, value)
                 Addon.db.profile.favouritesOff[source.key] = not value or nil
                 Addon:UpdateWindow()
+                Addon:RecountDungeons()
             end,
         }
     end

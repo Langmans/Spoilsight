@@ -36,6 +36,7 @@ local DEFAULTS = {
         portraits = true,
         grow = "auto", -- a value of Addon.growModes (UI\Window.lua)
         position = {},
+        dungeons = { all = false, sort = "upgrades" }, -- the list of dungeons (UI\Dungeons.lua)
         classCheck = "builtin", -- a key of the checks in Core\Fit.lua
         upgrades = "auto", -- or "none", or the key of a source in Upgrades\
         favouritesOff = {}, -- the addons in Wishlists\ that do not count, by key

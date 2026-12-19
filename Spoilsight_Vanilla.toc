@@ -18,7 +18,9 @@ Wishlists\Wishlists.xml
 UI\Portrait.lua
 UI\Style.lua
 UI\Styles\Styles.xml
+UI\Shell.lua
 UI\Window.lua
+UI\Dungeons.lua
 UI\RollHelp.lua
 #@debug@
 Core\Dev.lua

@@ -11,6 +11,8 @@ local Addon = ns
 
 local MODULE = "AtlasLootClassic_DungeonsAndRaids"
 local ADDON = Addon.isEra and "AtlasLootClassic" or "AtlasLoot Forever"
+local WORLD_BOSSES = "WorldBosses" -- the one page that is no dungeon
+local RAID_LEVELS = { 60, 60, 60 } -- to enter, and the levels it is for
 
 ---@type table<number, SpoilsightFoundBoss>?
 local byNPC
@@ -72,6 +74,39 @@ local function Index(module)
     return index
 end
 
+---Adds the bosses of a dungeon or wing to a list.
+---@param bosses SpoilsightDungeonBoss[]
+---@param dungeon AtlasLootDungeon
+---@return SpoilsightDungeonBoss[] bosses
+local function AddBosses(bosses, dungeon)
+    for _, boss in ipairs(dungeon.items or {}) do
+        local npcID = boss.npcID
+        if type(npcID) == "table" then npcID = npcID[1] end
+        if npcID and boss.name and not boss.ExtraList then
+            bosses[#bosses + 1] = { key = npcID, name = boss.name, rare = boss.specialType == "rare" or nil }
+        end
+    end
+    return bosses
+end
+
+---Every dungeon, wing and raid. A raid has no levels, and may have no name but its area's.
+---@param module table<string, AtlasLootDungeon>
+---@return SpoilsightListedDungeon[]
+local function Dungeons(module)
+    ---@type SpoilsightListedDungeon[]
+    local list = {}
+    for key, dungeon in pairs(module) do
+        local isPage = type(dungeon) == "table" and key ~= WORLD_BOSSES
+        local name = isPage and (dungeon.name or dungeon.MapID and C_Map.GetAreaInfo(dungeon.MapID))
+        if name then
+            local levels = dungeon.LevelRange or RAID_LEVELS
+            list[#list + 1] =
+                { name = name, bosses = AddBosses({}, dungeon), minLevel = levels[2], maxLevel = levels[3] }
+        end
+    end
+    return list
+end
+
 ---The bosses of an instance: those of every wing together, under the instance's own name.
 ---@param module table<string, AtlasLootDungeon>
 ---@param instanceID integer
@@ -87,13 +122,7 @@ local function Dungeon(module, instanceID)
     ---@type SpoilsightDungeonBoss[]
     local bosses = {}
     for _, key in ipairs(wings) do
-        for _, boss in ipairs(module[key].items or {}) do
-            local npcID = boss.npcID
-            if type(npcID) == "table" then npcID = npcID[1] end
-            if npcID and boss.name and not boss.ExtraList then
-                bosses[#bosses + 1] = { key = npcID, name = boss.name, rare = boss.specialType == "rare" or nil }
-            end
-        end
+        AddBosses(bosses, module[key])
     end
     local name = #wings == 1 and module[wings[1]].name or GetRealZoneText(instanceID)
     return { name = name, bosses = bosses }
@@ -148,6 +177,9 @@ Addon:RegisterSource(Addon.sourceKinds.loot, {
     GetDungeon = function(instanceID)
         local module = Module(Atlas() --[[@as AtlasLootLib]])
         return module and Dungeon(module, instanceID)
+    end,
+    GetDungeons = function()
+        return Dungeons(Module(Atlas() --[[@as AtlasLootLib]]) or {})
     end,
 })
 

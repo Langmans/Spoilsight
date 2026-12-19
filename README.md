@@ -58,10 +58,16 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   **Style** in the options sets it by hand.
 - The window is as high as its list. In the lower half of the screen it grows up, else down;
   **Grows** in the options sets it by hand.
+- `/spoil dungeons`, or the button in the options, lists the dungeons for your level: the levels
+  each is for, how many items of your wishlist and how many upgrades it has, and how much is for
+  you at all. The button at the top shows all of them. Click a column to sort by it, point at a
+  dungeon for the items and their bosses, click it for its loot.
 - `/spoil show` shows or hides the window, `/spoil show 389` that of any instance by its ID.
   `/spoil options` has what happens on entering, which sources are asked in what order, the specs,
   and the class check: the built-in one, or Unfit or LibAppropriateItems when an addon of yours
   brings it.
+
+![The list of dungeons: the levels each is for, and how many wanted items, upgrades and items for you it has; beside it the tooltip of one, with the items, their bosses and their drop chances](media/dungeons.svg)
 
 ![The line beside the roll window: left of the game's own, right of ElvUI's bars, with what the item is to you](media/rollhelp.svg)
 

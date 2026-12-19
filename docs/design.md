@@ -553,6 +553,33 @@ along while it is open.
   "auto select" does. Its list has the dungeons of one game version; when the
   dungeon is not in it, nothing changes.
 
+## The list of dungeons
+
+`/spoil dungeons`: `UI/Dungeons.lua` draws it, `Core/Dungeons.lua` counts.
+
+- A loot adapter's `GetDungeons()` gives every dungeon it knows with its levels.
+  Dungeon Journal has them as "13-20" per page, AtlasLoot as `LevelRange` (the
+  level to enter, then the lowest and highest it is for). AtlasLoot's raids have
+  none and count as 60; its world bosses are left out.
+- The sources name the same dungeon differently, so a next one only adds those
+  of which no boss is known yet. That way wings split up in one source and
+  whole in another do not show twice.
+- By default only those with the player's level between the two, ends included.
+- Counting goes boss by boss, at most 5 ms a frame. An item counts once per
+  dungeon. The order stays until all is counted, so the list does not jump.
+- Items still loading, and upgrades an addon cannot tell yet, are asked for
+  again until 12 rounds in a row (3.6 s) bring nothing new. Pawn only answers for
+  a small part of each quarter of a second and keeps no answers, so what is
+  answered is kept for the length of a count.
+- It counts again after a change of bags, wishes, specs, level, sources or
+  upgrade addon, only while the list is open.
+- A click looks into a dungeon: a run of its own in the loot window (`viewed` in
+  `Core/Run.lua`), in front of the real one, which goes on untouched. Closing
+  it, a pull or entering a dungeon brings the real one back.
+
+`UI/Shell.lua` has what both windows share: the title line, dragging, the filter
+button and the hints. A style dresses a shell.
+
 ## Open questions for the game
 
 The in-game checks are in `tasks\01-todo\` (local, per client).

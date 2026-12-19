@@ -13,6 +13,7 @@
     <Script file="Drops.lua"/>
     <Script file="Rolls.lua"/>
     <Script file="Wishes.lua"/>
+    <Script file="Dungeons.lua"/>
     <Script file="Commands.lua"/>
     <Script file="Options.lua"/>
 </Ui>

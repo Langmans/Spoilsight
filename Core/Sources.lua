@@ -25,6 +25,7 @@ local cache = {}
 function Addon:ForgetLoot()
     wipe(cache)
     self:UpdateWindow()
+    self:RecountDungeons()
 end
 
 ---Adds a source. `priority` gives the default order, lowest first. On Era, one whose addon is only
@@ -326,6 +327,34 @@ function Addon:GetDungeon(instanceID)
     return nil
 end
 
+---Every dungeon the loot sources know. A next source only adds those of which no boss is in an
+---earlier one's, as each has names of its own for the same dungeon.
+---@return SpoilsightListedDungeon[]
+function Addon:GetDungeons()
+    ---@type SpoilsightListedDungeon[]
+    local list = {}
+    ---@type table<number|string, true>
+    local known = {}
+    for _, source in ipairs(Usable(Addon.sourceKinds.loot)) do
+        local ok, dungeons = pcall(source.GetDungeons --[[@as fun(): SpoilsightListedDungeon[] ]])
+        if not ok then Failed(source, "GetDungeons", dungeons) end
+        local first = #list + 1
+        for _, dungeon in ipairs(ok and dungeons or {}) do
+            local isNew = true
+            for _, boss in ipairs(dungeon.bosses) do
+                isNew = isNew and not known[boss.key]
+            end
+            if isNew and #dungeon.bosses > 0 then list[#list + 1] = dungeon end
+        end
+        for i = first, #list do
+            for _, boss in ipairs(list[i].bosses) do
+                known[boss.key] = true
+            end
+        end
+    end
+    return list
+end
+
 ---The name of an encounter's boss, as the first source that knows the encounter has it.
 ---@param encounterID integer
 ---@return string?
@@ -361,7 +390,7 @@ local hooked, shownAt = {}, {}
 ---The boss the sources' windows should be at; nil when they are to be left alone.
 ---@return number|string?
 local function BossToShow()
-    local run = Addon:GetRun()
+    local run = Addon:GetShownRun()
     if not Addon.db.profile.followSources or not run or run.away then return nil end
     return run.dungeon.bosses[run.current].key
 end

@@ -28,19 +28,19 @@ end
 
 ---The rolls for a drop, best first; of both when a boss dropped the item twice. Who has not chosen
 ---is only in it until the item has gone to somebody.
+---@param run SpoilsightRun
 ---@param index integer the boss's place in the run's list
 ---@param itemID integer
 ---@return EncounterLootDropRollInfo[]
-function Addon:GetRolls(index, itemID)
+function Addon.GetRolls(run, index, itemID)
     local rolls = {}
-    local run = self:GetRun()
-    local encounterID = run and run.encounters[index]
+    local encounterID = run.encounters[index]
     ---@type (fun(encounterID: integer): EncounterLootDropInfo[]?)?
     ---@diagnostic disable-next-line: wrong-flavor-api
     local GetDrops = C_LootHistory and C_LootHistory.GetSortedDropsForEncounter
     if not encounterID or not GetDrops then return rolls end
     for _, drop in ipairs(GetDrops(encounterID) or {}) do
-        if self.LinkItem(drop.itemHyperlink) == itemID then
+        if Addon.LinkItem(drop.itemHyperlink) == itemID then
             local isDecided = drop.winner ~= nil or drop.allPassed == true
             for _, roll in ipairs(drop.rollInfos) do
                 if not IsHidden(roll) and not (isDecided and roll.state == NO_ROLL) then rolls[#rolls + 1] = roll end
@@ -62,12 +62,13 @@ function Addon.DescribeRoll(roll)
 end
 
 ---Who won a drop, with the icon and the number; nil while that is not known.
+---@param run SpoilsightRun
 ---@param index integer the boss's place in the run's list
 ---@param itemID integer
 ---@return string?
-function Addon:GetWinner(index, itemID)
-    for _, roll in ipairs(self:GetRolls(index, itemID)) do
-        if roll.isWinner then return ("%s %s"):format(self.DescribeRoll(roll)) end
+function Addon.GetWinner(run, index, itemID)
+    for _, roll in ipairs(Addon.GetRolls(run, index, itemID)) do
+        if roll.isWinner then return ("%s %s"):format(Addon.DescribeRoll(roll)) end
     end
     return nil
 end

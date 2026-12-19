@@ -14,6 +14,7 @@
 ---@field OpenBossPage fun(dungeon: string, place: integer) turns its window to a boss, without showing it
 
 ---@class ForeverDungeonJournalDungeon
+---@field level? string "13-20", or "60"
 ---@field bosses? ForeverDungeonJournalBoss[]
 
 ---@class ForeverDungeonJournalBoss
@@ -70,6 +71,8 @@ ForeverDungeonJournalFrame = nil
 ---@class AtlasLootDungeon
 ---@field name? string
 ---@field InstanceID? integer several wings can have the same one
+---@field MapID? integer the area, which a dungeon without a name is called by
+---@field LevelRange? integer[] the level to enter, and the lowest and highest it is for
 ---@field items? AtlasLootBoss[]
 
 ---A boss: rows per difficulty under number keys.

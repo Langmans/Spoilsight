@@ -63,10 +63,16 @@ hooksecurefunc(Addon, "OpenOptions", function()
 end)
 
 hooksecurefunc(Addon, "UpdateWindow", function()
-    local run = Addon:GetRun()
+    local run = Addon:GetShownRun()
     local window = _G[Addon.Global("Window")] --[[@as SpoilsightWindow?]]
     if not run or not window or not window:IsShown() or window.waiting then return end
     Notice(run.minimized and "minimized window" or run.listing and "boss list" or "boss loot")
+    Flush()
+end)
+
+hooksecurefunc(Addon, "UpdateDungeons", function()
+    if Addon:IsCounting() then return end
+    Notice("dungeon list")
     Flush()
 end)
 

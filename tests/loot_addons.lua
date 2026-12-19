@@ -10,6 +10,7 @@ local function FakeDungeonJournal()
         opened = {},
         DB = {
             ["Hall of Thanes"] = {
+                level = "13-20",
                 bosses = {
                     {
                         name = "Faldrim Anvilmar",
@@ -27,12 +28,15 @@ local function FakeDungeonJournal()
                 },
             },
             ["Monastery: Library"] = {
+                level = "33-41",
                 bosses = {
                     { name = "Houndmaster", npcID = 3974, loot = { { 7710, "Loksey's Stick" } } },
                     { name = "Summoned", npcID = 3975, trackerHidden = true },
                 },
             },
-            ["Monastery: Armory"] = { bosses = { { name = "Herod", npcID = 3976 } } },
+            ["Monastery: Armory"] = { level = "36-44", bosses = { { name = "Herod", npcID = 3976 } } },
+            -- The journal's own page with what a search found.
+            __SEARCH__ = { bosses = { { name = "Found", npcID = 1 } } },
         },
         INSTANCE_ID_TO_DUNGEON = { [3065] = "Hall of Thanes", [189] = "Monastery" },
         RUNLOG_ENCOUNTERS = {
@@ -85,6 +89,7 @@ local function FakeAtlasLoot(client)
             HallOfThanes = {
                 name = "Hall of Thanes",
                 InstanceID = 3065,
+                LevelRange = { 10, 13, 18 },
                 items = {
                     {
                         name = "Faldrim (AtlasLoot)",
@@ -99,13 +104,22 @@ local function FakeAtlasLoot(client)
             MonasteryLibrary = {
                 name = "Monastery - Library",
                 InstanceID = 189,
+                LevelRange = { 20, 29, 39 },
                 items = { { name = "Houndmaster", npcID = 3974, [1] = { { 1, 7710 } } } },
             },
             MonasteryArmory = {
                 name = "Monastery - Armory",
                 InstanceID = 189,
+                LevelRange = { 20, 32, 42 },
                 items = { { name = "Herod", npcID = 3976, [1] = { { 1, 7717 } } } },
             },
+            -- A raid has no name of its own and no levels; world bosses are in no dungeon.
+            MoltenCore = {
+                MapID = 2717,
+                InstanceID = 409,
+                items = { { name = "Lucifron", npcID = 12118, [1] = { { 1, 16800 } } } },
+            },
+            WorldBosses = { name = "World Bosses", items = { { name = "Azuregos", npcID = 6109, [1] = { { 1, 2 } } } } },
         }
         return true
     end

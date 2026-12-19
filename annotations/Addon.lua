@@ -6,6 +6,7 @@
 ---@field NAME string the folder's name
 ---@field SLASH_ALIAS string the slash command's short name
 ---@field WISH_ICON string the wishlist's star, for in a text
+---@field PADDING number between a window's edge and what is in it
 ---@field isEra boolean Classic Era rather than WoW: Forever
 ---@field db AddonDB
 ---@field DevOptions? fun(self: Addon): table only in a copy straight from the repository
@@ -55,6 +56,7 @@
 ---@field followSources boolean the loot sources' own windows go to the run's boss
 ---@field onEnter string what the window does on entering a dungeon, a value of Addon.enterModes
 ---@field position SpoilsightPosition
+---@field dungeons AddonDungeonSettings
 ---@field classCheck string the key of the class check (Core\Fit.lua)
 ---@field onlyMine boolean the window leaves out what is not for the player
 ---@field favouritesOff table<string, true> the keys of the addons whose favourites do not count (Wishlists\)
@@ -63,6 +65,13 @@
 ---@field grow string where the window grows, a value of Addon.growModes
 ---@field style string the key of the window's style, or "auto" (UI\Style.lua)
 ---@field upgrades string the key of the addon that says what an upgrade is, "auto" or "none" (Upgrades\)
+
+---The list of dungeons (UI\Dungeons.lua), and its top left corner once the player has moved it.
+---@class AddonDungeonSettings
+---@field all boolean also the dungeons that are not for the player's level
+---@field sort string the key of a column
+---@field left? number
+---@field top? number
 
 ---The window's corner that stays put, once the player has moved it: the top left one, or the bottom
 ---left one when it grows up.
@@ -115,6 +124,7 @@
 ---@field IsAvailable fun(): boolean its addon is loaded and has its data
 ---@field GetBoss? fun(key: number|string): SpoilsightFoundBoss? a loot source: the boss's items
 ---@field GetDungeon? fun(instanceID: integer): SpoilsightDungeon? a loot source: an instance's bosses
+---@field GetDungeons? fun(): SpoilsightListedDungeon[] a loot source: every dungeon it knows, in no order
 ---@field GetEncounter? fun(encounterID: integer): string? a loot source: the boss of an encounter
 ---@field OpenItem? fun(itemID: number) a loot source: opens its own window at the item
 ---@field GetWindow? fun(): Frame? a loot source: its own window, once it is made; goes with ShowBoss
@@ -141,6 +151,11 @@
 ---@field name string
 ---@field bosses SpoilsightDungeonBoss[]
 
+---A dungeon, wing or raid of the list, with the levels it is for.
+---@class SpoilsightListedDungeon: SpoilsightDungeon
+---@field minLevel integer
+---@field maxLevel integer
+
 ---@class SpoilsightDungeonBoss
 ---@field key number|string for GetBossLoot
 ---@field name string
@@ -161,6 +176,7 @@
 ---@field listing boolean the list of bosses instead of the current one's loot
 ---@field away boolean the player left the dungeon
 ---@field savedAt? integer the server's time at the last logout or reload
+---@field levels? string the levels of a dungeon the player only looks into
 
 ---A roll window of the game's or ElvUI's.
 ---@class SpoilsightRollFrame: Frame
@@ -169,18 +185,55 @@
 ---@class SpoilsightRollLabel: Frame
 ---@field rollText FontString
 
----@class SpoilsightWindow: Frame, BackdropTemplate
+---What the addon's windows have in common (UI\Shell.lua), which a style dresses.
+---@class SpoilsightShell: Frame, BackdropTemplate
+---@field style SpoilsightStyle
 ---@field title FontString
 ---@field subtitle FontString
 ---@field footer FontString
----@field titleButton Button
 ---@field previous Button
 ---@field next Button
 ---@field minimize SpoilsightMinimizeButton
----@field style SpoilsightStyle
----@field portrait SpoilsightPortrait
 ---@field close Button
----@field filter SpoilsightFilterButton
+
+---The list of dungeons (UI\Dungeons.lua).
+---@class SpoilsightDungeonWindow: SpoilsightShell
+---@field filter Button
+---@field heads table<string, Button> by column
+---@field rows SpoilsightDungeonRow[]
+
+---@class SpoilsightDungeonRow: Button
+---@field dungeon SpoilsightListedDungeon
+---@field name FontString
+---@field cells table<string, FontString> by column
+
+---A column of the list of dungeons.
+---@class SpoilsightColumn
+---@field key string
+---@field width number
+---@field label string
+---@field hint string
+
+---What a dungeon has for the player (Core\Dungeons.lua).
+---@class SpoilsightTally
+---@field wanted integer
+---@field upgrades integer
+---@field mine integer
+---@field finds SpoilsightFind[] the wanted items and the upgrades
+---@field isUnsure boolean the game still loaded an item, or an addon could not say yet
+
+---@class SpoilsightFind
+---@field itemID integer
+---@field boss string
+---@field chance? number in percent
+---@field isWanted boolean
+---@field isUpgrade boolean
+
+---The loot window (UI\Window.lua).
+---@class SpoilsightWindow: SpoilsightShell
+---@field titleButton Button
+---@field portrait SpoilsightPortrait
+---@field filter Button
 ---@field chips SpoilsightSpecButton[]
 ---@field rows SpoilsightRow[]
 ---@field waiting boolean the game still loads an item
@@ -191,7 +244,7 @@
 
 ---A look of the window (UI\Styles).
 ---@class SpoilsightStyle: SpoilsightChoice
----@field Window fun(frame: SpoilsightWindow) dresses the window and its title line
+---@field Window fun(frame: SpoilsightShell) dresses a window and its title line
 ---@field Row fun(row: SpoilsightRow)
 ---@field Chip fun(chip: SpoilsightSpecButton)
 ---@field Minimize fun(button: SpoilsightMinimizeButton, minimized: boolean) shows what a click does
@@ -210,8 +263,6 @@
 ---@field face Texture
 ---@field killed Texture
 ---@field border Texture the star or ring round the large one, where the look has one
-
----@class SpoilsightFilterButton: Button
 
 ---A spec to count or not.
 ---@class SpoilsightSpecButton: Button

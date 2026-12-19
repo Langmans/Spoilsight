@@ -1,13 +1,13 @@
 local _, ns = ...
 
 -- The loot window: the current boss's items, or the dungeon's bosses, or only its title line. It
--- draws the run (Core\Run.lua) and keeps nothing itself but how far the list is scrolled.
+-- draws the run that shows (Core\Run.lua) and keeps nothing itself but how far the list is scrolled.
 
 ---@type Addon
 local Addon = ns
 local L = Addon.L
 
-local WIDTH, PADDING = 300, 6
+local WIDTH, PADDING = 300, Addon.PADDING
 local TITLE_HEIGHT, HEADER_HEIGHT, ROW_HEIGHT, FOOTER_HEIGHT = 22, 38, 30, 18
 local FOOTER_LINE = 12 -- what a second line adds
 local CHIP_SIZE = 14
@@ -17,7 +17,6 @@ local MAX_ASKED = 5 -- redraws in a row for an upgrade that is not known yet
 local ARMOR, MISCELLANEOUS = 4, 0 -- item class and subclass IDs
 local KILLED_ICON = "Interface\\RaidFrame\\ReadyCheck-Ready"
 local WINNER_ICON = "|T" .. KILLED_ICON .. ":14|t "
-local BUTTONS = "Interface\\Buttons\\"
 
 ---How bright a row is, by how its item fits.
 ---@type table<string, number>
@@ -33,6 +32,7 @@ local FOR_PLAYER = 4 -- the groups past this one are not for the player
 ---Where the window grows as its list gets longer; auto is up in the lower half of the screen.
 Addon.growModes = { auto = "auto", down = "down", up = "up" }
 local growModes = Addon.growModes
+local ShowHint, HideTooltip, Draggable = Addon.ShowHint, Addon.HideTooltip, Addon.Draggable
 
 local NO_ITEMS = {}
 
@@ -45,10 +45,11 @@ local askAgain, timesAsked = false, 0 -- an addon does not know yet whether an i
 ---A chance in percent, without a needless ".0".
 ---@param chance number
 ---@return string
-local function Percent(chance)
+function Addon.Percent(chance)
     if chance < 0.1 then return "<0.1%" end
     return (("%.1f"):format(chance):gsub("%.0$", "")) .. "%"
 end
+local Percent = Addon.Percent
 
 ---An item's slot and type, like "Wrist, Cloth"; only one of them when the other says nothing.
 ---@param itemID number
@@ -130,7 +131,8 @@ local function DrawItem(row, item, run)
         row.quest:SetTexture(Addon.questIcons[quest])
     end
     row.quest:SetShown(quest ~= nil)
-    row.detail:SetText(hasDropped and Addon:GetWinner(current, item.itemID) or group == OWNED and L.OWNED or detail)
+    local winner = hasDropped and Addon.GetWinner(run, current, item.itemID)
+    row.detail:SetText(winner or group == OWNED and L.OWNED or detail)
     row.tick:SetShown(hasDropped)
     DrawArrow(row.upgrade, item.itemID)
     row:SetAlpha(hasDropped and 1 or drops and FADED or fitAlpha[group] or 1)
@@ -191,7 +193,7 @@ local function ShowBoss(row, run)
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
     GameTooltip:SetText(boss.name)
     for _, itemID in ipairs(drops) do
-        local winner = Addon:GetWinner(index, itemID)
+        local winner = Addon.GetWinner(run, index, itemID)
         GameTooltip:AddLine(Addon.ItemName(itemID) .. (winner and "  " .. winner or ""), 1, 1, 1)
     end
     for _, itemID in ipairs(wanted) do
@@ -203,7 +205,7 @@ end
 ---The item's own tooltip, with where its chance comes from and the rolls; or what a boss has.
 ---@param row SpoilsightRow
 local function OnRowEnter(row)
-    local item, run = row.item, Addon:GetRun()
+    local item, run = row.item, Addon:GetShownRun()
     if not run then return end
     if not item then
         ShowBoss(row, run)
@@ -230,26 +232,11 @@ local function OnRowEnter(row)
     end
     local others = Addon:GetGroupIcons(item.itemID)
     if others then GameTooltip:AddLine(L.FOR_GROUP:format(others), 1, 1, 1) end
-    for _, roll in ipairs(Addon:GetRolls(run.current, item.itemID)) do
+    for _, roll in ipairs(Addon.GetRolls(run, run.current, item.itemID)) do
         local name, what = Addon.DescribeRoll(roll)
         GameTooltip:AddDoubleLine(roll.isWinner and WINNER_ICON .. name or name, what, 1, 1, 1, 1, 1, 1)
     end
     GameTooltip:Show()
-end
-
----A one-line tooltip on a button, with what it does below.
----@param button Frame
----@param title string
----@param line string?
-local function ShowHint(button, title, line)
-    GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
-    GameTooltip:SetText(title)
-    if line then GameTooltip:AddLine(line, 1, 1, 1) end
-    GameTooltip:Show()
-end
-
-local function HideTooltip()
-    GameTooltip:Hide()
 end
 
 ---@param button SpoilsightOpenButton
@@ -272,7 +259,7 @@ end
 
 ---@param button SpoilsightStarButton
 local function OnStarClick(button)
-    local item, run = button.row.item, Addon:GetRun()
+    local item, run = button.row.item, Addon:GetShownRun()
     if not item or not run then return end
     local boss = run.dungeon.bosses[run.current]
     local loot = Addon:GetBossLoot(boss.key)
@@ -370,7 +357,7 @@ function Addon:PlaceWindow()
 end
 
 ---Saves where the window is now, by the edge that stays put: the bottom one when it grows up.
----@param frame SpoilsightWindow
+---@param frame SpoilsightShell
 local function SavePlace(frame)
     local position, mode = Addon.db.profile.position, Addon.db.profile.grow
     local top, bottom = frame:GetTop(), frame:GetBottom()
@@ -407,21 +394,14 @@ function Addon:GrowOption()
     }
 end
 
----A small button of the title line.
----@param frame SpoilsightWindow
----@param texture string
----@param onClick fun(run: SpoilsightRun)
----@return Button
-local function TitleButton(frame, texture, onClick)
-    local button = CreateFrame("Button", nil, frame) --[[@as Button]]
-    button:SetSize(20, 20)
-    button:SetNormalTexture(BUTTONS .. texture)
-    button:SetHighlightTexture(BUTTONS .. "UI-Common-MouseHilight", "ADD")
+---Has a button do something with the run that shows.
+---@param button Button
+---@param Run fun(run: SpoilsightRun)
+local function OnClick(button, Run)
     button:SetScript("OnClick", function()
-        local run = Addon:GetRun()
-        if run then onClick(run) end
+        local run = Addon:GetShownRun()
+        if run then Run(run) end
     end)
-    return button
 end
 
 ---Opens a minimized window, else goes to the list of bosses or back.
@@ -435,40 +415,12 @@ local function OnTitleClick(run)
     Addon:UpdateWindow()
 end
 
----Makes a frame drag the window, and saves where it ends up.
----@param frame SpoilsightWindow
----@param handle Frame
-local function Draggable(frame, handle)
-    handle:RegisterForDrag("LeftButton")
-    handle:SetScript("OnDragStart", function()
-        frame:StartMoving()
-    end)
-    handle:SetScript("OnDragStop", function()
-        frame:StopMovingOrSizing()
-        SavePlace(frame)
-    end)
-end
-
----The button that switches between everything and what is for the player.
----@param frame SpoilsightWindow
----@return SpoilsightFilterButton
-local function CreateFilter(frame)
-    local filter = CreateFrame("Button", nil, frame) --[[@as SpoilsightFilterButton]]
-    filter:SetSize(46, 16)
-    filter:SetPoint("TOPRIGHT", -PADDING - 4, -PADDING - TITLE_HEIGHT + 1)
-    filter:SetNormalFontObject("GameFontHighlightSmall")
-    filter:SetHighlightFontObject("GameFontNormalSmall")
-    filter:SetScript("OnClick", function()
-        local profile = Addon.db.profile
-        profile.onlyMine = not profile.onlyMine
-        offset = 0
-        Addon:UpdateWindow()
-    end)
-    filter:SetScript("OnEnter", function()
-        ShowHint(filter, L.FILTER_DESC)
-    end)
-    filter:SetScript("OnLeave", HideTooltip)
-    return filter
+---Switches between everything and what is for the player.
+local function OnFilterClick()
+    local profile = Addon.db.profile
+    profile.onlyMine = not profile.onlyMine
+    offset = 0
+    Addon:UpdateWindow()
 end
 
 ---A spec's button, left of the filter; the first spec ends up leftmost.
@@ -512,65 +464,37 @@ end
 
 ---@return SpoilsightWindow
 local function CreateWindow()
-    local frame = CreateFrame("Frame", Addon.Global("Window"), UIParent, "BackdropTemplate") --[[@as SpoilsightWindow]]
-    frame.style = Addon:GetStyle()
-    frame:SetWidth(WIDTH)
-    frame:SetClampedToScreen(true)
-    frame:SetMovable(true)
-    frame:SetDontSavePosition(true)
-    frame:EnableMouse(true)
+    local frame = Addon.CreateShell("Window", WIDTH, SavePlace) --[[@as SpoilsightWindow]]
     ---@param _ Frame
     ---@param delta number 1 up, -1 down
     frame:SetScript("OnMouseWheel", function(_, delta)
         offset = offset - delta * SCROLL_STEP
         Addon:UpdateWindow()
     end)
-    Draggable(frame, frame)
-
-    frame.previous = TitleButton(frame, "UI-SpellbookIcon-PrevPage-Up", function(run)
+    OnClick(frame.previous, function(run)
         Addon:SelectBoss(run.current - 1)
     end)
-    frame.previous:SetPoint("TOPLEFT", PADDING, -PADDING)
-    frame.next = TitleButton(frame, "UI-SpellbookIcon-NextPage-Up", function(run)
+    OnClick(frame.next, function(run)
         Addon:SelectBoss(run.current + 1)
     end)
-    frame.next:SetPoint("LEFT", frame.previous, "RIGHT")
-    frame.close = TitleButton(frame, "UI-Panel-MinimizeButton-Up", function(run)
-        run.open = false
-        Addon:UpdateWindow()
+    OnClick(frame.close, function()
+        Addon:CloseRun()
     end)
-    frame.close:SetPoint("TOPRIGHT", -PADDING, -PADDING)
-    frame.minimize = TitleButton(frame, "UI-MinusButton-Up", function(run)
+    OnClick(frame.minimize, function(run)
         run.minimized, run.listing, run.deciding = not run.minimized, false, false
         Addon:UpdateWindow()
-    end) --[[@as SpoilsightMinimizeButton]]
-    frame.minimize:SetPoint("RIGHT", frame.close, "LEFT")
-
-    frame.title = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    frame.title:SetPoint("LEFT", frame.next, "RIGHT", 4, 0)
-    frame.title:SetPoint("RIGHT", frame.minimize, "LEFT", -4, 0)
-    frame.title:SetJustifyH("LEFT")
-    frame.title:SetWordWrap(false)
-    frame.subtitle = frame:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    frame.subtitle:SetPoint("TOPLEFT", frame.title, "BOTTOMLEFT", 0, -3)
-    frame.subtitle:SetJustifyH("LEFT")
-    frame.subtitle:SetWordWrap(false)
+    end)
     frame.titleButton = CreateFrame("Button", nil, frame) --[[@as Button]]
     frame.titleButton:SetAllPoints(frame.title)
     frame.portrait = Addon.CreatePortrait("Button", frame)
     for _, button in ipairs({ frame.titleButton, frame.portrait }) do
-        button:SetScript("OnClick", function()
-            local run = Addon:GetRun()
-            if run then OnTitleClick(run) end
-        end)
-        Draggable(frame, button)
+        OnClick(button, OnTitleClick)
+        Draggable(frame, button, SavePlace)
     end
 
-    frame.footer = frame:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    frame.footer:SetPoint("BOTTOM", 0, PADDING)
     frame.rows = {}
     frame.chips = {}
-    frame.filter = CreateFilter(frame)
+    frame.filter = Addon.CreateFilter(frame, L.FILTER_DESC, OnFilterClick)
     frame.style.Window(frame)
     frame.style.Portrait(frame.portrait, true)
     return frame
@@ -671,7 +595,7 @@ local drawn
 
 ---Draws the run, or hides the window when there is nothing to show.
 function Addon:UpdateWindow()
-    local run = self:GetRun()
+    local run = self:GetShownRun()
     if not run or run.away or not run.open then
         if window then window:Hide() end
         return
@@ -680,7 +604,7 @@ function Addon:UpdateWindow()
         window = CreateWindow()
         self:PlaceWindow()
         self:RegisterEvent("GET_ITEM_INFO_RECEIVED", "OnItemInfo")
-        self:RegisterEvent("BAG_UPDATE_DELAYED", "QueueWindow")
+        self:RegisterEvent("BAG_UPDATE_DELAYED", "OnBagUpdate")
     end
     local frame = window --[[@as SpoilsightWindow]]
     local dungeon, boss = run.dungeon, run.dungeon.bosses[run.current]
@@ -702,7 +626,9 @@ function Addon:UpdateWindow()
     local title = run.minimized and mine > 0 and L.FOR_YOU:format(list, mine) or list
     if run.minimized and isWanted then title = Addon.WISH_ICON .. " " .. title end
     frame.title:SetText(title)
-    if run.listing then
+    if run.listing and run.levels then
+        frame.subtitle:SetText(L.LEVELS:format(run.levels))
+    elseif run.listing then
         local killed = 0
         for _ in pairs(run.killed) do
             killed = killed + 1
@@ -734,8 +660,9 @@ function Addon:UpdateWindow()
     if askAgain and timesAsked <= MAX_ASKED then self:QueueWindow() end
 end
 
----Makes the window anew when it should have another style.
+---Makes the windows anew when they should have another style.
 function Addon:RestyleWindow()
+    self:RestyleDungeons()
     if not window or window.style == self:GetStyle() then return end
     window:Hide()
     window = nil
@@ -750,6 +677,12 @@ function Addon:QueueWindow()
         redrawing = false
         self:UpdateWindow()
     end)
+end
+
+---The player got or lost an item, or put one on.
+function Addon:OnBagUpdate()
+    self:QueueWindow()
+    self:RecountDungeons()
 end
 
 ---The game has an item's data now.

@@ -223,6 +223,7 @@ function Addon:ForgetFits()
     wipe(known)
     wipe(professions)
     self:UpdateWindow()
+    self:RecountDungeons()
 end
 
 ---The player changed. These events can come many at a time, so the window follows a moment later.
@@ -230,6 +231,7 @@ function Addon:OnPlayerChanged()
     wipe(known)
     wipe(professions)
     self:QueueWindow()
+    self:RecountDungeons()
 end
 
 ---Works out how an item fits the player.

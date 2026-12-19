@@ -694,6 +694,16 @@ function NewClient(opts)
         return false
     end
 
+    C_Map = {
+        GetAreaInfo = function(areaID)
+            return "Area " .. areaID
+        end,
+    }
+    -- In milliseconds; nothing here takes any time.
+    function debugprofilestop()
+        return client.time * 1000
+    end
+
     function GetInstanceInfo()
         if client.instanceID then return "Instance", "party", 1, "Normal", 5, 0, false, client.instanceID end
         return "Azeroth", "none", 0, "", 0, 0, false, 0

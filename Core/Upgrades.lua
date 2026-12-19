@@ -124,6 +124,7 @@ function Addon:UpgradeOption()
             local profile = self.db.profile
             profile.upgrades = key
             self:UpdateWindow()
+            self:RecountDungeons()
         end,
     })
 end

@@ -62,6 +62,24 @@ local function DungeonName(fdj, instanceID)
     return nil
 end
 
+---@param dungeon ForeverDungeonJournalDungeon
+---@return SpoilsightDungeonBoss[]
+local function Bosses(dungeon)
+    ---@type SpoilsightDungeonBoss[]
+    local bosses = {}
+    for _, boss in ipairs(dungeon.bosses or {}) do
+        -- trackerHidden: summoned for a quest, so there only sometimes.
+        if not (boss.trash or boss.recipeTab or boss.childOf) then
+            bosses[#bosses + 1] = {
+                key = boss.npcID or boss.name,
+                name = boss.name,
+                rare = (boss.rare or boss.optional or boss.trackerHidden) and true or nil,
+            }
+        end
+    end
+    return bosses
+end
+
 ---@param key number|string
 ---@return SpoilsightFoundBoss?
 local function GetBoss(key)
@@ -82,20 +100,23 @@ Addon:RegisterSource(Addon.sourceKinds.loot, {
     GetDungeon = function(instanceID)
         local fdj = Journal() --[[@as ForeverDungeonJournalNS]]
         local name = DungeonName(fdj, instanceID)
-        if not name then return nil end
-        ---@type SpoilsightDungeonBoss[]
-        local bosses = {}
-        for _, boss in ipairs(fdj.DB[name].bosses or {}) do
-            -- trackerHidden: summoned for a quest, so there only sometimes.
-            if not (boss.trash or boss.recipeTab or boss.childOf) then
-                bosses[#bosses + 1] = {
-                    key = boss.npcID or boss.name,
-                    name = boss.name,
-                    rare = (boss.rare or boss.optional or boss.trackerHidden) and true or nil,
-                }
+        return name and { name = name, bosses = Bosses(fdj.DB[name]) }
+    end,
+    GetDungeons = function()
+        ---@type SpoilsightListedDungeon[]
+        local list = {}
+        for name, dungeon in
+            pairs((Journal() --[[@as ForeverDungeonJournalNS]]).DB)
+        do
+            -- "13-20", or "60" for a raid; its page with what a search found has none.
+            local low, high = (dungeon.level or ""):match("^(%d+)%-?(%d*)$")
+            if low then
+                local minLevel = tonumber(low) --[[@as integer]]
+                local maxLevel = tonumber(high) or minLevel --[[@as integer]]
+                list[#list + 1] = { name = name, bosses = Bosses(dungeon), minLevel = minLevel, maxLevel = maxLevel }
             end
         end
-        return { name = name, bosses = bosses }
+        return list
     end,
     GetEncounter = function(encounterID)
         local fdj = Journal() --[[@as ForeverDungeonJournalNS]]

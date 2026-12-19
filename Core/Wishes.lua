@@ -41,6 +41,7 @@ function Addon:ToggleWish(itemID, boss, dungeon)
     wishes[itemID] = not wishes[itemID] and { boss = boss, dungeon = dungeon } or nil
     RefreshOptions()
     self:UpdateWindow()
+    self:RecountDungeons()
 end
 
 ---@param itemID integer

@@ -19,6 +19,9 @@ local KEEP_SECONDS = 3600
 
 ---@type SpoilsightRun?
 local run
+---A dungeon of the list (UI\Dungeons.lua) the player looks into, in front of the run and apart from it.
+---@type SpoilsightRun?
+local viewed
 
 ---Whether the game hides a value from addons; Era hides none.
 ---@param value string|number|boolean|nil
@@ -27,9 +30,16 @@ function Addon.IsSecret(value)
     return issecretvalue ~= nil and issecretvalue(value)
 end
 
+---The run of the dungeon the player is in, or was in last.
 ---@return SpoilsightRun?
 function Addon:GetRun()
     return run
+end
+
+---What the window shows: the dungeon the player looks into, else the run.
+---@return SpoilsightRun?
+function Addon:GetShownRun()
+    return viewed or run
 end
 
 ---The next boss after `from`, round the end, that is not dead; not a rare one, which may not be
@@ -66,12 +76,34 @@ local function CurrentInstance()
     return (kind == "party" or kind == "raid") and instanceID or nil
 end
 
+---A run from its start, with the window whole.
+---@param instanceID integer
+---@param dungeon SpoilsightDungeon
+---@return SpoilsightRun
+local function NewRun(instanceID, dungeon)
+    return {
+        instanceID = instanceID,
+        dungeon = dungeon,
+        killed = {},
+        kills = {},
+        drops = {},
+        encounters = {},
+        current = NextBoss(dungeon, {}, 0) or 1,
+        open = true,
+        minimized = false,
+        deciding = false,
+        listing = false,
+        away = false,
+    }
+end
+
 ---Makes an instance the current run and shows it. The same dungeon goes on as it was, also after a
 ---reload; another wing of the same instance starts over, with the window left as the player had it.
 ---A new run of the dungeon the player is in says what it has from the wishlist.
 ---@param instanceID integer
 ---@param mode string a value of Addon.enterModes
 local function StartRun(instanceID, mode)
+    viewed = nil
     local dungeon = Addon:GetDungeon(instanceID)
     local before = run and run.instanceID == instanceID and run or nil
     if not dungeon then
@@ -83,20 +115,10 @@ local function StartRun(instanceID, mode)
         end
         local saved = TakeSavedRun(instanceID, dungeon)
         run = saved
-            or {
-                instanceID = instanceID,
-                dungeon = dungeon,
-                killed = {},
-                kills = {},
-                drops = {},
-                encounters = {},
-                current = NextBoss(dungeon, {}, 0) or 1,
-                open = open,
-                minimized = minimized,
-                deciding = mode == enterModes.wanted,
-                listing = false,
-                away = false,
-            }
+        if not run then
+            run = NewRun(instanceID, dungeon)
+            run.open, run.minimized, run.deciding = open, minimized, mode == enterModes.wanted
+        end
         if not saved and instanceID == CurrentInstance() then Addon:AnnounceWishes(dungeon) end
     end
     if run then run.away = false end
@@ -104,20 +126,41 @@ local function StartRun(instanceID, mode)
     Addon:FollowInSources()
 end
 
----Shows a boss of the run, by its place in the list; past an end it comes in at the other.
+---Shows a boss of the dungeon in the window, by its place in the list; past an end it comes in at the
+---other.
 ---@param index integer
 function Addon:SelectBoss(index)
-    if not run then return end
-    run.current = (index - 1) % #run.dungeon.bosses + 1
-    run.listing, run.deciding = false, false
+    local shown = self:GetShownRun()
+    if not shown then return end
+    shown.current = (index - 1) % #shown.dungeon.bosses + 1
+    shown.listing, shown.deciding = false, false
     self:UpdateWindow()
     self:FollowInSources()
+end
+
+---Shows the bosses of a dungeon of the list, until the window closes or a fight starts.
+---@param dungeon SpoilsightListedDungeon
+function Addon:ViewDungeon(dungeon)
+    viewed = NewRun(0, dungeon)
+    viewed.listing, viewed.levels = true, self.LevelText(dungeon)
+    self:UpdateWindow()
+end
+
+---Closes the window, or goes from the dungeon the player looks into back to the run.
+function Addon:CloseRun()
+    if viewed then
+        viewed = nil
+    elseif run then
+        run.open = false
+    end
+    self:UpdateWindow()
 end
 
 ---Goes to the boss the fight is at. For another one than shows, the window may open or shut.
 ---@param index integer
 local function FollowTo(index)
     if not run then return end
+    viewed = nil
     run.deciding = Addon.db.profile.onEnter == enterModes.wanted and (run.deciding or index ~= run.current)
     run.current, run.listing = index, false
     Addon:UpdateWindow()
@@ -133,6 +176,10 @@ function Addon:ToggleWindow(instanceID)
             return
         end
         StartRun(instanceID, enterModes.open)
+    end
+    if viewed then
+        self:CloseRun()
+        return
     end
     if not run then
         self:Print(L.NO_DUNGEON)

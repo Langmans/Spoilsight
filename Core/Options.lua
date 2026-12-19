@@ -159,6 +159,7 @@ function Addon:GetOptionsTable()
                     portraits = Addon:PortraitOption(),
                     grow = Addon:GrowOption(),
                     rollHelp = Addon:RollHelpOption(),
+                    dungeons = Addon:DungeonsOption(),
                     -- Only in a copy straight from the repository (Core\Dev.lua).
                     dev = Addon.DevOptions and Addon:DevOptions() or nil,
                 },

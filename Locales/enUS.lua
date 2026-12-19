@@ -50,6 +50,16 @@ L.SCROLLED = "%d-%d of %d"
 L.OF_KILLS = "(%d of %d kills)"
 L.OPEN_ITEM = "Open in the Dungeon Journal"
 
+L.WISHLIST = "Wishlist"
+L.WISHLIST_DESC =
+    "The items you starred in the loot window, saved per character. Untick one to take it off. Entering a dungeon says which boss has one, until you have the item."
+L.WISHLIST_EMPTY = "Nothing yet: click the star next to an item in the loot window."
+L.WISH_DESC = "Click to put this item on your wishlist, or take it off"
+L.WISH_HERE = "%s from your wishlist:"
+L.WISH_DROPPED = "%s from your wishlist dropped!"
+L.WISH_FROM = "On your wishlist: %s, %s"
+L.WISH_PLACE = "%s, %s"
+
 L.SOURCES = "Sources"
 L.SOURCES_DESC =
     "Where the loot and the drop chances come from. Every checked source that is installed is asked; when two disagree, the higher one in the list wins."

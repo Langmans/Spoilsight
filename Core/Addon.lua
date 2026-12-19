@@ -39,7 +39,8 @@ local DEFAULTS = {
     },
     -- specs: the ticked ones, spec ID -> true; nil until the player ticks one (Core\Specs.lua).
     -- run: the run to go on with after a reload (Core\Run.lua).
-    char = {},
+    -- wishes: the starred items, item ID -> where it drops (Core\Wishes.lua).
+    char = { wishes = {} },
     global = { displays = {} }, -- npc ID -> display ID, as the game said (UI\Portrait.lua)
 }
 
@@ -56,6 +57,7 @@ function Addon:OnEnable()
     self:SetupFit()
     self:SetupRun()
     self:SetupDrops()
+    self:SetupWishes()
 end
 
 ---Another profile's settings count from now on.

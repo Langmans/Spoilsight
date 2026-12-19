@@ -21,9 +21,13 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   fades. Once the rolls are done it says who won. Point at it for every roll (Forever), and at a
   boss in the list for all its drops.
 - A run goes on after a `/reload` or a logout of up to an hour.
-- What is for you comes next. Dimmer is what you can use but does not suit your armor type or
+- What is for you is brightest. Dimmer is what you can use but does not suit your armor type or
   specs, dimmest what you cannot use at all; the tooltip says which. **All** / **For me** leaves
   those out.
+- Click the star next to an item to put it on your wishlist. It then goes on top, its boss has a
+  star in the list, and its tooltip names the boss and the dungeon wherever you see it. Entering
+  the dungeon says in chat which boss has it, and so does the drop itself, until you have the
+  item. The Wishlist page of the options has them all, per character.
 - The icons beside it are your specs. The active ones count, both with dual spec; click one to
   count it or not.
 - The book next to an item opens the Dungeon Journal there. Shift-click links an item.

@@ -51,6 +51,7 @@ local function NoteDrop(link, isNew)
     run.drops[index] = run.drops[index] or {}
     if tContains(run.drops[index], itemID) then return end
     table.insert(run.drops[index], itemID)
+    Addon:AnnounceDrop(itemID)
     Addon:QueueWindow()
 end
 

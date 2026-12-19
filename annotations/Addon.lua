@@ -5,6 +5,7 @@
 ---@field L table<string, string> the texts in the client's language
 ---@field NAME string the folder's name
 ---@field SLASH_ALIAS string the slash command's short name
+---@field WISH_ICON string the wishlist's star, for in a text
 ---@field isEra boolean Classic Era rather than WoW: Forever
 ---@field db AddonDB
 ---@field DevOptions? fun(self: Addon): table only in a copy straight from the repository
@@ -37,6 +38,12 @@
 ---@class AddonChar
 ---@field specs? table<integer, true> the specs the player ticked
 ---@field run? SpoilsightRun the run of the last logout or reload, until it goes on
+---@field wishes table<integer, SpoilsightWish> the starred items, by item ID
+
+---Where a starred item drops (Core\Wishes.lua).
+---@class SpoilsightWish
+---@field boss string
+---@field dungeon string
 
 ---@class AddonDB: AceDBObject-3.0
 ---@field char AddonChar
@@ -169,9 +176,15 @@
 ---@field detail FontString
 ---@field right FontString
 ---@field open SpoilsightOpenButton
+---@field star SpoilsightStarButton
 
 ---@class SpoilsightOpenButton: Button
 ---@field row SpoilsightRow
+
+---Puts the row's item on the wishlist.
+---@class SpoilsightStarButton: Button
+---@field row SpoilsightRow
+---@field icon Texture
 
 ---@class SpoilsightLootItem
 ---@field itemID number

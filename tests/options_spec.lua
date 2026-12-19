@@ -10,7 +10,7 @@ describe("the options", function()
     for name, era in pairs(CLIENTS) do
         it("are pages in the game's settings, one per tab in the window's order: " .. name, function()
             local client = NewClient({ era = era }):login()
-            assert.are.same({ TOC_NAME, "Sources", "Class and specs", "Profiles" }, client.pageNames)
+            assert.are.same({ TOC_NAME, "Sources", "Class and specs", "Wishlist", "Profiles" }, client.pageNames)
             assert.are.same({}, client.errors)
             assert.are.equal(era, client.Addon.isEra)
         end)

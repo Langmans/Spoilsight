@@ -510,6 +510,75 @@ function NewClient(opts)
     function C_Item.GetItemQualityColor()
         return 0, 0.44, 0.87, "ff0070dd"
     end
+    -- client.owned: how many of an item the player has, by item ID.
+    client.owned = {}
+    function C_Item.GetItemCount(itemID)
+        return client.owned[itemID] or 0
+    end
+    local waiting = {}
+    Item = {
+        CreateFromItemID = function(_, itemID)
+            return {
+                ContinueOnItemLoad = function(_, callback)
+                    if client.items[itemID] then
+                        callback()
+                    else
+                        waiting[itemID] = waiting[itemID] or {}
+                        table.insert(waiting[itemID], callback)
+                    end
+                end,
+            }
+        end,
+    }
+    ---The server answers for an item that was not loaded.
+    function client:loadItem(itemID, item)
+        self.items[itemID] = item
+        for _, callback in ipairs(waiting[itemID] or {}) do
+            callback()
+        end
+        waiting[itemID] = nil
+    end
+    -- Tooltips: on Era a script on each, elsewhere the post-calls.
+    ItemRefTooltip = newRegion({ name = "ItemRefTooltip", shown = false })
+    local postCalls = {}
+    Enum = Enum or {}
+    Enum.TooltipDataType = { Item = 0 }
+    TooltipDataProcessor = not era
+            and {
+                AddTooltipPostCall = function(kind, callback)
+                    assert(kind == Enum.TooltipDataType.Item)
+                    postCalls[#postCalls + 1] = callback
+                end,
+            }
+        or nil
+    function Region:HasScript(script)
+        return era == true or script ~= "OnTooltipSetItem"
+    end
+    function Region:SetAtlas(atlas)
+        self.atlas = atlas
+    end
+    ---Shows an item's tooltip; nil for one whose item the game does not say.
+    function client:itemTooltip(tooltip, itemID)
+        if era then
+            function tooltip.GetItem()
+                return itemID and "Name", itemID and "|Hitem:" .. itemID .. "::::|h[Name]|h"
+            end
+            for _, hook in ipairs(tooltip.hooks.OnTooltipCleared or {}) do
+                hook(tooltip)
+            end
+            -- Twice, as Era does for a recipe.
+            for _ = 1, 2 do
+                for _, hook in ipairs(tooltip.hooks.OnTooltipSetItem or {}) do
+                    hook(tooltip)
+                end
+            end
+        else
+            for _, callback in ipairs(postCalls) do
+                callback(tooltip, { id = itemID })
+            end
+        end
+    end
+
     -- client.modified: shift or ctrl is down; client.linked: what was linked that way.
     client.linked = {}
     function IsModifiedClick()

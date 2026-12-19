@@ -21,9 +21,13 @@ local BUTTONS = "Interface\\Buttons\\"
 ---@type table<string, number>
 local fitAlpha = { mine = 1, other = 0.6, no = 0.35 }
 local FADED = 0.3 -- what the boss did not drop, once it is known what it did
-local DROPPED = "dropped"
----The order of the list: what dropped this run, then by how it fits.
-local groups = { DROPPED, Addon.fits.mine, Addon.fits.other, Addon.fits.no }
+local STAR, NO_STAR = "auctionhouse-icon-favorite", "auctionhouse-icon-favorite-off"
+local DROPPED, WANTED = "dropped", "wanted"
+---The order of the list: what dropped this run, what is wanted from the wishlist, then by how it fits.
+local groups = { DROPPED, WANTED, Addon.fits.mine, Addon.fits.other, Addon.fits.no }
+local FOR_PLAYER = 3 -- the groups past this one are not for the player
+
+local NO_ITEMS = {}
 
 ---@type SpoilsightWindow?
 local window
@@ -52,13 +56,13 @@ local function Describe(itemID)
     return slot .. ", " .. subtype, icon
 end
 
----An item's name in its quality's colour, or that the game still loads it.
+---The group of the list an item is in.
 ---@param itemID integer
+---@param drops integer[]? what the boss dropped this run
 ---@return string
-local function ItemName(itemID)
-    local name, _, quality = C_Item.GetItemInfo(itemID)
-    if not name then return L.LOADING end
-    return "|c" .. select(4, C_Item.GetItemQualityColor(quality)) .. name .. "|r"
+local function GroupOf(itemID, drops)
+    if drops and tContains(drops, itemID) then return DROPPED end
+    return Addon:IsWanted(itemID) and WANTED or (Addon:GetFit(itemID))
 end
 
 ---One of the current boss's items. A drop says who won it, once that is known.
@@ -86,10 +90,13 @@ local function DrawItem(row, item, run)
     local chance = item.chance and Percent(item.chance) or ""
     row.right:SetText(Addon.IsThin(item.kills) and "|cff808080" .. chance .. "|r" or chance)
     row.open:SetShown(item.opener ~= nil)
-    local hasDropped = drops ~= nil and tContains(drops, item.itemID)
+    row.star.icon:SetAtlas(Addon:IsWish(item.itemID) and STAR or NO_STAR)
+    row.star:Show()
+    local group = GroupOf(item.itemID, drops)
+    local hasDropped = group == DROPPED
     row.detail:SetText(hasDropped and Addon:GetWinner(current, item.itemID) or detail)
     row.tick:SetShown(hasDropped)
-    row:SetAlpha(hasDropped and 1 or drops and FADED or fitAlpha[Addon:GetFit(item.itemID)])
+    row:SetAlpha(hasDropped and 1 or drops and FADED or fitAlpha[group] or 1)
 end
 
 ---The names of a boss's drops on one line; the window draws again for those still loading.
@@ -98,7 +105,7 @@ end
 local function DropNames(drops)
     local names = {}
     for i, itemID in ipairs(drops) do
-        names[i] = ItemName(itemID)
+        names[i] = Addon.ItemName(itemID)
         if names[i] == L.LOADING and window then window.waiting = true end
     end
     return table.concat(names, ", ")
@@ -117,8 +124,10 @@ local function DrawBoss(row, index, run)
     local killed = run.killed[index] == true
     local hasPortrait = Addon.DrawPortrait(row.portrait, boss, killed)
     row.killed:SetShown(killed and not hasPortrait)
-    row.right:SetText("")
+    local wanted = #Addon:GetWanted(boss)
+    row.right:SetText(wanted > 0 and Addon.WISH_ICON .. " " .. wanted or "")
     row.open:Hide()
+    row.star:Hide()
     row:SetAlpha(1)
 end
 
@@ -132,29 +141,34 @@ local function OnRowClick(row)
     end
 end
 
----A boss's drops in full: its line in the list may cut them off.
+---A boss's drops in full, as its line in the list may cut them off, and what is wanted from it.
 ---@param row SpoilsightRow
 ---@param run SpoilsightRun
-local function ShowDrops(row, run)
-    local boss = row.boss
-    local drops = boss and run.drops[boss]
-    if not boss or not drops then return end
+local function ShowBoss(row, run)
+    local index = row.boss
+    if not index then return end
+    local boss, drops = run.dungeon.bosses[index], run.drops[index] or NO_ITEMS
+    local wanted = Addon:GetWanted(boss)
+    if #drops == 0 and #wanted == 0 then return end
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
-    GameTooltip:SetText(run.dungeon.bosses[boss].name)
+    GameTooltip:SetText(boss.name)
     for _, itemID in ipairs(drops) do
-        local winner = Addon:GetWinner(boss, itemID)
-        GameTooltip:AddLine(ItemName(itemID) .. (winner and "  " .. winner or ""), 1, 1, 1)
+        local winner = Addon:GetWinner(index, itemID)
+        GameTooltip:AddLine(Addon.ItemName(itemID) .. (winner and "  " .. winner or ""), 1, 1, 1)
+    end
+    for _, itemID in ipairs(wanted) do
+        GameTooltip:AddLine(Addon.WISH_ICON .. " " .. Addon.ItemName(itemID), 1, 1, 1)
     end
     GameTooltip:Show()
 end
 
----The item's own tooltip, with where its chance comes from and the rolls; or a boss's drops.
+---The item's own tooltip, with where its chance comes from and the rolls; or what a boss has.
 ---@param row SpoilsightRow
 local function OnRowEnter(row)
     local item, run = row.item, Addon:GetRun()
     if not run then return end
     if not item then
-        ShowDrops(row, run)
+        ShowBoss(row, run)
         return
     end
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
@@ -201,6 +215,20 @@ local function OnOpenClick(button)
     if item then Addon:OpenItem(item) end
 end
 
+---@param button SpoilsightStarButton
+local function OnStarEnter(button)
+    ShowHint(button, L.WISHLIST, L.WISH_DESC)
+end
+
+---@param button SpoilsightStarButton
+local function OnStarClick(button)
+    local item, run = button.row.item, Addon:GetRun()
+    if not item or not run then return end
+    local boss = run.dungeon.bosses[run.current]
+    local loot = Addon:GetBossLoot(boss.key)
+    Addon:ToggleWish(item.itemID, boss.name, loot and loot.dungeon or run.dungeon.name)
+end
+
 ---@param frame SpoilsightWindow
 ---@param index integer
 ---@return SpoilsightRow
@@ -236,8 +264,18 @@ local function CreateRow(frame, index)
     row.open:SetScript("OnEnter", OnOpenEnter)
     row.open:SetScript("OnLeave", HideTooltip)
 
+    row.star = CreateFrame("Button", nil, row) --[[@as SpoilsightStarButton]]
+    row.star.row = row
+    row.star:SetSize(16, 16)
+    row.star:SetPoint("RIGHT", row.open, "LEFT", -3, 0)
+    row.star.icon = row.star:CreateTexture(nil, "ARTWORK")
+    row.star.icon:SetAllPoints()
+    row.star:SetScript("OnClick", OnStarClick)
+    row.star:SetScript("OnEnter", OnStarEnter)
+    row.star:SetScript("OnLeave", HideTooltip)
+
     row.right = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    row.right:SetPoint("RIGHT", row.open, "LEFT", -4, 0)
+    row.right:SetPoint("RIGHT", row.star, "LEFT", -4, 0)
     row.right:SetJustifyH("RIGHT")
 
     row.name = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
@@ -444,8 +482,7 @@ local function CreateWindow()
     return frame
 end
 
----The items the list shows: what dropped and what is for the player first, the rest after it or
----left out.
+---The items the list shows, in the order of `groups`; what is not for the player may be left out.
 ---@type SpoilsightLootItem[]
 local listed = {}
 
@@ -463,11 +500,9 @@ local function ListItems(frame, items, drops)
         if fit == Addon.fits.mine then mine = mine + 1 end
     end
     for i, group in ipairs(groups) do
-        -- Past the first two is what is not for the player.
-        if i <= 2 or not Addon.db.profile.onlyMine then
+        if i <= FOR_PLAYER or not Addon.db.profile.onlyMine then
             for _, item in ipairs(items) do
-                local hasDropped = drops and tContains(drops, item.itemID)
-                if group == (hasDropped and DROPPED or Addon:GetFit(item.itemID)) then listed[#listed + 1] = item end
+                if group == GroupOf(item.itemID, drops) then listed[#listed + 1] = item end
             end
         end
     end
@@ -516,7 +551,6 @@ local function DrawRows(frame, run, total)
     return shown * ROW_HEIGHT + (footer and FOOTER_HEIGHT or 0)
 end
 
-local NO_ITEMS = {}
 ---What the list shows, so a new boss or the other list starts at its top.
 ---@type string?
 local drawn
@@ -543,7 +577,9 @@ function Addon:UpdateWindow()
     local items = loot and loot.items or NO_ITEMS
     frame.waiting = false
     local mine = ListItems(frame, items, run.drops[run.current])
-    frame.title:SetText(run.minimized and mine > 0 and L.FOR_YOU:format(list, mine) or list)
+    local title = run.minimized and mine > 0 and L.FOR_YOU:format(list, mine) or list
+    if run.minimized and #self:GetWanted(boss) > 0 then title = Addon.WISH_ICON .. " " .. title end
+    frame.title:SetText(title)
     if run.listing then
         local killed = 0
         for _ in pairs(run.killed) do

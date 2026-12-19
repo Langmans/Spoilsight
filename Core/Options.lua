@@ -96,6 +96,7 @@ function Addon:GetOptionsTable()
             },
             sources = Addon:SourceOptions(),
             fit = Addon:FitOptions(),
+            wishes = Addon:WishOptions(),
             profiles = ProfileOptions(),
         },
     }

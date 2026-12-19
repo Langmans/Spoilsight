@@ -58,8 +58,16 @@ local function TakeSavedRun(instanceID, dungeon)
     return GetServerTime() - saved.savedAt <= KEEP_SECONDS and saved or nil
 end
 
+---The dungeon or raid the player is in.
+---@return integer? instanceID
+local function CurrentInstance()
+    local _, kind, _, _, _, _, _, instanceID = GetInstanceInfo()
+    return (kind == "party" or kind == "raid") and instanceID or nil
+end
+
 ---Makes an instance the current run and shows it. The same dungeon goes on as it was, also after a
 ---reload; another wing of the same instance starts over, with the window left as the player had it.
+---A new run of the dungeon the player is in says what it has from the wishlist.
 ---@param instanceID integer
 ---@param mode string a value of Addon.enterModes
 local function StartRun(instanceID, mode)
@@ -72,7 +80,8 @@ local function StartRun(instanceID, mode)
         if before then
             open, minimized = before.open, before.minimized
         end
-        run = TakeSavedRun(instanceID, dungeon)
+        local saved = TakeSavedRun(instanceID, dungeon)
+        run = saved
             or {
                 instanceID = instanceID,
                 dungeon = dungeon,
@@ -86,6 +95,7 @@ local function StartRun(instanceID, mode)
                 listing = false,
                 away = false,
             }
+        if not saved and instanceID == CurrentInstance() then Addon:AnnounceWishes(dungeon) end
     end
     if run then run.away = false end
     Addon:UpdateWindow()
@@ -118,13 +128,6 @@ function Addon:ToggleWindow(instanceID)
     if instanceID then run.minimized = false end
     run.away = false
     self:UpdateWindow()
-end
-
----The dungeon or raid the player is in.
----@return integer? instanceID
-local function CurrentInstance()
-    local _, kind, _, _, _, _, _, instanceID = GetInstanceInfo()
-    return (kind == "party" or kind == "raid") and instanceID or nil
 end
 
 local function OnEnteringWorld()

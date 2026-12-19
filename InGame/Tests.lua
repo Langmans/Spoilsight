@@ -65,6 +65,15 @@ function Tests:QualityColorEndsInHex()
     AreEqual("string", type((select(4, C_Item.GetItemQualityColor(3)))))
 end
 
+---What the wishlist asks of the client (Core\Wishes.lua): one of the two ways to add to a tooltip.
+function Tests:WishlistCallsExist()
+    Exists(C_Item.GetItemCount)
+    Exists(Item.CreateFromItemID)
+    Exists(C_Texture.GetAtlasInfo("auctionhouse-icon-favorite"))
+    Exists(C_Texture.GetAtlasInfo("auctionhouse-icon-favorite-off"))
+    Exists(GameTooltip:HasScript("OnTooltipSetItem") or TooltipDataProcessor.AddTooltipPostCall)
+end
+
 function Tests:SpecsAreKnown()
     Exists(Addon:GetSpecs()[1])
 end

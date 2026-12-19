@@ -365,13 +365,23 @@ Option **Open in**: Automatic / Dungeon Journal / AtlasLoot; the button hides
 when neither is loaded. Uses the internal calls listed above, each in `pcall`.
 Shift-click on the item = chat link, Ctrl-click = dressing room.
 
+## Wishlist
+
+A star next to an item puts it on the wishlist, per character. The boss and
+the dungeon are saved with it, so a tooltip needs no loot source. An item is
+*wanted* while it is starred and the player has none (`GetItemCount`, bank
+included): only then is it on top, marked in the list and said in chat. Chat
+names it once per run, not after a reload. Tooltips get their line through
+`OnTooltipSetItem` on Era, where a recipe runs that script twice, and through
+`TooltipDataProcessor` on Forever.
+
 ## Ideas for players (proposals, not decided)
 
 Claude's proposals from 2026-12-19, to weigh against Raccoon once Ruben has tried it:
 
-- **Wishlist**: star an item in the window. Then:
-  - entering a dungeon says which boss drops a starred item;
-  - the item's tooltip anywhere names the boss and dungeon.
+- **Other addons' wishlists** (Ruben's idea, for later): count what is on them
+  too, behind adapters like the loot sources. Which ones exist for Forever and
+  Era, and can be read, is still to be looked up.
 - **Upgrade marker**: compares the item with what is worn in that slot, by
   item level, or by the Pawn score when Pawn is installed.
 - **Already owned**: dims items in the bags, the bank or worn, so a second

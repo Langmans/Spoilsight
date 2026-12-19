@@ -34,7 +34,8 @@ once, and their answers are merged by itemID:
 - When the sources disagree on a field, the first adapter in the **priority
   order** wins (a list the player can reorder). The default is Dungeon Journal,
   then AtlasLoot.
-- Drop chance: the first adapter that has one. "?" when none has one.
+- Drop chances come from **rate adapters** of their own (see Drop chances),
+  not from the loot adapters.
 - The "open" button opens the source that delivered the item; when both did,
   the first in the priority order.
 - A new loot addon is one new adapter file, with no change elsewhere. Era only
@@ -131,16 +132,34 @@ or put them in a group of their own. Every source except SourceSeekDB,
 Spyglass, DropTables and the DQA API exposes unversioned internal tables, so
 each adapter checks the format and runs in `pcall`.
 
-## Drop chances
+## Drop chances: rate adapters
 
-Shown per item with the source tag:
+Decided 2026-12-19. Which items a boss drops and how likely each one is are
+two separate questions. Drop chances get adapters of their own, apart from the
+loot adapters:
 
-- **C**: Classic number from AtlasLoot's `droprate.lua` (used whenever AtlasLoot
-  is loaded, also when Dungeon Journal is the loot source).
-- **You**: own kill log ("seen 1 in 4 kills").
-- **?**: unknown (new Forever items).
+- A rate adapter answers `GetChance(npcID, itemID)` with a chance, and
+  optionally the number of drops and of kills it rests on, plus a short
+  source tag.
+- The options list the rate adapters with a checkbox and a priority order,
+  as for the loot sources. Per item, the first checked adapter with an
+  answer wins.
+- When the drops and kills are known, they are shown ("12%, 240 kills"). A
+  chance resting on fewer than 20 kills is dimmed.
+- "?" when no adapter knows the item.
 
-Option **Drop chances**: Classic + own / own only / off.
+Rate adapters, in default order:
+1. **LootDBLua** (Forever): `GetDropChance` / `GetMobDrops`, measured on
+   Forever with drops and kills. Ruben's pick.
+2. **DropTables_Data** (Forever): `DropTablesData.GetChance`.
+3. **SourceSeekDB** (Forever): `GetDropChance(item, "npc", id)`.
+4. **AtlasLoot** `droprate.lua` (Era and Forever): Classic numbers, tagged
+   "Classic".
+5. Loot adapters that bring their own chance (Lootified, Spyglass,
+   DungeonSmart) can also register as a rate adapter.
+
+Raccoon was tried by Ruben on 2026-12-19 and rejected. Spoilsight goes ahead
+on its own design.
 
 ## Class check: adapter behind an option
 

@@ -88,6 +88,7 @@ end
 
 function Addon:OnEnable()
     self:SetupFit()
+    self:SetupInspect()
     self:SetupRun()
     self:SetupDrops()
     self:SetupWishes()

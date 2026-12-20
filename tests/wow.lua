@@ -171,6 +171,31 @@ function NewClient(opts)
         local others = #client.group
         return others > 0 and not client.raidIndex and others + 1 or others
     end
+    -- A member can have specs, { group ID, name } each, with points, the talents in each of them; far
+    -- is one out of range. client.inspects: the units that were inspected. The answer comes a moment
+    -- later, and is kept as client.inspectee until that to the next.
+    client.inspects, client.inspectee = {}, nil
+    function UnitGUID(unit)
+        local other = member(unit)
+        return not other and "Player-0" or other.guid or "Player-" .. unit:match("%d+$")
+    end
+    function CanInspect()
+        return true
+    end
+    function CheckInteractDistance(unit)
+        assert(not client.inCombat, "protected in combat")
+        return not member(unit).far
+    end
+    function NotifyInspect(unit)
+        client.inspects[#client.inspects + 1] = unit
+        local guid, other = UnitGUID(unit), member(unit)
+        C_Timer.After(0.2, function()
+            client.inspectee = other
+            client:fire("INSPECT_READY", guid)
+        end)
+    end
+    InspectFrame = nil
+    Constants = { TraitConsts = { INSPECT_TRAIT_CONFIG_ID = -1 } }
     -- client.specs: the groups of the class's one talent tree, { group ID, name }, as Forever has them;
     -- client.activeSpecs: the place in it of what each spec group has most points in, false for none.
     -- A spec group's talents have its own number as config ID. Era has client.talentTabs, the names of
@@ -182,7 +207,11 @@ function NewClient(opts)
         function GetNumTalentTabs()
             return #client.talentTabs
         end
-        function GetTalentTabInfo(index)
+        function GetTalentTabInfo(index, isInspect)
+            if isInspect then
+                local other = client.inspectee
+                return index, other.specs[index][2], "", 136000 + index, other.points[index]
+            end
             return index, client.talentTabs[index], "", 136000 + index, client.talentPoints[index] or 0
         end
     else
@@ -199,14 +228,19 @@ function NewClient(opts)
                 return #client.specs > 0 and 1 or nil
             end,
         }
+        -- The talents of who was inspected have a config ID and a tree of their own.
+        local INSPECTED, INSPECTED_TREE = -1, 2000
         C_Traits = {
+            HasValidInspectData = function()
+                return client.inspectee ~= nil and client.inspectee.specs ~= nil
+            end,
             GetConfigInfo = function(configID)
-                return { ID = configID, treeIDs = { 1058 } }
+                return { ID = configID, treeIDs = { configID == INSPECTED and INSPECTED_TREE or 1058 } }
             end,
             -- In no order: orderIndex says which comes first.
-            GetGroupDisplayInfoByTreeID = function()
+            GetGroupDisplayInfoByTreeID = function(treeID)
                 local groups = {}
-                for i, spec in ipairs(client.specs) do
+                for i, spec in ipairs(treeID == INSPECTED_TREE and client.inspectee.specs or client.specs) do
                     table.insert(groups, 1, {
                         groupID = spec[1],
                         treeID = 1058,
@@ -222,10 +256,13 @@ function NewClient(opts)
                 local infos = {}
                 for i, groupID in ipairs(groupIDs) do
                     local isTop = top and client.specs[top] and client.specs[top][1] == groupID
-                    infos[i] = {
-                        traitNodeGroupID = groupID,
-                        currencyInfos = { { spent = isTop and 20 or top and 3 or 0 } },
-                    }
+                    local spent = isTop and 20 or top and 3 or 0
+                    if configID == INSPECTED then
+                        for place, spec in ipairs(client.inspectee.specs) do
+                            if spec[1] == groupID then spent = client.inspectee.points[place] end
+                        end
+                    end
+                    infos[i] = { traitNodeGroupID = groupID, currencyInfos = { { spent = spent } } }
                 end
                 return infos
             end,
@@ -770,6 +807,9 @@ function NewClient(opts)
         return client.time * 1000
     end
 
+    function IsInInstance()
+        return client.instanceID ~= nil, client.instanceID and "party" or "none"
+    end
     function GetInstanceInfo()
         if client.instanceID then return "Instance", "party", 1, "Normal", 5, 0, false, client.instanceID end
         return "Azeroth", "none", 0, "", 0, 0, false, 0

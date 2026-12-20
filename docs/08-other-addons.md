@@ -101,8 +101,10 @@ LibCanUse-1.0 and LibItemFilter-0.1 are from 2011 and have no licence that allow
 The idea of reading "Classes:" in the tooltip and of a level between usable and not usable
 came from the first.
 
-LibSpecialization is not used for the specs. It only gives the active half of a dual spec,
-and it sends messages to the group.
+LibSpecialization (in BigWigs) is not used for the specs. Of the player it only gives the
+active half of a dual spec. Of the group it only knows those who have an addon with it, as
+it goes by messages; inspecting finds everyone in range. Details inspects too, but keeps the
+game's own spec ID, which on Forever only says the class. LibGroupTalents is from 2011.
 
 ## Other sources of loot
 

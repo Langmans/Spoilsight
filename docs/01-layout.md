@@ -19,6 +19,7 @@ Core\Core.xml     the core, in this order:
   Fit.lua         whether an item is for the player, and the class checks
   Group.lua       who else in the group an item is for
   Quests.lua      items that start a quest, or that a quest needs
+  Inspect.lua     the specs of the others in the group
   Favourites.lua  other addons' favourites
   Upgrades.lua    whether an item is an upgrade, as another addon says
   Prices.lua      what an item sells for

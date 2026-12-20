@@ -160,6 +160,17 @@ function Tests:SpecsAreKnown()
     end
 end
 
+---What inspecting the group needs (Core\Inspect.lua).
+function Tests:GroupCanBeInspected()
+    Exists(NotifyInspect)
+    Exists(CanInspect)
+    Exists(CheckInteractDistance)
+    if not Addon.isEra then
+        Exists(C_Traits.HasValidInspectData)
+        Exists(Constants.TraitConsts.INSPECT_TRAIT_CONFIG_ID)
+    end
+end
+
 function Tests:SavedDataIsLoaded()
     Exists(Addon.db)
     AreEqual(Addon.db.sv, _G[Addon.Global("DB")])

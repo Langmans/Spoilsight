@@ -41,7 +41,9 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   **With disenchant value** adds what disenchanting it gives; **Value beside a roll** switches it
   all off.
 - In a group, the tooltip and the line beside a roll also show the class icons of the others the item is for:
-  who wears that kind of armor or uses that weapon.
+  who wears that kind of armor or uses that weapon. In a dungeon their specs follow, by inspecting
+  them when they are near, so they need no addon: "Priest Holy" is then only there for what suits
+  Holy.
 - An item a quest in your log still needs has a question mark on its icon, and one that starts a
   quest an exclamation mark. Once you have done that quest, the item turns grey.
 - Under the list of bosses stands how much the ones still alive have for you, and how likely it is

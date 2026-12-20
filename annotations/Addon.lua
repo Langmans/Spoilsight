@@ -19,6 +19,7 @@
 ---A spec of the player's class (Core\Specs.lua).
 ---@class SpoilsightSpec
 ---@field id integer the retail game's for that talent tree
+---@field group integer its group in Forever's talent tree
 ---@field name string
 ---@field icon number
 ---@field wants table<string, true> the stats that suit it

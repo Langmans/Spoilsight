@@ -80,6 +80,23 @@ player has or cannot use.
   does not name them, the ticked specs the stats suit are named, unless that is all
   of them.
 
+## Who else it is for
+
+`Core\Group.lua`, in an item's tooltip and beside a roll: the classes in the group that
+wear that armour or use that weapon. What every class can use has no such line.
+
+`Core\Inspect.lua` adds their specs, by inspecting them. They need no addon for it:
+
+- In a dungeon, one member every 2 seconds, not in combat nor while the player looks at
+  someone themself, and only who is close enough. Who gives no answer is asked 5 times.
+- The game then has their talents as if they were the player's: on Era with the second
+  argument of `GetTalentTabInfo`, on Forever under `INSPECT_TRAIT_CONFIG_ID`.
+- What another addon inspects is read too.
+- A member whose spec is known is only named for items that suit it. The game gives the
+  talents in use, so not the other half of a dual spec.
+- It is kept by GUID until the next loading screen. A member whose GUID the game hides
+  counts by class only.
+
 ## The wishlist
 
 `Core\Wishes.lua`. A star puts an item on the list, per character, with its boss and

@@ -78,47 +78,56 @@ local classSpecs = {
 ---The player's specs, made once the game has them.
 ---@type SpoilsightSpec[]
 local specs = {}
----The groups of those specs in Forever's talent tree, and the spec ID of each.
----@type integer[], table<integer, integer>
-local groupIDs, groupSpecs = {}, {}
 
 ---@param data SpoilsightSpecData
 ---@param name string
 ---@param icon number?
-local function AddSpec(data, name, icon)
-    specs[#specs + 1] =
-        { id = data[1], name = name, icon = icon or UNKNOWN_ICON, wants = wants[data[3]], shield = data[4] }
+---@return SpoilsightSpec
+local function MakeSpec(data, name, icon)
+    return {
+        id = data[1],
+        group = data[2],
+        name = name,
+        icon = icon or UNKNOWN_ICON,
+        wants = wants[data[3]],
+        shield = data[4],
+    }
 end
 
 ---Era's talent trees.
----@param known SpoilsightSpecData[]
-local function ReadTabs(known)
-    ---@diagnostic disable-next-line: wrong-flavor-api
-    for index = 1, GetNumTalentTabs() do
-        local _, name, _, icon = GetTalentTabInfo(index)
-        if name then AddSpec(known[index], name, icon) end
+---@param classData SpoilsightSpecData[]
+---@param isInspect boolean of who was inspected last
+---@return SpoilsightSpec[]
+local function ReadTabs(classData, isInspect)
+    ---@type SpoilsightSpec[]
+    local list = {}
+    for index, data in ipairs(classData) do
+        local _, name, _, icon = GetTalentTabInfo(index, isInspect)
+        if name then list[#list + 1] = MakeSpec(data, name, icon) end
     end
+    return list
 end
 
 ---The groups of Forever's one talent tree per class; there is none before the first talents.
----@param known SpoilsightSpecData[]
-local function ReadGroups(known)
+---@param classData SpoilsightSpecData[]
+---@param configID integer?
+---@return SpoilsightSpec[]
+local function ReadGroups(classData, configID)
+    ---@type SpoilsightSpec[]
+    local list = {}
     ---@diagnostic disable-next-line: wrong-flavor-api
-    local configID = C_ClassTalents.GetActiveConfigID()
     local config = configID and C_Traits.GetConfigInfo(configID)
     local treeID = config and config.treeIDs[1]
-    if not treeID then return end
+    if not treeID then return list end
     ---@type SpoilsightTalentGroup[]
     ---@diagnostic disable-next-line: wrong-flavor-api
     local groups = C_Traits.GetGroupDisplayInfoByTreeID(treeID)
-    for _, data in ipairs(known) do
+    for _, data in ipairs(classData) do
         for _, group in ipairs(groups) do
-            if group.groupID == data[2] then
-                AddSpec(data, group.displayName, group.icon)
-                groupIDs[#groupIDs + 1], groupSpecs[data[2]] = data[2], data[1]
-            end
+            if group.groupID == data[2] then list[#list + 1] = MakeSpec(data, group.displayName, group.icon) end
         end
     end
+    return list
 end
 
 ---The specs of the player's class; none when the game does not say.
@@ -126,8 +135,12 @@ end
 function Addon:GetSpecs()
     if #specs > 0 then return specs end
     local _, class = UnitClass("player")
-    local read = Addon.isEra and ReadTabs or ReadGroups
-    read(classSpecs[class])
+    if Addon.isEra then
+        specs = ReadTabs(classSpecs[class], false)
+    else
+        ---@diagnostic disable-next-line: wrong-flavor-api
+        specs = ReadGroups(classSpecs[class], C_ClassTalents.GetActiveConfigID())
+    end
     return specs
 end
 
@@ -136,33 +149,41 @@ end
 ---@type table<integer, true>?
 local active
 
----The spec most points of a set of talents are in, the first of equals.
----@param configID integer
----@return integer? specID nil before the first point
-local function TopSpec(configID)
-    ---@type SpoilsightTalentPoints[]
-    ---@diagnostic disable-next-line: wrong-flavor-api
-    local infos = C_Traits.GetGroupCurrencyInfo(configID, groupIDs)
-    ---@type integer?, integer
+---The talent tree most points are in on Era, the first of equals.
+---@param list SpoilsightSpec[]
+---@param isInspect boolean of who was inspected last
+---@return SpoilsightSpec? spec nil before the first point
+local function TopTab(list, isInspect)
+    ---@type SpoilsightSpec?, integer
     local top, most = nil, 0
-    for _, info in ipairs(infos) do
-        local points = info.currencyInfos[1]
-        if points and points.spent > most then
-            top, most = groupSpecs[info.traitNodeGroupID], points.spent
+    for index, spec in ipairs(list) do
+        local _, _, _, _, points = GetTalentTabInfo(index, isInspect)
+        if points and points > most then
+            top, most = spec, points
         end
     end
     return top
 end
 
----The talent tree most points are in on Era, the first of equals.
----@return integer? specID nil before the first point
-local function TopTab()
-    ---@type integer?, integer
+---The spec most points of a set of talents are in on Forever, the first of equals.
+---@param list SpoilsightSpec[]
+---@param configID integer
+---@return SpoilsightSpec? spec nil before the first point
+local function TopGroup(list, configID)
+    ---@type integer[], table<integer, SpoilsightSpec>
+    local groupIDs, byGroup = {}, {}
+    for i, spec in ipairs(list) do
+        groupIDs[i], byGroup[spec.group] = spec.group, spec
+    end
+    ---@type SpoilsightTalentPoints[]
+    ---@diagnostic disable-next-line: wrong-flavor-api
+    local infos = C_Traits.GetGroupCurrencyInfo(configID, groupIDs)
+    ---@type SpoilsightSpec?, integer
     local top, most = nil, 0
-    for index, spec in ipairs(Addon:GetSpecs()) do
-        local _, _, _, _, points = GetTalentTabInfo(index)
-        if points and points > most then
-            top, most = spec.id, points
+    for _, info in ipairs(infos) do
+        local points = info.currencyInfos[1]
+        if points and points.spent > most then
+            top, most = byGroup[info.traitNodeGroupID], points.spent
         end
     end
     return top
@@ -170,19 +191,36 @@ end
 
 ---@return table<integer, true>
 local function ReadActive()
-    local found = {}
+    local found, list = {}, Addon:GetSpecs()
     if Addon.isEra then
-        local specID = TopTab()
-        if specID then found[specID] = true end
+        local spec = TopTab(list, false)
+        if spec then found[spec.id] = true end
         return found
     end
     for group = 1, GetNumSpecGroups() do
         ---@diagnostic disable-next-line: wrong-flavor-api
         local configID = C_SpecializationInfo.GetCombatConfigIDForSpecGroup(group)
-        local specID = configID and TopSpec(configID)
-        if specID then found[specID] = true end
+        local spec = configID and TopGroup(list, configID)
+        if spec then found[spec.id] = true end
     end
     return found
+end
+
+---The spec of the player who was inspected last.
+---@param class string
+---@return SpoilsightSpec? spec nil for one without talents
+---@return boolean isRead false when the game does not have their talents
+function Addon.ReadInspectedSpec(class)
+    if Addon.isEra then
+        local list = ReadTabs(classSpecs[class], true)
+        return TopTab(list, true), #list > 0
+    end
+    ---@diagnostic disable-next-line: wrong-flavor-api
+    if not C_Traits.HasValidInspectData() then return nil, false end
+    ---@diagnostic disable-next-line: wrong-flavor-api
+    local configID = Constants.TraitConsts.INSPECT_TRAIT_CONFIG_ID
+    local list = ReadGroups(classSpecs[class], configID)
+    return TopGroup(list, configID), #list > 0
 end
 
 ---Has the talents read again, as the player changed them.
@@ -234,6 +272,7 @@ local function Suits(spec, stats, isShield)
     end
     return neutral
 end
+Addon.Suits = Suits
 
 ---Whether an item with these stats suits one of the specs that count; it does when none counts.
 ---@param stats table<string, number>

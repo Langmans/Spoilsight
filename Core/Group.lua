@@ -1,50 +1,73 @@
 local _, ns = ...
 
--- Who else in the group an item is for, as class icons: of use when deciding on need or greed. Only
--- classes, as the game can hide names in a dungeon.
+-- Who else in the group an item is for, as class icons with the spec where it is known: of use when
+-- deciding on need or greed. No names, as the game can hide those in a dungeon.
 
 ---@type Addon
 local Addon = ns
 
 local ICON = "|A:classicon-%s:14:14|a"
 
----The classes an item is for, in the order of the group, and how many there are of each.
 ---@type string[]
-local classes = {}
+local units = {}
+
+---The others in the group. The list is the same one each time.
+---@return string[]
+function Addon.GetGroupUnits()
+    wipe(units)
+    local own = UnitInRaid("player")
+    for index = 1, GetNumGroupMembers() - (own and 0 or 1) do
+        if index ~= own then units[#units + 1] = (own and "raid" or "party") .. index end
+    end
+    return units
+end
+
+---Who an item is for, in the order of the group, and how many there are of each.
+---@type string[]
+local kinds = {}
 ---@type table<string, integer>
 local counts = {}
 
 ---@param class string
-local function Count(class)
-    if not counts[class] then classes[#classes + 1] = class end
-    counts[class] = (counts[class] or 0) + 1
+---@param spec SpoilsightSpec?
+local function Count(class, spec)
+    local kind = ICON:format(class:lower()) .. (spec and " " .. spec.name or "")
+    if not counts[kind] then kinds[#kinds + 1] = kind end
+    counts[kind] = (counts[kind] or 0) + 1
 end
 
----Counts a member when the item is for their class.
+---Counts a member when the item is for their class, and for their spec when that is known.
 ---@param unit string
 ---@param itemID integer
-local function AddMember(unit, itemID)
+---@param link string?
+---@return boolean hasSpec whether a spec is named
+local function AddMember(unit, itemID, link)
     local _, class = UnitClass(unit)
     -- Nothing while the game still loads them.
-    if not class or Addon.IsSecret(class) then return end
+    if not class or Addon.IsSecret(class) then return false end
     local level = UnitLevel(unit)
     if Addon.IsSecret(level) or level <= 0 then level = UnitLevel("player") end
-    if Addon.IsForClass(itemID, class, level) then Count(class) end
+    if not Addon.IsForClass(itemID, class, level) then return false end
+    local spec = Addon.GetMemberSpec(unit)
+    if spec and not Addon.IsForSpec(itemID, link, spec) then return false end
+    Count(class, spec)
+    return spec ~= nil
 end
 
----The class icons of the others in the group an item is for, with a number when there are more of one.
+---The others in the group an item is for, with a number when there are more of one.
 ---@param itemID integer
+---@param link string? the link of one that drops
 ---@return string? icons nil when it is for none of them, or for everyone
-function Addon:GetGroupIcons(itemID)
-    wipe(classes)
+function Addon:GetGroupIcons(itemID, link)
+    wipe(kinds)
     wipe(counts)
-    local own = UnitInRaid("player")
-    for index = 1, GetNumGroupMembers() - (own and 0 or 1) do
-        if index ~= own then AddMember((own and "raid" or "party") .. index, itemID) end
+    local hasSpecs = false
+    for _, unit in ipairs(self.GetGroupUnits()) do
+        hasSpecs = AddMember(unit, itemID, link) or hasSpecs
     end
-    if #classes == 0 then return nil end
-    for i, class in ipairs(classes) do
-        classes[i] = ICON:format(class:lower()) .. (counts[class] > 1 and counts[class] or "")
+    if #kinds == 0 then return nil end
+    for i, kind in ipairs(kinds) do
+        if counts[kind] > 1 then kinds[i] = kind .. (hasSpecs and " x" or "") .. counts[kind] end
     end
-    return table.concat(classes)
+    return table.concat(kinds, hasSpecs and "  " or "")
 end

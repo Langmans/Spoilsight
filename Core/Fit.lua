@@ -107,6 +107,18 @@ function Addon.IsForClass(itemID, class, level)
     return isKind and BuiltIn(classID, subclassID, equipLoc, class, level) == true
 end
 
+---Whether gear suits a spec by its stats; it does while the game still loads the item.
+---@param itemID integer
+---@param ownLink string? the link of one that drops
+---@param spec SpoilsightSpec
+---@return boolean
+function Addon.IsForSpec(itemID, ownLink, spec)
+    local _, _, _, _, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
+    local _, link = C_Item.GetItemInfo(ownLink or itemID)
+    if not link then return true end
+    return Addon.Suits(spec, GetStats(link) or {}, classID == ARMOR and subclassID == SHIELD)
+end
+
 ---@param name string
 ---@return fun(): boolean
 local function HasLibrary(name)

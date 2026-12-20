@@ -7,6 +7,7 @@
     <Script file="Sources.lua"/>
     <Script file="Specs.lua"/>
     <Script file="Fit.lua"/>
+    <Script file="Filter.lua"/>
     <Script file="Group.lua"/>
     <Script file="Inspect.lua"/>
     <Script file="Quests.lua"/>

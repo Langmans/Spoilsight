@@ -41,6 +41,7 @@ ForeverDungeonJournalFrame = nil
 ---@field ItemDB AtlasLootItemDB
 ---@field Data { Droprate: AtlasLootDroprate }
 ---@field Addons? AtlasLootAddons
+---@field Locales table<string, string>
 ---@field GUI? { frame: AtlasLootFrame? }
 ---@field db { GUI: { selected: (string|integer)[] } } the module, dungeon, boss, difficulty and page it shows
 

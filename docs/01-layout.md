@@ -17,6 +17,7 @@ Core\Core.xml     the core, in this order:
   Sources.lua     loot and drop chances: asks, merges and keeps them
   Specs.lua       the player's specs, which count, and the stats each wants
   Fit.lua         whether an item is for the player, and the class checks
+  Filter.lua      the kinds of loot the player leaves out, and the labels for them
   Group.lua       who else in the group an item is for
   Quests.lua      items that start a quest, or that a quest needs
   Inspect.lua     the specs of the others in the group

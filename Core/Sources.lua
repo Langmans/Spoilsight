@@ -36,6 +36,39 @@ function Addon:RegisterSource(kind, source)
     wipe(cache)
 end
 
+---For a loot source, one per dungeon.
+---@return SpoilsightOrigins
+function Addon.NewOrigins()
+    return { bosses = {}, trash = {} }
+end
+
+---Notes where items come from.
+---@param origins SpoilsightOrigins
+---@param items number[]
+---@param boss string? nil for ordinary mobs
+function Addon.AddOrigins(origins, items, boss)
+    for _, itemID in ipairs(items) do
+        if boss then
+            local bosses = origins.bosses[itemID] or {}
+            -- A source can have an item of a boss twice, or a boss on two pages.
+            if not tContains(bosses, boss) then bosses[#bosses + 1] = boss end
+            origins.bosses[itemID] = bosses
+        else
+            origins.trash[itemID] = true
+        end
+    end
+end
+
+---Notes on an item where else it comes from; the first source that names more bosses counts.
+---@param item SpoilsightLootItem
+---@param origins SpoilsightOrigins?
+local function AddOrigin(item, origins)
+    if not origins then return end
+    local bosses = origins.bosses[item.itemID]
+    if not item.bosses and bosses and #bosses > 1 then item.bosses = bosses end
+    item.isTrash = item.isTrash or origins.trash[item.itemID]
+end
+
 ---The player's settings for one kind of source.
 ---@param kind string
 ---@return SpoilsightSourceSettings
@@ -380,6 +413,7 @@ function Addon:GetBossLoot(key)
                         boss.items[#boss.items + 1] = item
                     end
                     item.sources[source.key] = true
+                    AddOrigin(item, found.origins)
                     if source.OpenItem and not item.opener then item.opener = source.key end
                 end
             end

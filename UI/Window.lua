@@ -140,7 +140,8 @@ local function DrawItem(row, item, run)
     end
     row.quest:SetShown(quest ~= nil)
     local winner = hasDropped and Addon.GetWinner(run, current, item.itemID)
-    row.detail:SetText(winner or group == OWNED and L.OWNED or detail)
+    if group == OWNED then detail = Addon.IsLearned(item.itemID) and ITEM_SPELL_KNOWN or L.OWNED end
+    row.detail:SetText(winner or detail .. Addon.OriginLabel(item))
     row.tick:SetShown(hasDropped)
     DrawArrow(row.upgrade, item.itemID)
     row:SetAlpha(hasDropped and 1 or drops and FADED or fitAlpha[group] or 1)
@@ -230,6 +231,10 @@ local function OnRowEnter(row)
         end
         GameTooltip:AddLine(line, 0.6, 0.8, 1)
     end
+    if item.bosses then
+        GameTooltip:AddLine(L.SHARED_BY:format(table.concat(item.bosses, ", ")), 0.56, 0.72, 0.85, true)
+    end
+    if item.isTrash then GameTooltip:AddLine(L.TRASH_TOO, 0.56, 0.72, 0.85) end
     local fit = Addon:GetFit(item.itemID)
     if Addon:GetQuestUse(item.itemID) == Addon.questUses.done then
         GameTooltip:AddLine(L.QUEST_DONE, 0.6, 0.6, 0.6)
@@ -528,12 +533,14 @@ local function ListItems(frame, items, drops)
     for _, item in ipairs(items) do
         local isForPlayer, isKnown = Addon:IsForPlayer(item.itemID)
         if not isKnown then frame.waiting = true end
-        if isForPlayer and isKnown then mine = mine + 1 end
+        if isForPlayer and isKnown and not Addon:IsHidden(item) then mine = mine + 1 end
     end
     for i, group in ipairs(groups) do
         if i <= FOR_PLAYER or not Addon.db.profile.onlyMine then
             for _, item in ipairs(items) do
-                if group == GroupOf(item.itemID, drops) then listed[#listed + 1] = item end
+                if group == GroupOf(item.itemID, drops) and (group == DROPPED or not Addon:IsHidden(item)) then
+                    listed[#listed + 1] = item
+                end
             end
         end
     end

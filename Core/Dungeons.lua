@@ -63,7 +63,7 @@ end
 ---@param boss string
 local function CountItem(tally, item, boss)
     local itemID = item.itemID
-    if seen[itemID] then return end
+    if seen[itemID] or Addon:IsHidden(item) then return end
     seen[itemID] = true
     local isWanted = Addon:IsWanted(itemID)
     local isForPlayer, isKnown = Addon:IsForPlayer(itemID)

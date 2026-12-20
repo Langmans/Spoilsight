@@ -40,6 +40,11 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   auction house when you have Auctionator or TradeSkillMaster and it does not bind on pickup.
   **With disenchant value** adds what disenchanting it gives; **Value beside a roll** switches it
   all off.
+- An item that more bosses of the dungeon drop says so ("3 bosses"), and one that ordinary mobs drop
+  too says "trash"; the tooltip names the bosses. What only ordinary mobs drop is not in the list.
+- The **Loot** page of the options leaves kinds of loot out: shared, trash, recipes of professions
+  you do not have, recipes you already know (Forever), or those of one profession. What is on your
+  wishlist or just dropped always shows.
 - In a group, the tooltip and the line beside a roll also show the class icons of the others the item is for:
   who wears that kind of armor or uses that weapon. In a dungeon their specs follow, by inspecting
   them when they are near, so they need no addon: "Priest Holy" is then only there for what suits

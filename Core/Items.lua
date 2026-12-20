@@ -33,15 +33,36 @@ function Addon.LinkItem(link)
     return tonumber(link:match("|Hitem:(%d+)")) --[[@as integer?]]
 end
 
----Whether the player has an item, worn, in the bags or in the bank. The game counts by item ID, so
----for one with a suffix it cannot say: the player's may have other stats.
+---Recipe -> whether the player knows it, until they learn one.
+---@type table<integer, boolean>
+local learned = {}
+
+function Addon.ForgetLearned()
+    wipe(learned)
+end
+
+---Whether an item is a recipe the player already knows, as its tooltip says; only on Forever.
+---@param itemID integer
+---@return boolean
+function Addon.IsLearned(itemID)
+    if learned[itemID] ~= nil then return learned[itemID] end
+    local _, _, _, _, _, classID = C_Item.GetItemInfoInstant(itemID)
+    if classID ~= RECIPE then return false end
+    local isLearned = Addon.FindTooltipLine(itemID, ITEM_SPELL_KNOWN) ~= nil
+    -- The tooltip is not complete while the game loads the item.
+    if C_Item.GetItemInfo(itemID) then learned[itemID] = isLearned end
+    return isLearned
+end
+
+---Whether the player has an item, worn, in the bags or in the bank, or knows the recipe. The game
+---counts by item ID, so for one with a suffix it cannot say: the player's may have other stats.
 ---@param itemID integer
 ---@param ownLink string? the link of one that drops
 ---@return boolean
 function Addon.HasItem(itemID, ownLink)
     local suffix = ownLink and ownLink:match(SUFFIX)
     if suffix and suffix ~= "0" then return false end
-    return C_Item.GetItemCount(itemID, true) > 0
+    return C_Item.GetItemCount(itemID, true) > 0 or Addon.IsLearned(itemID)
 end
 
 ---Whether it matters to whom an item goes: gear and recipes, not cloth or potions.

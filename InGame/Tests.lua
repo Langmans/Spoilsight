@@ -160,6 +160,12 @@ function Tests:SpecsAreKnown()
     end
 end
 
+---The recipe subclasses have names, for the checkboxes (Core\Filter.lua).
+function Tests:ProfessionsHaveNames()
+    Exists(C_Item.GetItemSubClassInfo(9, 2))
+    Exists(ITEM_SPELL_KNOWN)
+end
+
 ---What inspecting the group needs (Core\Inspect.lua).
 function Tests:GroupCanBeInspected()
     Exists(NotifyInspect)

@@ -27,9 +27,10 @@
     <g class="mid">
       <rect class="page" x="16" y="32" width="76" height="24"/><text class="white" x="54" y="48">General</text>
       <rect class="tab" x="96" y="32" width="76" height="24"/><text class="label" x="134" y="48">Sources</text>
-      <rect class="tab" x="176" y="32" width="118" height="24"/><text class="label" x="235" y="48">Class and specs</text>
-      <rect class="tab" x="298" y="32" width="76" height="24"/><text class="label" x="336" y="48">Wishlist</text>
-      <rect class="tab" x="378" y="32" width="76" height="24"/><text class="label" x="416" y="48">Profiles</text>
+      <rect class="tab" x="176" y="32" width="60" height="24"/><text class="label" x="206" y="48">Loot</text>
+      <rect class="tab" x="240" y="32" width="118" height="24"/><text class="label" x="299" y="48">Class and specs</text>
+      <rect class="tab" x="362" y="32" width="76" height="24"/><text class="label" x="400" y="48">Wishlist</text>
+      <rect class="tab" x="442" y="32" width="76" height="24"/><text class="label" x="480" y="48">Profiles</text>
     </g>
     <rect class="page" x="16" y="56" width="508" height="302"/>
     <text class="white" x="28" y="78" font-size="11">Shows the loot of the dungeon you are in, boss by boss, with the drop chances.</text>

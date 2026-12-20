@@ -68,6 +68,7 @@ end
 local function FakeAtlasLoot(client)
     local storage = {}
     local atlas = {
+        Locales = { Trash = "Trash", ["Trash Mobs"] = "Trash Mobs" },
         ItemDB = {
             Get = function(_, name)
                 return storage[name]
@@ -97,7 +98,7 @@ local function FakeAtlasLoot(client)
                         [1] = { { 1, 271096 }, { 2, 271099 }, { 16, "INV_Box_01", nil, "Forever" } },
                     },
                     { name = "Twins", npcID = { 500, 501 }, specialType = "rare", [1] = { { 1, 1111 } } },
-                    { name = "Trash", ExtraList = true, [1] = { { 1, 1 } } },
+                    { name = "Trash", ExtraList = true, [1] = { { 1, 1 }, { 2, 1111 } } },
                 },
             },
             -- Two wings of one instance.

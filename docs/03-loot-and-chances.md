@@ -13,6 +13,16 @@ the player's order, and merges the answers by item ID:
 - `opener` is the first source that can open its own window at the item: the
   book beside it goes there. Without one there is no book.
 
+A source also gives `origins`, one table per dungeon, filled with `Addon.AddOrigins`: which
+bosses drop an item, and what is on its page for ordinary mobs. From that an item gets
+`bosses`, when there is more than one, and `isTrash`. A page for ordinary mobs is no boss,
+so what is only there is not shown.
+
+`Core\Filter.lua` has the kinds the player can leave out, by those two marks and by recipe.
+`Addon:IsHidden(item)` answers for the list and for every count. `profile.hidden` only holds
+the unchecked ones, so a new kind starts as shown. A recipe is known when its tooltip says
+so, which needs `C_TooltipInfo`, so only on Forever.
+
 The result is kept per boss until a source, its order or the profile changes
 (`Addon:ForgetLoot`). `nil` means no source knows the boss.
 

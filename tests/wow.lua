@@ -636,7 +636,12 @@ function NewClient(opts)
     local function itemOf(item)
         return client.links[item] or client.items[tonumber(item) or tonumber(tostring(item):match("item:(%d+)"))]
     end
+    ITEM_SPELL_KNOWN = "Already known"
     C_Item = {
+        GetItemSubClassInfo = function(classID, subclassID)
+            local names = { [0] = "Book", "Leatherworking", "Tailoring", "Engineering", "Blacksmithing", "Cooking" }
+            return classID == 9 and names[subclassID] or nil
+        end,
         GetItemInfo = function(idOrLink)
             local item = itemOf(idOrLink)
             if not item then return end

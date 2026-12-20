@@ -37,14 +37,22 @@ local function Index(fdj)
     local index = {}
     for dungeonName, dungeon in pairs(fdj.DB) do
         local bosses = type(dungeon) == "table" and dungeon.bosses
+        local origins = Addon.NewOrigins()
         for place, boss in ipairs(type(bosses) == "table" and bosses or {}) do
             local key = boss.npcID or boss.name
             if key then
                 local items = {}
                 AddRows(items, boss.loot)
                 if fdj.GetBossSharedLoot then AddRows(items, fdj.GetBossSharedLoot(dungeonName, boss)) end
-                index[key] =
-                    { name = boss.name, dungeon = dungeonName, items = items, page = dungeonName, place = place }
+                if not boss.recipeTab then Addon.AddOrigins(origins, items, not boss.trash and boss.name or nil) end
+                index[key] = {
+                    name = boss.name,
+                    dungeon = dungeonName,
+                    items = items,
+                    origins = origins,
+                    page = dungeonName,
+                    place = place,
+                }
             end
         end
     end

@@ -54,20 +54,31 @@ end
 
 ---npcID -> boss, built from the whole module. A boss with several npcIDs is found by each.
 ---@param module table<string, AtlasLootDungeon>
+---@param trash table<string, true> the names of the pages with what ordinary mobs drop
 ---@return table<number, SpoilsightFoundBoss>
-local function Index(module)
+local function Index(module, trash)
     local index = {}
     for page, dungeon in pairs(module) do
         local bosses = type(dungeon) == "table" and dungeon.items
+        local origins = Addon.NewOrigins()
         for place, boss in ipairs(type(bosses) == "table" and bosses or {}) do
             local ids = type(boss) == "table" and boss.npcID or nil
             if type(ids) == "number" then ids = { ids } end
             if type(ids) == "table" then
-                local found =
-                    { name = boss.name, dungeon = dungeon.name, items = BossItems(boss), page = page, place = place }
+                local found = {
+                    name = boss.name,
+                    dungeon = dungeon.name,
+                    items = BossItems(boss),
+                    origins = origins,
+                    page = page,
+                    place = place,
+                }
+                Addon.AddOrigins(origins, found.items, boss.name)
                 for _, npcID in ipairs(ids) do
                     index[npcID] = found
                 end
+            elseif type(boss) == "table" and trash[boss.name] then
+                Addon.AddOrigins(origins, BossItems(boss))
             end
         end
     end
@@ -137,9 +148,11 @@ end
 ---@return SpoilsightFoundBoss?
 local function GetBoss(npcID)
     if not byNPC then
-        local module = Module(Atlas() --[[@as AtlasLootLib]])
+        local atlas = Atlas() --[[@as AtlasLootLib]]
+        local module = Module(atlas)
         if not module then return nil end
-        byNPC = Index(module)
+        local names = atlas.Locales
+        byNPC = Index(module, { [names["Trash"]] = true, [names["Trash Mobs"]] = true })
     end
     return byNPC[npcID]
 end

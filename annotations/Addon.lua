@@ -71,6 +71,7 @@
 ---@field minimap LibDBIcon.button.DB the button on the minimap: hidden or not, and where
 ---@field classCheck string the key of the class check (Core\Fit.lua)
 ---@field onlyMine boolean the window leaves out what is not for the player
+---@field hidden table<string, true> the kinds of loot left out (Core\Filter.lua)
 ---@field favouritesOff table<string, true> the keys of the addons whose favourites do not count (Wishlists\)
 ---@field rollHelp boolean a line beside the roll window (UI\RollHelp.lua)
 ---@field rollValue boolean what the item sells for, below that line
@@ -159,8 +160,14 @@
 ---@field name? string
 ---@field dungeon? string
 ---@field items number[] item IDs
+---@field origins? SpoilsightOrigins where else in its dungeon they come from
 ---@field page? string the source's own key for the dungeon, for ShowBoss
 ---@field place? integer the boss's place in the source's list of that dungeon
+
+---Where the items of one dungeon come from, as one loot source knows it.
+---@class SpoilsightOrigins
+---@field bosses table<integer, string[]> item ID -> the names of the bosses that drop it
+---@field trash table<integer, true> the items ordinary mobs drop
 
 ---A boss's loot merged from every source.
 ---@class SpoilsightBossLoot
@@ -335,6 +342,8 @@
 ---@field source string the first loot source in the order that has it
 ---@field sources table<string, true> every loot source that has it
 ---@field opener? string the first of those that can open its window at the item
+---@field bosses? string[] the bosses of the dungeon that drop it, when there are more
+---@field isTrash? boolean ordinary mobs of the dungeon drop it too
 ---@field chance? number in percent
 ---@field rateSource? string the rate source the chance came from
 ---@field drops? number how often it was seen to drop

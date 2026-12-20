@@ -234,6 +234,7 @@ function Addon:OnPlayerChanged()
     self:ForgetTalents()
     wipe(known)
     wipe(professions)
+    Addon.ForgetLearned()
     self:QueueWindow()
     self:RecountDungeons()
 end
@@ -322,7 +323,7 @@ function Addon:CountToCome(run)
         for _, item in ipairs(loot and not run.killed[index] and loot.items or {}) do
             local isForPlayer, isKnown = self:IsForPlayer(item.itemID)
             allKnown = allKnown and isKnown
-            if isForPlayer then
+            if isForPlayer and not self:IsHidden(item) then
                 hasItem = true
                 if not counted[item.itemID] then items = items + 1 end
                 counted[item.itemID] = true
@@ -338,6 +339,7 @@ function Addon:SetupFit()
     for _, event in ipairs({
         "PLAYER_LEVEL_UP",
         "SKILL_LINES_CHANGED",
+        "NEW_RECIPE_LEARNED",
         "CHARACTER_POINTS_CHANGED",
         "TRAIT_CONFIG_UPDATED",
         "ACTIVE_COMBAT_CONFIG_CHANGED",

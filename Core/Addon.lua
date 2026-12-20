@@ -69,6 +69,7 @@ local DEFAULTS = {
         rollDisenchant = false, -- and what disenchanting it gives
         prices = "auto", -- or "none", or the key of a source in Prices\
         onlyMine = false, -- the window leaves out what is not for the player
+        hidden = {}, -- the kinds of loot left out (Core\Filter.lua)
     },
     -- specs: the ticked ones, spec ID -> true; nil until the player ticks one (Core\Specs.lua).
     -- run: the run to go on with after a reload (Core\Run.lua).

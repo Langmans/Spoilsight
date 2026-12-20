@@ -70,7 +70,7 @@ end
 local function inDungeon(opts)
     local client = lootAddons.clientWith({ fdj = true, atlasloot = true }, opts)
     client.Addon.db.profile.onEnter = "open"
-    client.specs, client.activeSpecs = { { 65, "Holy" }, { 70, "Retribution" } }, { 2 }
+    client.specs, client.activeSpecs = { { 11486, "Holy" }, { 11559, "Retribution" } }, { 2 }
     -- The methods of every frame: the ones ElvUI's toolkit adds, and those the stand-in leaves out.
     local frames = getmetatable(UIParent)
     function frames:SetTemplate(template)

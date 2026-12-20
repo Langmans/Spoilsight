@@ -39,7 +39,8 @@ describe("the in-game tests", function()
             local unit = FakeWoWUnit()
             _G.WoWUnit = unit
             local game = NewClient({ dev = true, era = era })
-            game.specs, game.talentTabs = { { 65, "Holy" } }, { "Holy" }
+            game.specs = { { 11486, "Holy" }, { 11541, "Protection" }, { 11559, "Retribution" } }
+            game.talentTabs = { "Holy", "Protection", "Retribution" }
             game:login()
             assert.are.equal(1, #unit.groups)
             assert.are.equal(TOC_NAME, unit.groups[1].name)

@@ -171,11 +171,12 @@ function NewClient(opts)
         local others = #client.group
         return others > 0 and not client.raidIndex and others + 1 or others
     end
-    -- client.specs: the specs the game lists, { id, name }; client.activeSpecs: the index of each
-    -- spec group's. Era has no specs but talent trees, client.talentTabs.
+    -- client.specs: the groups of the class's one talent tree, { group ID, name }, as Forever has them;
+    -- client.activeSpecs: the place in it of what each spec group has most points in, false for none.
+    -- A spec group's talents have its own number as config ID. Era has client.talentTabs.
     client.specs, client.activeSpecs, client.talentTabs = {}, {}, {}
-    GetNumSpecializations, GetNumSpecGroups, C_SpecializationInfo, GetTalentTabInfo, GetNumTalentTabs =
-        nil, nil, nil, nil, nil
+    GetNumSpecGroups, C_SpecializationInfo, C_ClassTalents, C_Traits, GetTalentTabInfo, GetNumTalentTabs =
+        nil, nil, nil, nil, nil, nil
     if era then
         function GetNumTalentTabs()
             return #client.talentTabs
@@ -184,19 +185,48 @@ function NewClient(opts)
             return index, client.talentTabs[index], "", 136000 + index
         end
     else
-        function GetNumSpecializations()
-            return #client.specs
-        end
         function GetNumSpecGroups()
             return math.max(1, #client.activeSpecs)
         end
         C_SpecializationInfo = {
-            GetSpecialization = function(_, _, group)
-                return client.activeSpecs[group]
+            GetCombatConfigIDForSpecGroup = function(group)
+                return #client.specs > 0 and group or nil
             end,
-            GetSpecializationInfo = function(index)
-                local spec = client.specs[index]
-                return spec[1], spec[2], "", 136000 + index
+        }
+        C_ClassTalents = {
+            GetActiveConfigID = function()
+                return #client.specs > 0 and 1 or nil
+            end,
+        }
+        C_Traits = {
+            GetConfigInfo = function(configID)
+                return { ID = configID, treeIDs = { 1058 } }
+            end,
+            -- In no order: orderIndex says which comes first.
+            GetGroupDisplayInfoByTreeID = function()
+                local groups = {}
+                for i, spec in ipairs(client.specs) do
+                    table.insert(groups, 1, {
+                        groupID = spec[1],
+                        treeID = 1058,
+                        orderIndex = i,
+                        displayName = spec[2],
+                        icon = 136000 + i,
+                    })
+                end
+                return groups
+            end,
+            GetGroupCurrencyInfo = function(configID, groupIDs)
+                local top = client.activeSpecs[configID]
+                local infos = {}
+                for i, groupID in ipairs(groupIDs) do
+                    local isTop = top and client.specs[top] and client.specs[top][1] == groupID
+                    infos[i] = {
+                        traitNodeGroupID = groupID,
+                        currencyInfos = { { spent = isTop and 20 or top and 3 or 0 } },
+                    }
+                end
+                return infos
             end,
         }
     end
@@ -234,7 +264,8 @@ function NewClient(opts)
         or nil
     ITEM_STARTS_QUEST = "This Item Begins a Quest"
     -- client.quests: the quest log, quest ID -> objectives, all below one header.
-    client.quests = {}
+    -- client.questsDone: the IDs of the quests the player has done.
+    client.quests, client.questsDone = {}, {}
     local function questIDs()
         local ids = {}
         for questID in pairs(client.quests) do
@@ -249,6 +280,9 @@ function NewClient(opts)
     C_QuestLog = {
         GetQuestObjectives = function(questID)
             return client.quests[questID]
+        end,
+        IsQuestFlaggedCompleted = function(questID)
+            return client.questsDone[questID] == true
         end,
         GetNumQuestLogEntries = not era and countLog or nil,
         GetInfo = not era and function(index)

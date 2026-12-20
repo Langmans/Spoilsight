@@ -65,7 +65,7 @@ function Tests:CallsExist()
     Exists(Addon.isEra or C_LootHistory.GetSortedDropsForEncounter)
     Exists(ITEM_CLASSES_ALLOWED)
     ---@diagnostic disable-next-line: wrong-flavor-api
-    Exists(GetNumSpecializations or GetNumTalentTabs)
+    Exists(Addon.isEra and GetNumTalentTabs or C_ClassTalents.GetActiveConfigID)
 end
 
 -- The fourth value is the hex code, not an alpha to pass on to SetTextColor.
@@ -85,6 +85,7 @@ end
 ---The quest log, which each client reads in its own way, and the group (Core\Quests.lua, Core\Group.lua).
 function Tests:QuestAndGroupCallsExist()
     Exists(C_QuestLog.GetQuestObjectives)
+    Exists(C_QuestLog.IsQuestFlaggedCompleted)
     ---@diagnostic disable-next-line: wrong-flavor-api
     Exists(Addon.isEra and GetQuestLogTitle or C_QuestLog.GetInfo)
     Exists(ITEM_STARTS_QUEST)
@@ -141,8 +142,14 @@ function Tests:PriceCallsExist()
     end
 end
 
+---All three talent trees of the class (Core\Specs.lua), and on Forever how the points are read.
 function Tests:SpecsAreKnown()
-    Exists(Addon:GetSpecs()[1])
+    AreEqual(3, #Addon:GetSpecs())
+    if not Addon.isEra then
+        Exists(GetNumSpecGroups)
+        Exists(C_SpecializationInfo.GetCombatConfigIDForSpecGroup)
+        Exists(C_Traits.GetGroupCurrencyInfo)
+    end
 end
 
 function Tests:SavedDataIsLoaded()

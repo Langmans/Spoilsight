@@ -1,8 +1,9 @@
 local _, ns = ...
 
--- The specs of the player's class, which of them count, and the stats each one wants. Forever lists
--- them as specs, Era as talent trees. The game says nothing about which items suit a spec, so that
--- goes by the item's stats.
+-- The specs of the player's class, which of them count, and the stats each one wants. On both clients
+-- they are the talent trees: Era has three, Forever one per class with three groups in it (and a
+-- single spec, which tells nothing). The game says nothing about which items suit a spec, so that goes
+-- by the item's stats.
 
 ---@type Addon
 local Addon = ns
@@ -59,45 +60,64 @@ for _, stats in pairs(wants) do
     end
 end
 
----Per class its specs in the order of the talent trees: the game's spec ID, what it wants, and
----whether it uses a shield.
+---Per class its specs in the order of the talent trees: the spec ID of the retail game, Forever's
+---group in the talent tree, what it wants, and whether it uses a shield.
 ---@type table<string, SpoilsightSpecData[]>
 local classSpecs = {
-    WARRIOR = { { 71, "melee" }, { 72, "melee" }, { 73, "tank", true } },
-    PALADIN = { { 65, "healer", true }, { 66, "tank", true }, { 70, "melee" } },
-    HUNTER = { { 253, "ranged" }, { 254, "ranged" }, { 255, "ranged" } },
-    ROGUE = { { 259, "agile" }, { 260, "agile" }, { 261, "agile" } },
-    PRIEST = { { 256, "healer" }, { 257, "healer" }, { 258, "caster" } },
-    SHAMAN = { { 262, "caster", true }, { 263, "melee" }, { 264, "healer", true } },
-    MAGE = { { 62, "caster" }, { 63, "caster" }, { 64, "caster" } },
-    WARLOCK = { { 265, "caster" }, { 266, "caster" }, { 267, "caster" } },
-    DRUID = { { 102, "caster" }, { 103, "melee" }, { 105, "healer" }, { 104, "tank" } },
+    WARRIOR = { { 71, 11650, "melee" }, { 72, 11657, "melee" }, { 73, 11670, "tank", true } },
+    PALADIN = { { 65, 11486, "healer", true }, { 66, 11541, "tank", true }, { 70, 11559, "melee" } },
+    HUNTER = { { 253, 11372, "ranged" }, { 254, 11371, "ranged" }, { 255, 11370, "ranged" } },
+    ROGUE = { { 259, 11580, "agile" }, { 260, 11573, "agile" }, { 261, 11572, "agile" } },
+    PRIEST = { { 256, 11608, "healer" }, { 257, 11615, "healer" }, { 258, 11622, "caster" } },
+    SHAMAN = { { 262, 11326, "caster", true }, { 263, 11363, "melee" }, { 264, 11362, "healer", true } },
+    MAGE = { { 62, 11582, "caster" }, { 63, 11594, "caster" }, { 64, 11601, "caster" } },
+    WARLOCK = { { 265, 11629, "caster" }, { 266, 11636, "caster" }, { 267, 11637, "caster" } },
+    DRUID = { { 102, 11328, "caster" }, { 103, 11347, "melee" }, { 105, 11340, "healer" } },
 }
 
 ---The player's specs, made once the game has them.
 ---@type SpoilsightSpec[]
 local specs = {}
+---The groups of those specs in Forever's talent tree, and the spec ID of each.
+---@type integer[], table<integer, integer>
+local groupIDs, groupSpecs = {}, {}
 
----@param index integer its place in the game's list
----@param id integer
+---@param data SpoilsightSpecData
 ---@param name string
 ---@param icon number?
-local function AddSpec(index, id, name, icon)
-    local _, class = UnitClass("player")
-    local known = classSpecs[class]
-    local data = known[index]
-    for _, candidate in ipairs(known) do
-        if candidate[1] == id then data = candidate end
+local function AddSpec(data, name, icon)
+    specs[#specs + 1] =
+        { id = data[1], name = name, icon = icon or UNKNOWN_ICON, wants = wants[data[3]], shield = data[4] }
+end
+
+---Era's talent trees.
+---@param known SpoilsightSpecData[]
+local function ReadTabs(known)
+    ---@diagnostic disable-next-line: wrong-flavor-api
+    for index = 1, GetNumTalentTabs() do
+        local _, name, _, icon = GetTalentTabInfo(index)
+        if name then AddSpec(known[index], name, icon) end
     end
-    if data then
-        specs[#specs + 1] = {
-            id = id,
-            index = index,
-            name = name,
-            icon = icon or UNKNOWN_ICON,
-            wants = wants[data[2]],
-            shield = data[3],
-        }
+end
+
+---The groups of Forever's one talent tree per class; there is none before the first talents.
+---@param known SpoilsightSpecData[]
+local function ReadGroups(known)
+    ---@diagnostic disable-next-line: wrong-flavor-api
+    local configID = C_ClassTalents.GetActiveConfigID()
+    local config = configID and C_Traits.GetConfigInfo(configID)
+    local treeID = config and config.treeIDs[1]
+    if not treeID then return end
+    ---@type SpoilsightTalentGroup[]
+    ---@diagnostic disable-next-line: wrong-flavor-api
+    local groups = C_Traits.GetGroupDisplayInfoByTreeID(treeID)
+    for _, data in ipairs(known) do
+        for _, group in ipairs(groups) do
+            if group.groupID == data[2] then
+                AddSpec(data, group.displayName, group.icon)
+                groupIDs[#groupIDs + 1], groupSpecs[data[2]] = data[2], data[1]
+            end
+        end
     end
 end
 
@@ -105,35 +125,59 @@ end
 ---@return SpoilsightSpec[]
 function Addon:GetSpecs()
     if #specs > 0 then return specs end
-    if GetNumSpecializations then
-        for index = 1, GetNumSpecializations() do
-            local id, name, _, icon = C_SpecializationInfo.GetSpecializationInfo(index)
-            if id and name then AddSpec(index, id, name, icon) end
-        end
-    elseif GetNumTalentTabs then
-        local _, class = UnitClass("player")
-        for index = 1, GetNumTalentTabs() do
-            local _, name, _, icon = GetTalentTabInfo(index)
-            if name then AddSpec(index, classSpecs[class][index][1], name, icon) end
-        end
-    end
+    local _, class = UnitClass("player")
+    local read = Addon.isEra and ReadTabs or ReadGroups
+    read(classSpecs[class])
     return specs
 end
 
----Whether a spec is active in one of the player's spec groups; all are when the game does not say.
+---The specs the player has most talents in, by ID, one for each half of a dual spec; nil until they
+---are read again.
+---@type table<integer, true>?
+local active
+
+---The spec most points of a set of talents are in, the first of equals.
+---@param configID integer
+---@return integer? specID nil before the first point
+local function TopSpec(configID)
+    ---@type SpoilsightTalentPoints[]
+    ---@diagnostic disable-next-line: wrong-flavor-api
+    local infos = C_Traits.GetGroupCurrencyInfo(configID, groupIDs)
+    ---@type integer?, integer
+    local top, most = nil, 0
+    for _, info in ipairs(infos) do
+        local points = info.currencyInfos[1]
+        if points and points.spent > most then
+            top, most = groupSpecs[info.traitNodeGroupID], points.spent
+        end
+    end
+    return top
+end
+
+---@return table<integer, true>
+local function ReadActive()
+    local found = {}
+    if Addon.isEra then return found end
+    for group = 1, GetNumSpecGroups() do
+        ---@diagnostic disable-next-line: wrong-flavor-api
+        local configID = C_SpecializationInfo.GetCombatConfigIDForSpecGroup(group)
+        local specID = configID and TopSpec(configID)
+        if specID then found[specID] = true end
+    end
+    return found
+end
+
+---Has the talents read again, as the player changed them.
+function Addon:ForgetTalents()
+    active = nil
+end
+
+---Whether a spec is one the player has talents for; all are when that is not known, as on Era.
 ---@param spec SpoilsightSpec
 ---@return boolean
 local function IsActive(spec)
-    local any = false
-    if GetNumSpecializations then
-        for group = 1, GetNumSpecGroups() do
-            local index = C_SpecializationInfo.GetSpecialization(false, false, group)
-            if index == spec.index then return true end
-            -- Past the list: no spec chosen yet.
-            if index and index > 0 and index <= #specs then any = true end
-        end
-    end
-    return not any
+    active = active or ReadActive()
+    return next(active) == nil or active[spec.id] == true
 end
 
 ---Whether a spec counts: the player's ticks, or else the active ones.

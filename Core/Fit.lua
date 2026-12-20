@@ -219,6 +219,7 @@ end
 
 ---The player changed. These events can come many at a time, so the window follows a moment later.
 function Addon:OnPlayerChanged()
+    self:ForgetTalents()
     wipe(known)
     wipe(professions)
     self:QueueWindow()
@@ -232,7 +233,7 @@ end
 local function FindFit(itemID, link)
     local _, _, subtype, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
     local fit = fits.mine
-    if IsForOthers(itemID) then
+    if Addon.IsQuestDone(itemID) or IsForOthers(itemID) then
         fit = fits.no
     elseif classID == RECIPE then
         ReadProfessions()
@@ -322,7 +323,13 @@ end
 
 ---Follows what changes about the player. Era does not have every event.
 function Addon:SetupFit()
-    for _, event in ipairs({ "PLAYER_LEVEL_UP", "SKILL_LINES_CHANGED", "PLAYER_SPECIALIZATION_CHANGED" }) do
+    for _, event in ipairs({
+        "PLAYER_LEVEL_UP",
+        "SKILL_LINES_CHANGED",
+        "TRAIT_CONFIG_UPDATED",
+        "ACTIVE_COMBAT_CONFIG_CHANGED",
+        "QUEST_TURNED_IN",
+    }) do
         if C_EventUtils.IsEventValid(event) then self:RegisterEvent(event, "OnPlayerChanged") end
     end
 end

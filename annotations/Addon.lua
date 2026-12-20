@@ -9,6 +9,7 @@
 ---@field UPGRADE_ICON string the green arrow, for in a text
 ---@field PADDING number between a window's edge and what is in it
 ---@field isEra boolean Classic Era rather than WoW: Forever
+---@field startQuests table<integer, integer> item ID -> the quest it starts (Data\StartQuests.lua)
 ---@field db AddonDB
 ---@field DevOptions? fun(self: Addon): table only in a copy straight from the repository
 ---@field sourceKinds { loot: "loot", rate: "rate" }
@@ -17,18 +18,29 @@
 
 ---A spec of the player's class (Core\Specs.lua).
 ---@class SpoilsightSpec
----@field id integer the game's, or on Era the one Forever has for that tree
----@field index integer its place in the game's list
+---@field id integer the retail game's for that talent tree
 ---@field name string
 ---@field icon number
 ---@field wants table<string, true> the stats that suit it
 ---@field shield? boolean it uses a shield
 
----Spec ID, the kind of spec, and whether it uses a shield.
+---Spec ID, its group in Forever's talent tree, the kind of spec, and whether it uses a shield.
 ---@class SpoilsightSpecData
 ---@field [1] integer
----@field [2] string
----@field [3]? boolean
+---@field [2] integer
+---@field [3] string
+---@field [4]? boolean
+
+---C_Traits.GetGroupDisplayInfoByTreeID's: a group of Forever's talent tree, which is a tree to the player.
+---@class SpoilsightTalentGroup
+---@field groupID integer
+---@field displayName string
+---@field icon number
+
+---C_Traits.GetGroupCurrencyInfo's: the points in such a group.
+---@class SpoilsightTalentPoints
+---@field traitNodeGroupID integer
+---@field currencyInfos { spent: integer }[]
 
 ---One of the class checks to choose from (Core\Fit.lua).
 ---@class SpoilsightClassCheck: SpoilsightAdapter

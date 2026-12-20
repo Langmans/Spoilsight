@@ -119,6 +119,9 @@ describe("the roll helper", function()
         has(client, textBeside(client, roll(client, CLOTH)), "QUEST_NEEDS")
         client.tooltipLines = { ITEM_STARTS_QUEST }
         has(client, textBeside(client, roll(client, CHOKER)), "QUEST_STARTS")
+        client.Addon.startQuests[CHOKER] = 373
+        client.questsDone[373] = true
+        assert.are.equal(client.Addon.L.QUEST_DONE, textBeside(client, roll(client, CHOKER)))
     end)
 
     it("puts the wishlist first, also for what is no gear", function()

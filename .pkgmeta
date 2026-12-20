@@ -59,6 +59,7 @@ ignore:
   - InGame
   - media
   - tests
+  - tools
   - addon-dev-1.rockspec
   - stylua.toml
   - tasks

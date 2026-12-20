@@ -263,11 +263,19 @@ so only ideas are taken.
   missing. Forever has no native Encounter Journal (0 tiers), and the item
   spec data lives there. Raccoon is no help: it only reads the Encounter
   Journal and has no spec logic of its own.
-- The player's specs, so (`Core/Specs.lua`): Forever's API dump has
-  `GetNumSpecializations`, `C_SpecializationInfo` and the spec groups; Era has
-  the talent trees (`GetNumTalentTabs`, `GetTalentTabInfo`).
-- One chip per spec of the class. The active spec of each spec group counts
-  until the player ticks one; on Era all do. Ticks are saved per character.
+- The player's specs (`Core/Specs.lua`) are the talent trees. Era has three
+  (`GetNumTalentTabs`, `GetTalentTabInfo`).
+- Forever's `GetNumSpecializations` is 1: one spec named after the class. Its
+  talents are one tree per class, and what the player sees as three trees are
+  groups in it: `C_Traits.GetGroupDisplayInfoByTreeID` has their names and icons,
+  `C_Traits.GetGroupCurrencyInfo` the points in each. The group IDs are the ones
+  LibSpecialization and Chattynator Specialisation Icons use.
+- LibSpecialization itself is not used: it only gives the active half of a dual
+  spec, and it sends messages to the group. Both halves are read here, each from
+  the talents of its spec group (`GetCombatConfigIDForSpecGroup`).
+- One chip per spec of the class. The spec with the most points counts, of both
+  halves of a dual spec, until the player ticks one; on Era, and before the first
+  point, all do. Ticks are saved per character.
 - Spec fit goes by the item's stats: it suits a spec when it has a stat that
   spec wants, or none that tells specs apart (stamina, armour). Shields only
   suit the specs that use one. Pawn's scales could go before this later.
@@ -482,9 +490,15 @@ still needs, the exclamation mark on what starts one; also beside a roll.
 - The game says neither by item ID. A quest's objectives have the item's name
   ("Name: 0/5" or "0/5 Name"), compared whole, so "Aetherwisp" is not taken for
   "Aetherwisp Bracers".
-- `ITEM_STARTS_QUEST` is a line in the item's tooltip, which only Forever gives
-  as data. Era shows no exclamation marks. It is also there for a quest the
-  player has done.
+- Which quest an item starts is in the game's item table, which no call gives:
+  `Data/StartQuests.lua`, for both clients, written by `tools/start-quests.lua`.
+  Run that again after a patch.
+- With the quest known, `C_QuestLog.IsQuestFlaggedCompleted` says whether it is
+  done. Such an item has a grey mark, does not count for the player and goes to
+  the end of the list.
+- For an item newer than the table there is `ITEM_STARTS_QUEST`, a line in its
+  tooltip that only Forever gives as data. It does not say which quest, so such an
+  item never turns grey.
 
 ## Who else in the group it is for
 

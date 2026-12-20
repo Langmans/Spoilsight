@@ -33,8 +33,8 @@ local function fit(client, classID, subclassID, equipLoc, stats, subtype)
     return (client.Addon:GetFit(nextID))
 end
 
-local HOLY, RETRIBUTION = { 65, "Holy" }, { 70, "Retribution" }
-local PALADIN = { HOLY, { 66, "Protection" }, RETRIBUTION }
+-- The groups of the paladin's talent tree, which are its specs 65, 66 and 70.
+local PALADIN = { { 11486, "Holy" }, { 11541, "Protection" }, { 11559, "Retribution" } }
 
 describe("the class check", function()
     it("knows the armour a class wears, and which is its own", function()
@@ -173,15 +173,41 @@ describe("the specs", function()
         local client = clientOf("PALADIN", { specs = PALADIN, active = { 3 } })
         assert.are.equal("other", chest(client, INTELLECT))
         client.activeSpecs = { 1 }
-        client:fire("PLAYER_SPECIALIZATION_CHANGED", "player")
-        assert.are.equal("mine", chest(client, INTELLECT))
+        for _, event in ipairs({ "TRAIT_CONFIG_UPDATED", "ACTIVE_COMBAT_CONFIG_CHANGED" }) do
+            client:fire(event, 1)
+            assert.are.equal(event == "TRAIT_CONFIG_UPDATED" and "mine" or "other", chest(client, INTELLECT))
+            client.activeSpecs = { 3 }
+        end
     end)
 
-    it("go by their place when the game has other IDs for them", function()
-        local client = clientOf("PALADIN", { specs = { { 901, "A" }, { 902, "B" }, { 903, "C" } }, active = { 1 } })
+    it("are the groups of the one talent tree a class has on Forever, in their own order", function()
+        local client = clientOf("DRUID", {
+            specs = { { 11328, "Balance" }, { 11347, "Feral Combat" }, { 11340, "Restoration" } },
+            active = { 2 },
+        })
+        local ids, names = {}, {}
+        for i, spec in ipairs(client.Addon:GetSpecs()) do
+            ids[i], names[i] = spec.id, spec.name
+        end
+        assert.are.same({ 102, 103, 105 }, ids)
+        assert.are.same({ "Balance", "Feral Combat", "Restoration" }, names)
+        local agility = { ITEM_MOD_AGILITY_SHORT = 5 }
+        assert.are.equal("mine", fit(client, ARMOR, LEATHER, "INVTYPE_CHEST", agility))
+        assert.are.equal("other", fit(client, ARMOR, LEATHER, "INVTYPE_CHEST", INTELLECT))
+    end)
+
+    it("all count while no point is spent, and a second group without points adds none", function()
+        local client = clientOf("PALADIN", { specs = PALADIN, active = { false } })
+        assert.are.equal("mine", chest(client, STRENGTH))
         assert.are.equal("mine", chest(client, INTELLECT))
+        client = clientOf("PALADIN", { specs = PALADIN, active = { 3, false } })
+        assert.are.equal("other", chest(client, INTELLECT))
+    end)
+
+    it("leave out a group of the tree that is not known", function()
+        local client = clientOf("PALADIN", { specs = { PALADIN[1], { 999, "New" } }, active = { 1 } })
+        assert.are.equal(1, #client.Addon:GetSpecs())
         assert.are.equal("other", chest(client, STRENGTH))
-        assert.are.equal("A", client.Addon:GetSpecs()[1].name)
     end)
 
     it("are the talent trees on Era, all ticked at first", function()

@@ -450,7 +450,8 @@ describe("the loot window", function()
 
     it("has a button per spec, to count it or not", function()
         local client = newClient()
-        client.specs, client.activeSpecs = { { 65, "Holy" }, { 66, "Protection" }, { 70, "Retribution" } }, { 3 }
+        client.specs = { { 11486, "Holy" }, { 11541, "Protection" }, { 11559, "Retribution" } }
+        client.activeSpecs = { 3 }
         client.items[270227][7] = { ITEM_MOD_INTELLECT_SHORT = 5 }
         client:slash("show " .. HALL_OF_THANES)
         local chips = window().chips

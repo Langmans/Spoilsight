@@ -42,8 +42,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   all off.
 - In a group, the tooltip and the line beside a roll also show the class icons of the others the item is for:
   who wears that kind of armor or uses that weapon.
-- An item a quest in your log still needs has a question mark on its icon; on WoW Forever one that
-  starts a quest has an exclamation mark.
+- An item a quest in your log still needs has a question mark on its icon, and one that starts a
+  quest an exclamation mark. Once you have done that quest, the item turns grey.
 - Under the list of bosses stands how much the ones still alive have for you, and how likely it is
   that something from your wishlist still drops.
 - Click the star next to an item to put it on your wishlist. It then goes on top, its boss has a
@@ -52,8 +52,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   item. The Wishlist page of the options has them all, per character.
 - Favourites in the Dungeon Journal, AtlasLoot and GearMatic count for the wishlist too, with a dim
   star. Untick an addon on the Wishlist page to leave it out.
-- The icons beside it are your specs. The active ones count, both with dual spec; click one to
-  count it or not.
+- The icons beside it are your specs. The one you have most talents in counts, both with dual spec
+  (on Classic Era all three do); click one to count it or not.
 - The book next to an item opens the Dungeon Journal there. Shift-click links an item.
 - **Their windows follow the boss** on the Sources page (off at first): when you open the Dungeon
   Journal or AtlasLoot in a dungeon, it is at the boss you are at, and it goes along while open.

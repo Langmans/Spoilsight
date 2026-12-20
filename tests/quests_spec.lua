@@ -4,6 +4,18 @@ local lootAddons = require("tests.loot_addons")
 
 local HALL_OF_THANES = 3065
 local BRACERS = 271096
+local LETTER, LETTER_QUEST = 2874, 373 -- An Unsent Letter, from Edwin VanCleef
+
+---The window's row of an item, and its place in the list.
+---@param itemID integer
+---@return table row
+---@return integer place
+local function rowOf(itemID)
+    for i, row in ipairs(_G[TOC_NAME .. "Window"].rows) do
+        if row:IsShown() and row.item and row.item.itemID == itemID then return row, i end
+    end
+    error("no row for item " .. itemID)
+end
 
 ---A client whose quest log has these objectives, all in one quest below a header.
 ---@param objectives table[]
@@ -58,14 +70,50 @@ describe("a quest", function()
         assert.are.equal("starts", client.Addon:GetQuestUse(BRACERS))
     end)
 
+    for name, era in pairs(CLIENTS) do
+        it("starts from an item the game's data has one for, until it is done: " .. name, function()
+            local client = clientWith({}, { era = era })
+            client.items[LETTER] = { "An Unsent Letter", "Quest", "Quest", "", 12, 0 }
+            assert.are.equal("starts", client.Addon:GetQuestUse(LETTER))
+            assert.are.equal("mine", (client.Addon:GetFit(LETTER)))
+            client.questsDone[LETTER_QUEST] = true
+            client:fire("QUEST_TURNED_IN", LETTER_QUEST)
+            assert.are.equal("done", client.Addon:GetQuestUse(LETTER))
+            -- Nothing for the player any more.
+            assert.are.equal("no", (client.Addon:GetFit(LETTER)))
+        end)
+    end
+
+    it("that is done is grey in the window, at the end of the list", function()
+        local client = lootAddons.clientWith({ fdj = true })
+        client.Addon.startQuests[BRACERS] = LETTER_QUEST
+        client.Addon.db.profile.onEnter = "open"
+        client:enter(HALL_OF_THANES)
+        local row, before = rowOf(BRACERS)
+        assert.are.equal(client.Addon.L.QUEST_STARTS, row.detail:GetText())
+        assert.is_false(row.quest.desaturated)
+        client.questsDone[LETTER_QUEST] = true
+        client:fire("QUEST_TURNED_IN", LETTER_QUEST):advance(1)
+        local after
+        row, after = rowOf(BRACERS)
+        assert.are.equal(client.Addon.L.QUEST_DONE, row.detail:GetText())
+        assert.is_true(row.quest.desaturated)
+        assert.is_true(row.alpha < 0.5)
+        assert.is_true(after > before)
+        local lines = {}
+        GameTooltip.AddLine = function(_, line)
+            lines[line] = true
+        end
+        row.scripts.OnEnter(row)
+        assert.is_true(lines[client.Addon.L.QUEST_DONE])
+        assert.is_nil(lines[client.Addon.L.FIT_NO])
+    end)
+
     it("is marked in the window and beside a roll", function()
         local client = lootAddons.clientWith({ fdj = true })
         client.Addon.db.profile.onEnter = "open"
         client:enter(HALL_OF_THANES)
-        local row
-        for _, candidate in ipairs(_G[TOC_NAME .. "Window"].rows) do
-            if candidate.item and candidate.item.itemID == BRACERS then row = candidate end
-        end
+        local row = rowOf(BRACERS)
         assert.is_false(row.quest:IsShown())
         client.quests = { [77] = { item("Aetherwisp Bracers: 0/5") } }
         client:fire("QUEST_LOG_UPDATE"):advance(1)

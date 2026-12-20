@@ -134,8 +134,9 @@ local function DrawItem(row, item, run)
     local hasDropped = group == DROPPED
     local quest = Addon:GetQuestUse(item.itemID)
     if quest then
-        detail = quest == Addon.questUses.needs and L.QUEST_NEEDS or L.QUEST_STARTS
+        detail = Addon.questTexts[quest]
         row.quest:SetTexture(Addon.questIcons[quest])
+        row.quest:SetDesaturated(quest == Addon.questUses.done)
     end
     row.quest:SetShown(quest ~= nil)
     local winner = hasDropped and Addon.GetWinner(run, current, item.itemID)
@@ -226,7 +227,9 @@ local function OnRowEnter(row)
         GameTooltip:AddLine(line, 0.6, 0.8, 1)
     end
     local fit = Addon:GetFit(item.itemID)
-    if fit ~= Addon.fits.mine then
+    if Addon:GetQuestUse(item.itemID) == Addon.questUses.done then
+        GameTooltip:AddLine(L.QUEST_DONE, 0.6, 0.6, 0.6)
+    elseif fit ~= Addon.fits.mine then
         GameTooltip:AddLine(fit == Addon.fits.no and L.FIT_NO or L.FIT_OTHER, 1, 0.5, 0.25, true)
     else
         local specs = Addon:GetSpecNames(item.itemID)

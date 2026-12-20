@@ -1,0 +1,132 @@
+# What is for you
+
+## How an item fits
+
+`Addon:GetFit(itemID, link)` in `Core\Fit.lua` gives one of `Addon.fits`:
+
+| Value | Meaning | In the window |
+|---|---|---|
+| `mine` | for the player | bright, on top |
+| `other` | usable, but not the class's armour type or not for the specs | dimmer |
+| `no` | not usable, or its quest is done | dimmest, at the end |
+
+In this order, the first that applies:
+
+1. The item starts a quest that is done, or its tooltip names other classes
+   ("Classes: …", only on Forever, as Era gives no tooltip as data): `no`.
+2. A recipe: `no` without the profession. Class books are left to rule 1.
+3. Gear: the class check, then the specs.
+4. Anything else is `mine`.
+
+An item that cannot be judged because something breaks counts as `mine`, so it is
+not overlooked. The answer is kept per item until the level, talents, skills or
+quests change. The second value is `false` while the game still loads the item: ask
+again later.
+
+Pass the link of an item that really drops. It can have stats of its own ("of the
+Bear") that the item ID does not tell.
+
+## The class check
+
+Built in are tables with the armour and weapons of each class, shields and relics
+included. Until level 40 leather also counts as a hunter's and shaman's own, and mail as a
+warrior's and paladin's.
+
+The option **Class check** can put Unfit or LibAppropriateItems in its place, when
+another addon brings that library. The built-in one still decides on relics and
+thrown weapons, and when the library fails. Unfit only says what cannot be used,
+so which armour is the class's own comes from the built-in tables.
+
+## Specs
+
+`Core\Specs.lua`. The player's specs are the three talent trees.
+
+- **Era** has them as tabs: `GetNumTalentTabs`, `GetTalentTabInfo`.
+- **Forever** has one spec per class, named after the class, which tells nothing.
+  Its talents are one tree, and what the player sees as three trees are groups in
+  it:
+
+  | Call | Gives |
+  |---|---|
+  | `C_ClassTalents.GetActiveConfigID` | the talents in use |
+  | `C_Traits.GetConfigInfo` | their tree |
+  | `C_Traits.GetGroupDisplayInfoByTreeID` | the groups, with name and icon |
+  | `C_Traits.GetGroupCurrencyInfo` | the points in each group |
+  | `C_SpecializationInfo.GetCombatConfigIDForSpecGroup` | the talents of one half of a dual spec |
+
+  `classSpecs` in that file says which group is which spec.
+
+Which specs count:
+
+1. The ones the player ticked, saved per character.
+2. Else, on Forever, the spec with the most points, of each half of a dual spec.
+3. Else all of them: on Era, and before the first point.
+
+The game does not say which spec an item is for, so that goes by its stats. Each
+kind of spec (melee, agile, ranged, tank, caster, healer) has the stats it wants. An
+item suits a spec when it has one of those, or none that tells specs apart, such as
+only stamina. A shield only suits a spec that uses one.
+
+## Upgrades
+
+Spoilsight does not compare gear itself. `Addon:GetUpgrade(itemID, link)` asks one
+other addon, and gives `nil` when that cannot say yet. Not asked for an item the
+player has or cannot use.
+
+- The window, the rolls and the list of dungeons keep asking for what is not
+  known, with the adapter's `wait` in between, until nothing new came in for 2.5
+  seconds (`Addon.PATIENCE`). What was answered is kept meanwhile.
+- `GetUpgradeSpecs` names the specs with their gain, "Fury +12%". For an addon that
+  does not name them, the ticked specs the stats suit are named, unless that is all
+  of them.
+
+## The wishlist
+
+`Core\Wishes.lua`. A star puts an item on the list, per character, with its boss and
+dungeon, so a tooltip needs no loot source.
+
+An item is *wanted* (`Addon:IsWanted`) while it is starred, or a favourite in another
+addon, and the player has none, bank included. Only then is it on top, marked in the
+list of bosses and said in chat. Chat names it once per run, not after a reload.
+
+Other addons do not tell when a favourite is added, so an open window follows at its
+next redraw.
+
+The chance under the list of bosses is that of one wanted item or more from the
+bosses still alive: 1 minus the chance that all of them stay away. It says "about",
+as a boss picks one item out of a group and a rare boss need not be there, and "at
+least" when a wanted item has no known chance. In whole percents, never above 99.
+
+## Quest items
+
+`Core\Quests.lua`.
+
+- **Needed by a quest**: a quest's objectives only have the item's name ("Name: 0/5"
+  or "0/5 Name"). It is compared whole, so "Aetherwisp" is not taken for "Aetherwisp
+  Bracers".
+- **Starts a quest**: `Data\StartQuests.lua` has which quest, for both clients. No
+  call of the game gives it; [07-development.md](07-development.md) says how to make
+  the file again after a patch.
+- **Done**: with the quest known, `C_QuestLog.IsQuestFlaggedCompleted` tells.
+- An item newer than that file is still recognised on Forever, by the line in its
+  tooltip. That line does not say which quest, so such an item never turns grey.
+
+## Already there
+
+`Addon.HasItem(itemID, link)`: worn, in the bags or in the bank. The game counts by
+item ID, so an item with a suffix is never called "already there": the player's may
+have other stats.
+
+Under the list of bosses stands what is still to come: the items for the player that
+the bosses still alive have, rare bosses included, an item two bosses share once.
+
+## Who else in the group
+
+`Core\Group.lua` gives class icons for the tooltip and the line beside a roll.
+
+- Classes only, no names: those can be hidden in a dungeon. A class that is hidden or
+  not loaded yet is left out; such a level counts as the player's.
+- Only for gear that says something about a class: its own kind of armour by level, and
+  the weapons, shields and relics it uses. Nothing for jewelry, cloaks and recipes.
+- Specs of others are not known, so a hunter counts for every bow.
+- Always by the built-in class check, as the libraries only know the player's class.

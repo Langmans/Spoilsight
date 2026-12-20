@@ -1,0 +1,122 @@
+# The other addons
+
+What Spoilsight uses of each addon, why they are in this order, and what was looked at
+and left out. Read in their code in December 2026; most have no API, so it can change.
+
+## Loot
+
+| Addon | Clients | Through |
+|---|---|---|
+| Exehn's Dungeon Journal | Forever | its namespace `ForeverDungeonJournal_NS`, no API |
+| AtlasLoot | Forever, Era | `AtlasLoot.ItemDB`, no API |
+
+**Dungeon Journal**: `DB[dungeon].bosses` has each boss with its npc ID and loot,
+`GetBossSharedLoot` what several bosses share, `INSTANCE_ID_TO_DUNGEON` and
+`RUNLOG_ENCOUNTERS` the game's instance and encounter IDs, `CurrentDungeon` the wing the
+player is in. `OpenItemSource` opens it at an item and `OpenBossPage` turns it to a boss
+without showing it. It has no drop chances. A few of its bosses have no npc ID.
+
+**AtlasLoot**: its dungeons are in a module of its own that loads at the first question.
+A dungeon has an `InstanceID`, shared by its wings, and `LevelRange`; raids have none and
+count as 60. Its window is set through the module, dungeon and boss selectors, as its own
+"auto select" does.
+
+## Drop chances
+
+Measured over the journal's 2497 boss items:
+
+| Addon | Items with a chance | On 20 kills or more |
+|---|---|---|
+| SourceSeekDB | 2265 | 2243 |
+| LootDBLua | 1142 listed, many without a chance | 0 |
+| AtlasLoot | 1033, none of the items new in Forever | does not say |
+
+So SourceSeekDB comes first. It has Wowhead's numbers for Forever
+(`SourceSeekDB:GetDropChance`, a documented API). LootDBLua (`GetMobDrops`, made for other
+addons) is good for ordinary mobs and thin for bosses. AtlasLoot's numbers are from Classic
+and are named so.
+
+## Upgrades
+
+| | Addon | Asked through | Why there |
+|---|---|---|---|
+| 1 | GearDelta | `GearDelta.Model:CompareItem`, internal | weighs each stat by the player's own talents, for the current, second and planned spec |
+| 2 | ForeverGear | `ForeverGearAPI:IsUpgrade`, public | profiles made for Forever; the one in use only |
+| 3 | Forever Leveling BiS | `ForeverLevelingBiS_API.GetGain`, public | made for Forever, the main spec and off specs |
+| 4 | Cheap Upgrades | `CheapUpgrades:WatchedInfo`, internal | made for Forever, a verdict per spec the player follows |
+| 5 | Pawn | `PawnShouldItemLinkHaveUpgradeArrow`, made for other addons | has scales for Forever, but fixed weights per spec |
+| 6 | Blackthornes Equipment | `Compare:Judge` and `OffSpec:Judge`, internal | main spec and off-spec |
+| 7 | GearMatic | `BagOverlay.MarkerVerdict`, internal | names no spec, and its first no does not count |
+
+Era has Pawn and GearMatic, in that order. The order is a judgement from their code and
+descriptions, not from comparing their answers in the game.
+
+How much they do at a time:
+
+| Addon | Its limit | Past it |
+|---|---|---|
+| Pawn | about 8 ms in each quarter of a second | says it does not know yet |
+| GearMatic | 60 items or 10 ms a frame | says no to everything |
+| the others | none | |
+
+GearMatic's no past its limit looks like any other. So its adapter stays below the limit
+(50 items, 4 ms), and only believes a no of a later moment, as GearMatic's own bags may
+have used up the frame.
+
+Left out: GearFinder Forever and Pro Item Forever keep all to themselves. LootOptimizer
+Forever judges a slot in the bags or the loot window, not a link.
+
+## Favourites
+
+| Addon | Clients | Through |
+|---|---|---|
+| Dungeon Journal | Forever | `ForeverDungeonJournal_NS.IsFavouriteItem` |
+| AtlasLoot | Forever, Era | its Favourites addon's `IsFavouriteItemID`: the lists active for the character |
+| GearMatic | Forever, Era | `GearMatic.db.global.dropMapFavorites`, no function for it |
+
+## Prices
+
+| Addon | Through | Why there |
+|---|---|---|
+| Auctionator | `Auctionator.API.v1` | the same public API on both clients, and no other program needed; the prices are from the player's last scan |
+| TradeSkillMaster | `TSM_API`: `DBMarket` and `Destroy` | |
+
+Auctionator's disenchant value is 0 when it knows no price for what comes out, so 0
+counts as not known. Oribos Exchange has no disenchant value and aux nothing for other
+addons; both are left out.
+
+## Class checks
+
+| Library | What it says | What it lacks |
+|---|---|---|
+| Unfit-1.0 | whether the player's class can use an item | which armour is the class's own |
+| LibAppropriateItems-1.0 | the same, and whether it is the class's own kind | its tables are for retail: no relics, no thrown weapons |
+
+Neither is embedded: they are only offered when another addon brings them.
+
+LibCanUse-1.0 and LibItemFilter-0.1 are from 2011 and have no licence that allows copying.
+The idea of reading "Classes:" in the tooltip and of a level between usable and not usable
+came from the first.
+
+LibSpecialization is not used for the specs. It only gives the active half of a dual spec,
+and it sends messages to the group.
+
+## Other sources of loot
+
+Possible adapters that were looked at and are not built:
+
+| Addon | Clients | Licence | What it has |
+|---|---|---|---|
+| DropTables_Data | Forever | CC BY-SA 4.0 | `DropTablesData.GetChance(npcID, itemID)`, chances only |
+| Spyglass | Forever | MIT | `Spyglass.Data:GetBossLoot`, documented |
+| Lootified (Continued) | Forever | GPL-3 | loot and chances per boss, internal |
+| DungeonSmart | Forever | GPL-3 | loot and chances per boss, internal |
+| Polestar Codex | Forever | GPL-3 | loot with the chance on the item, loads on demand |
+| WhatItDrops | Forever | GPL-3 | drops per npc ID |
+| Pint's Dungeon Journal | Forever, Era | GPL-3 | loot by the boss's English name |
+
+Raccoon (Forever, MIT) is an addon of the same kind, with a loot card per boss from seven
+source addons.
+
+Forever's own Encounter Journal is empty, so the game itself gives no loot and no specs
+per item.

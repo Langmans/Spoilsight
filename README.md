@@ -114,13 +114,23 @@ And these give the window its look: [ElvUI](https://tukui.org/elvui), with the s
 [WindTools](https://www.curseforge.com/wow/addons/elvui-windtools), and
 [EllesmereUI](https://www.curseforge.com/wow/addons/ellesmereui).
 
-## Development
+## For developers
 
-- `.lua\bin\lua.exe tests\check.lua`: StyLua, WoW Lua LS (type coverage must be 100%), then the
-  specs with line coverage (must be 100%). `test --filter=x` for a partial run, `format` to
-  format, `libs` to fetch `Libs\` from the `.pkgmeta` externals. Without `.lua\` yet, run
-  `tests\setup-lua.ps1`.
-- Every name the game sees is made from the folder name (`Addon.NAME`, `Addon.Global`);
-  `tests/names_spec.lua` loads the addon as "Tester" to prove it.
-- In a copy straight from the repository, General → Development switches on screenshots of
-  the moments the in-game checks look at (`Core/Dev.lua`).
+How Spoilsight is built, and how to add to it:
+
+1. [Layout](https://github.com/Langmans/Spoilsight/blob/main/docs/01-layout.md):
+   what each file is, and how an event ends up in the window.
+2. [Adapters](https://github.com/Langmans/Spoilsight/blob/main/docs/02-adapters.md):
+   how other addons are asked, and adding one.
+3. [Loot and drop chances](https://github.com/Langmans/Spoilsight/blob/main/docs/03-loot-and-chances.md):
+   merging the sources, and the list of dungeons.
+4. [The run](https://github.com/Langmans/Spoilsight/blob/main/docs/04-the-run.md):
+   following the bosses, the drops and the rolls, also after a reload.
+5. [What is for you](https://github.com/Langmans/Spoilsight/blob/main/docs/05-what-is-for-you.md):
+   class, specs, upgrades, wishlist, quests and the group.
+6. [Windows and styles](https://github.com/Langmans/Spoilsight/blob/main/docs/06-windows-and-styles.md):
+   the windows, writing a style, and the line beside a roll.
+7. [Development](https://github.com/Langmans/Spoilsight/blob/main/docs/07-development.md):
+   tests, checks in the game, generated data and releases.
+8. [The other addons](https://github.com/Langmans/Spoilsight/blob/main/docs/08-other-addons.md):
+   what is used of each, and why they are in this order.

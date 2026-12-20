@@ -1,8 +1,8 @@
 local _, ns = ...
 
 -- A line beside the roll window that says what the item is to the player, and one below it with what
--- it sells for. It only reads: rolling stays up to the player. docs\design.md says where the lines go
--- and why.
+-- it sells for. It only reads: rolling stays up to the player. docs\06-windows-and-styles.md says where
+-- the lines go and why.
 
 ---@type Addon
 local Addon = ns

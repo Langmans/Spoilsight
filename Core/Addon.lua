@@ -2,7 +2,7 @@ local addonName, ns = ...
 
 -- The addon object and its saved data. The addon object is the namespace the client hands every
 -- file (`Addon`), and other addons reach it through AceAddon. Every name the game and other addons
--- see is made from the folder's name, NAME (README > Renaming).
+-- see is made from the folder's name, NAME (docs\01-layout.md).
 
 ---@type Addon
 local Addon = LibStub("AceAddon-3.0"):NewAddon(ns, addonName, "AceConsole-3.0", "AceEvent-3.0")

@@ -208,6 +208,23 @@ GearMatic = nil
 ---@type GearDeltaAddon?
 GearDelta = nil
 
+---@class AuctionatorAPI
+---@field GetAuctionPriceByItemLink fun(caller: string, link: string): number?
+---@field GetDisenchantPriceByItemLink fun(caller: string, link: string): number?
+
+---@class AuctionatorAddon
+---@field API { v1: AuctionatorAPI }
+
+---@type AuctionatorAddon?
+Auctionator = nil
+
+---@class TradeSkillMasterAPI
+---@field ToItemString fun(link: string): string?
+---@field GetCustomPriceValue fun(source: string, item: string): number?
+
+---@type TradeSkillMasterAPI?
+TSM_API = nil
+
 ---@class SourceSeekLib
 ---@field GetDropChance fun(self: SourceSeekLib, itemID: number, kind: string, id: number): number?, number?, number? chance in percent, drops, samples
 

@@ -1,7 +1,8 @@
 local _, ns = ...
 
--- A line beside the roll window that says what the item is to the player. It only reads: rolling
--- stays up to the player. docs\design.md says where the line goes and why.
+-- A line beside the roll window that says what the item is to the player, and one below it with what
+-- it sells for. It only reads: rolling stays up to the player. docs\design.md says where the lines go
+-- and why.
 
 ---@type Addon
 local Addon = ns
@@ -84,32 +85,59 @@ local function CreateLabel(frame, side)
     label:SetPoint(inner, frame, side, side == "LEFT" and -GAP or GAP, 0)
     label.rollText = label:CreateFontString(nil, "OVERLAY", "GameFontNormalOutline")
     label.rollText:SetPoint(inner)
+    label.valueText = label:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    label.valueText:SetPoint("TOP" .. inner, label, inner, 0, -GAP)
+    label.valueText:SetTextColor(0.75, 0.75, 0.75)
     -- It shows with the window, also for a roll that had to wait for a free one.
     label:SetScript("OnShow", Restart)
     return label
 end
 
----Draws the line of a window with a roll.
+---Empties the lines of a window; nothing for one that has none yet.
+---@param frame Frame
+local function Clear(frame)
+    local label = labels[frame]
+    if not label then return end
+    label.rollText:SetText("")
+    label.valueText:SetText("")
+end
+
+---What the item of a roll sells for, all of the stack.
+---@param rollID integer
+---@param link string
+---@return string
+local function ValueText(rollID, link)
+    if not Addon.db.profile.rollValue then return "" end
+    local _, _, count = GetLootRollItemInfo(rollID)
+    if not count or Addon.IsSecret(count) then count = 1 end
+    local text, isKnown = Addon:GetValueText(link, count)
+    if not isKnown then isWaiting = true end
+    return text or ""
+end
+
+---Draws the lines of a window with a roll.
 ---@param frame SpoilsightRollFrame
 ---@param side "LEFT"|"RIGHT"
 ---@param hasPanel boolean
 function Addon:DrawRoll(frame, side, hasPanel)
     local label = labels[frame] or CreateLabel(frame, side)
     labels[frame] = label
-    local link = GetLootRollItemLink(frame.rollID --[[@as integer]])
+    local rollID = frame.rollID --[[@as integer]]
+    local link = GetLootRollItemLink(rollID)
     local itemID = Addon.LinkItem(link)
     if not link or not itemID then
         isWaiting = true
-        label.rollText:SetText("")
+        Clear(frame)
         return
     end
     local text, r, g, b = Describe(link, itemID, hasPanel)
     local others = text ~= "" and Addon:GetGroupIcons(itemID)
     label.rollText:SetText(others and ("%s (%s)"):format(text, others) or text)
     label.rollText:SetTextColor(r, g, b)
+    label.valueText:SetText(ValueText(rollID, link))
 end
 
----Draws the line beside every roll window, and again soon when one could not be made yet. An
+---Draws the lines beside every roll window, and again soon when one could not be made yet. An
 ---item that breaks something gets no line; the other rolls keep theirs.
 function Addon:DrawRolls()
     isWaiting = false
@@ -122,10 +150,10 @@ function Addon:DrawRolls()
                 local ok, problem = pcall(self.DrawRoll, self, frame, window.side, panel ~= nil and panel:IsShown())
                 if not ok then
                     Addon.Log("rolls", window.name .. index, tostring(problem))
-                    if labels[frame] then labels[frame].rollText:SetText("") end
+                    Clear(frame)
                 end
-            elseif labels[frame] then
-                labels[frame].rollText:SetText("")
+            else
+                Clear(frame)
             end
             index = index + 1
             frame = _G[window.name .. index] --[[@as SpoilsightRollFrame?]]
@@ -158,10 +186,40 @@ function Addon:SetupRollHelp()
     end
 end
 
+local function Redraw()
+    Addon:DrawRolls()
+end
+
 ---@return table
 function Addon:RollHelpOption()
     local option = { type = "toggle", name = L.ROLL_HELP, desc = L.ROLL_HELP_DESC, order = 6 }
-    return Addon.SettingOption("rollHelp", option, function()
-        self:DrawRolls()
-    end)
+    return Addon.SettingOption("rollHelp", option, Redraw)
+end
+
+---@return boolean
+local function HasNoValue()
+    return not Addon.db.profile.rollHelp or not Addon.db.profile.rollValue
+end
+
+---@return table
+function Addon:RollValueOption()
+    local option = { type = "toggle", name = L.ROLL_VALUE, desc = L.ROLL_VALUE_DESC, order = 7 }
+    option.disabled = function()
+        return not Addon.db.profile.rollHelp
+    end
+    return Addon.SettingOption("rollValue", option, Redraw)
+end
+
+---@return table
+function Addon:RollDisenchantOption()
+    local option = { type = "toggle", name = L.ROLL_DISENCHANT, desc = L.ROLL_DISENCHANT_DESC, order = 8 }
+    option.disabled = HasNoValue
+    return Addon.SettingOption("rollDisenchant", option, Redraw)
+end
+
+---@return table
+function Addon:RollPricesOption()
+    local option = self:PriceOption(9, Redraw)
+    option.disabled = HasNoValue
+    return option
 end

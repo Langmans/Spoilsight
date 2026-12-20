@@ -328,7 +328,7 @@ function Addon:DungeonsOption()
         type = "execute",
         name = L.DUNGEONS,
         desc = L.HELP_DUNGEONS,
-        order = 7,
+        order = 10,
         func = function()
             self:ShowDungeons()
         end,

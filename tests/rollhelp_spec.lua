@@ -40,11 +40,12 @@ end
 ---What stands beside a window; nil when nothing does.
 ---@param client table
 ---@param frame table
+---@param line "rollText"|"valueText"? the first line when left out
 ---@return string?
-local function textBeside(client, frame)
+local function textBeside(client, frame, line)
     for _, child in ipairs(client.frames) do
         if child.parent == frame and child.rollText and child:IsShown() then
-            local text = child.rollText:GetText()
+            local text = child[line or "rollText"]:GetText()
             return text ~= "" and text or nil
         end
     end
@@ -224,5 +225,151 @@ describe("the roll helper", function()
         assert.is_nil(textBeside(client, frame))
         option.set({}, true)
         has(client, textBeside(client, frame), "ROLL_MINE")
+    end)
+end)
+
+describe("the value beside a roll", function()
+    ---@param key string
+    ---@return table
+    local function option(key)
+        return LibStub("AceConfigRegistry-3.0"):GetOptionsTable(TOC_NAME, "dialog", "test-1").args.general.args[key]
+    end
+
+    ---A roll on an item with a vendor price and a way to bind.
+    ---@param client table
+    ---@param itemID integer
+    ---@param vendor integer
+    ---@param bindType integer?
+    ---@return string?
+    local function valueOf(client, itemID, vendor, bindType)
+        client.items[itemID][8], client.items[itemID][9] = vendor, bindType
+        return textBeside(client, roll(client, itemID), "valueText")
+    end
+
+    ---Auctionator's own functions for other addons; nil for what it does not know.
+    ---@param auction integer?
+    ---@param disenchant integer?
+    local function installAuctionator(auction, disenchant)
+        _G.Auctionator = {
+            API = {
+                v1 = {
+                    GetAuctionPriceByItemLink = function(caller, link)
+                        assert(caller == TOC_NAME and type(link) == "string")
+                        return auction
+                    end,
+                    GetDisenchantPriceByItemLink = function()
+                        return disenchant
+                    end,
+                },
+            },
+        }
+    end
+
+    after_each(function()
+        _G.Auctionator, _G.TSM_API = nil, nil
+    end)
+
+    for name, era in pairs(CLIENTS) do
+        it("is the vendor's price without an addon for the rest: " .. name, function()
+            local client = newClient(GAME, { era = era })
+            assert.are.equal("Vendor 85s 12c", valueOf(client, CHOKER, 8512))
+            assert.is_nil(valueOf(client, CHOKER, 0))
+            assert.are.same({}, client.errors)
+        end)
+
+        it("has the auction price for what can be sold there: " .. name, function()
+            local client = newClient(GAME, { era = era })
+            installAuctionator(25000)
+            assert.are.equal("Vendor 85s 12c, AH 2g 50s", valueOf(client, CHOKER, 8512, 2))
+            assert.are.equal("AH 2g 50s", valueOf(client, CHOKER, 0, 2))
+            -- Bound on pickup, and a quest item.
+            assert.are.equal("Vendor 85s 12c", valueOf(client, CHOKER, 8512, 1))
+            assert.are.equal("Vendor 85s 12c", valueOf(client, CHOKER, 8512, 4))
+            installAuctionator(nil)
+            assert.are.equal("Vendor 85s 12c", valueOf(client, CHOKER, 8512, 2))
+        end)
+    end
+
+    it("leaves out the small coins of a large amount", function()
+        local client = newClient(GAME)
+        assert.are.equal("Vendor 1g 23s", valueOf(client, CHOKER, 12345))
+        assert.are.equal("Vendor 123g", valueOf(client, CHOKER, 1234567))
+    end)
+
+    it("counts the whole stack, also of what gets no other line", function()
+        local client = newClient(GAME)
+        client.rollCounts[CLOTH] = 3
+        assert.are.equal("Vendor 39c", valueOf(client, CLOTH, 13))
+        assert.is_nil(textBeside(client, roll(client, CLOTH)))
+    end)
+
+    it("has the disenchant value only when the player wants it, and for gear", function()
+        local client = newClient(GAME)
+        installAuctionator(nil, 4000)
+        assert.are.equal("Vendor 85s 12c", valueOf(client, CHOKER, 8512))
+        option("rollDisenchant").set({}, true)
+        assert.are.equal("Vendor 85s 12c, Disenchant 40s", valueOf(client, CHOKER, 8512, 1))
+        assert.are.equal("Vendor 13c", valueOf(client, CLOTH, 13))
+        -- It says 0 when it does not know the price of what comes out.
+        installAuctionator(nil, 0)
+        assert.are.equal("Vendor 85s 12c", valueOf(client, CHOKER, 8512))
+    end)
+
+    it("comes from TradeSkillMaster when that is the one", function()
+        local client = newClient(GAME)
+        _G.TSM_API = {
+            ToItemString = function(link)
+                return "i:" .. link:match("item:(%d+)")
+            end,
+            GetCustomPriceValue = function(source, item)
+                assert(item == "i:" .. CHOKER)
+                return source == "DBMarket" and 30000 or source == "Destroy" and 5000 or nil
+            end,
+        }
+        option("rollDisenchant").set({}, true)
+        assert.are.equal("Vendor 85s 12c, AH 3g, Disenchant 50s", valueOf(client, CHOKER, 8512))
+        installAuctionator(20000, 1000)
+        assert.are.equal("Vendor 85s 12c, AH 2g, Disenchant 10s", valueOf(client, CHOKER, 8512))
+        option("prices").set({}, "tsm")
+        assert.are.equal("Vendor 85s 12c, AH 3g, Disenchant 50s", valueOf(client, CHOKER, 8512))
+        option("prices").set({}, "none")
+        assert.are.equal("Vendor 85s 12c", valueOf(client, CHOKER, 8512))
+    end)
+
+    it("waits for an item the game still loads", function()
+        local client = newClient(GAME)
+        local item = client.items[CLOTH]
+        client.items[CLOTH] = nil
+        local frame = roll(client, CLOTH)
+        assert.is_nil(textBeside(client, frame, "valueText"))
+        client.items[CLOTH], item[8] = item, 13
+        client:advance(0.5)
+        assert.are.equal("Vendor 13c", textBeside(client, frame, "valueText"))
+    end)
+
+    it("keeps to the vendor when the price addon breaks, or the game hides the count", function()
+        local client = newClient(GAME)
+        installAuctionator(1)
+        _G.Auctionator.API.v1.GetAuctionPriceByItemLink = error
+        client.rollCounts[CHOKER] = SECRET
+        assert.are.equal("Vendor 85s 12c", valueOf(client, CHOKER, 8512))
+        assert.are.same({}, client.errors)
+    end)
+
+    it("goes with the roll, and can be switched off", function()
+        local client = newClient(GAME)
+        client.items[CHOKER][8] = 8512
+        local frame = roll(client, CHOKER)
+        option("rollValue").set({}, false)
+        assert.is_nil(textBeside(client, frame, "valueText"))
+        has(client, textBeside(client, frame), "ROLL_MINE")
+        option("rollValue").set({}, true)
+        assert.are.equal("Vendor 85s 12c", textBeside(client, frame, "valueText"))
+        assert.is_false(option("rollValue").disabled())
+        option("rollHelp").set({}, false)
+        assert.is_nil(textBeside(client, frame, "valueText"))
+        assert.is_true(option("rollValue").disabled())
+        assert.is_true(option("rollDisenchant").disabled())
+        assert.is_true(option("prices").disabled())
     end)
 end)

@@ -36,7 +36,11 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   on your wishlist, an upgrade, for you, not for your specs, or something you have. It works with
   the game's roll window and with ElvUI's, and never rolls for you. **Help with rolls** in the
   options switches it off.
-- In a group, the tooltip and that line also show the class icons of the others the item is for:
+- Below that line stands what the item sells for, all of the stack: at the vendor, and in the
+  auction house when you have Auctionator or TradeSkillMaster and it does not bind on pickup.
+  **With disenchant value** adds what disenchanting it gives; **Value beside a roll** switches it
+  all off.
+- In a group, the tooltip and the line beside a roll also show the class icons of the others the item is for:
   who wears that kind of armor or uses that weapon.
 - An item a quest in your log still needs has a question mark on its icon; on WoW Forever one that
   starts a quest has an exclamation mark.
@@ -69,11 +73,11 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 
 ![The list of dungeons: the levels each is for, and how many wanted items, upgrades and items for you it has; beside it the tooltip of one, with the items, their bosses and their drop chances](media/dungeons.svg)
 
-![The line beside the roll window: left of the game's own, right of ElvUI's bars, with what the item is to you](media/rollhelp.svg)
+![The line beside the roll window: left of the game's own, right of ElvUI's bars, with what the item is to you and what it sells for](media/rollhelp.svg)
 
 ![The tooltip of an item that dropped: where its drop chance comes from, and below it who rolled need, greed or pass and how high, the winner with a green check on top](media/rolls.svg)
 
-![The General page of the options: what the window does on entering a dungeon, its style, the boss portraits and which way it grows; beside it the Style list, with a style of an addon you do not have in grey](media/options.svg)
+![The General page of the options: what the window does on entering a dungeon, its style, the boss portraits, which way it grows and the help with rolls; beside it the Style list, with a style of an addon you do not have in grey](media/options.svg)
 
 ## Works with
 
@@ -99,6 +103,10 @@ the first you have, in the order we think is best for that client:
 | [Pawn](https://www.curseforge.com/wow/addons/pawn) | 5 | 1 | yes |
 | [Blackthornes Equipment](https://www.curseforge.com/wow/addons/blackthornes-equipment) | 6 | | yes |
 | [GearMatic](https://www.curseforge.com/wow/addons/gearmatic), also for its favourites | 7 | 2 | |
+
+One of these knows auction prices and disenchant values, the first one for **Automatic**:
+[Auctionator](https://www.curseforge.com/wow/addons/auctionator), which needs a scan now and then,
+or [TradeSkillMaster](https://www.curseforge.com/wow/addons/tradeskill-master).
 
 And these give the window its look: [ElvUI](https://tukui.org/elvui), with the shadow of
 [Eltruism](https://www.curseforge.com/wow/addons/elvui-eltruism) or

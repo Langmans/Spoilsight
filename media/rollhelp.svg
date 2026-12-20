@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290" width="960" height="290" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="12">
-  <title>The line beside the roll window: left of the game's own, right of ElvUI's bars, with what the item is to you</title>
+  <title>The line beside the roll window: left of the game's own, right of ElvUI's bars, with what the item is to you and what it sells for</title>
   <defs>
     <style>
       .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
@@ -14,6 +14,7 @@
       .letter { fill: #d8d8e0; text-anchor: middle; font-size: 10px; }
       .line { font-size: 13px; font-weight: bold; }
       .left { text-anchor: end; }
+      .value { fill: #bfbfbf; font-size: 10px; }
       .up { fill: #1aff1a; }
       .wish { fill: #ffd100; }
       .mine { fill: #66e666; }
@@ -47,20 +48,24 @@
   <text class="note" x="20" y="48">the line is on the left</text>
   <use href="#game" x="180" y="66"/><text class="rare" x="232" y="97">Cruel Barb</text>
   <use href="#arrow" x="84" y="86"/><text class="line left up" x="168" y="99">Upgrade</text>
+  <text class="value left" x="168" y="114">Vendor 28s 14c</text>
   <use href="#game" x="180" y="136"/><text class="rare" x="232" y="167">Smite's Hammer</text>
-  <text class="line left no" x="168" y="161">You cannot</text><text class="line left no" x="168" y="177">use this</text>
+  <text class="line left no" x="168" y="169" style="font-size:12px">You cannot use this</text>
+  <text class="value left" x="168" y="184">Vendor 31s 65c</text>
   <use href="#game" x="180" y="206"/><text class="good" x="232" y="237">Iron Buckle</text>
   <text class="line left owned" x="168" y="239">You have this</text>
+  <text class="value left" x="168" y="254">Vendor 4s, AH 35s</text>
 
   <text class="col" x="470" y="32">ElvUI's roll bars</text>
   <text class="note" x="470" y="48">the line is on the right</text>
   <use href="#elv" x="470" y="66"/><text class="rare" x="508" y="82">Cape of the Brotherhood</text>
-  <use href="#star" x="782" y="74"/><text class="line wish" x="800" y="86">Wishlist</text>
+  <use href="#star" x="782" y="70"/><text class="line wish" x="800" y="82">Wishlist</text><text class="value" x="782" y="96">Vendor 22s 8c</text>
   <use href="#elv" x="470" y="106"/><text class="good" x="508" y="122">Bracers of the Bear</text>
-  <text class="line mine" x="782" y="126">For you</text>
+  <text class="line mine" x="782" y="122">For you</text><text class="value" x="782" y="136">Vendor 9s, AH 1g 20s</text>
   <use href="#elv" x="470" y="146"/><text class="rare" x="508" y="162">Emberstone Staff</text>
-  <text class="line other" x="782" y="166">Not for your specs</text>
+  <text class="line other" x="782" y="162">Not for your specs</text><text class="value" x="782" y="176">Vendor 40s 51c, Disenchant 65s</text>
   <text class="note" x="470" y="206">You roll yourself: the line only tells what it knows.</text>
-  <text class="note" x="470" y="222">Cloth and potions get no line, unless they are on</text>
-  <text class="note" x="470" y="238">your wishlist. N, G, P: need, greed, pass.</text>
+  <text class="note" x="470" y="222">Cloth and potions only get their value, unless they are</text>
+  <text class="note" x="470" y="238">on your wishlist. The prices are examples.</text>
+  <text class="note" x="470" y="254">N, G, P: need, greed, pass.</text>
 </svg>

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 372" width="900" height="372" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="12">
-  <title>The General page of the options: what the window does on entering a dungeon, its style, the boss portraits and which way it grows; beside it the Style list, with a style of an addon you do not have in grey</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 454" width="900" height="454" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="12">
+  <title>The General page of the options: what the window does on entering a dungeon, its style, the boss portraits, which way it grows and the help with rolls; beside it the Style list, with a style of an addon you do not have in grey</title>
   <defs>
     <style>
       .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
@@ -17,12 +17,12 @@
     </style>
     <g id="drop"><rect class="drop" width="230" height="24" rx="4"/><path class="arrow" d="M211 10l5 5 5-5"/></g>
   </defs>
-  <rect width="900" height="372" rx="12" fill="#1b1d26"/>
+  <rect width="900" height="454" rx="12" fill="#1b1d26"/>
 
   <text class="col" x="20" y="32">The options</text>
   <text class="note" x="20" y="48">/spoil options, or the game's own AddOns settings</text>
   <g transform="translate(20 60)">
-    <rect class="win" width="540" height="292" rx="5"/>
+    <rect class="win" width="540" height="374" rx="5"/>
     <text class="label mid" x="270" y="20" style="font-size:13px">Spoilsight</text>
     <g class="mid">
       <rect class="page" x="16" y="32" width="76" height="24"/><text class="white" x="54" y="48">General</text>
@@ -31,7 +31,7 @@
       <rect class="tab" x="298" y="32" width="76" height="24"/><text class="label" x="336" y="48">Wishlist</text>
       <rect class="tab" x="378" y="32" width="76" height="24"/><text class="label" x="416" y="48">Profiles</text>
     </g>
-    <rect class="page" x="16" y="56" width="508" height="220"/>
+    <rect class="page" x="16" y="56" width="508" height="302"/>
     <text class="white" x="28" y="78" font-size="11">Shows the loot of the dungeon you are in, boss by boss, with the drop chances.</text>
     <text class="label" x="30" y="102">On entering a dungeon</text>
     <use href="#drop" x="28" y="108"/><text class="white" x="38" y="124">Show one line</text>
@@ -41,6 +41,10 @@
     <text class="label" x="30" y="210">Grows</text>
     <use href="#drop" x="28" y="216"/><text class="white" x="38" y="232">Automatic</text>
     <rect class="drop" x="280" y="220" width="16" height="16" rx="2"/><path class="tick" d="M284 228l4 4 7-10"/><text class="white" x="304" y="232">Help with rolls</text>
+    <rect class="drop" x="30" y="256" width="16" height="16" rx="2"/><path class="tick" d="M34 264l4 4 7-10"/><text class="white" x="54" y="268">Value beside a roll</text>
+    <rect class="drop" x="280" y="256" width="16" height="16" rx="2"/><text class="white" x="304" y="268">With disenchant value</text>
+    <text class="label" x="30" y="300">Prices from</text>
+    <use href="#drop" x="28" y="306"/><text class="white" x="38" y="322">Automatic</text>
   </g>
 
   <text class="col" x="590" y="32">The styles</text>

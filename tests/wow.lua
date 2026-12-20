@@ -531,12 +531,14 @@ function NewClient(opts)
         CreateFrame("Frame", "GroupLootFrame" .. i):Hide()
     end
     GameFontNormalOutline = newRegion({ name = "GameFontNormalOutline" })
+    GameFontNormalSmall = newRegion({ name = "GameFontNormalSmall" })
     UIParent = newRegion({ name = "UIParent", width = 1920, height = 1080 })
     WorldFrame = newRegion()
     GameTooltip = newRegion({ name = "GameTooltip", shown = false })
 
     -- client.items: the items the game has loaded, itemID -> { name, type, subtype, equip location,
-    -- class ID, subclass ID, stats }; nil for one it still has to ask the server for.
+    -- class ID, subclass ID, stats, vendor price, bind type }; nil for one it still has to ask the
+    -- server for.
     client.items = {
         [270227] = { "Ephemeral Choker", "Armor", "Miscellaneous", "INVTYPE_NECK", 4, 0 },
         [271096] = { "Aetherwisp Bracers", "Armor", "Cloth", "INVTYPE_WRIST", 4, 1 },
@@ -556,7 +558,10 @@ function NewClient(opts)
     C_Item = {
         GetItemInfo = function(idOrLink)
             local item = itemOf(idOrLink)
-            if item then return item[1], type(idOrLink) == "string" and idOrLink or "[" .. item[1] .. "]", 3 end
+            if not item then return end
+            local link = type(idOrLink) == "string" and idOrLink or "[" .. item[1] .. "]"
+            local price, bindType = item[8] or 0, item[9] or 0
+            return item[1], link, 3, 20, 15, item[2], item[3], 1, item[4], 134440, price, item[5], item[6], bindType
         end,
         -- Known without asking the server, so also for an item that is not loaded.
         GetItemInfoInstant = function(itemID)
@@ -675,6 +680,23 @@ function NewClient(opts)
     function GetLootRollItemLink(rollID)
         return client.rolls[rollID]
     end
+    -- client.rollCounts: how many of the item are rolled for, by roll ID; one when not set.
+    client.rollCounts = {}
+    function GetLootRollItemInfo(rollID)
+        return 134440, "Name", client.rollCounts[rollID] or 1, 3
+    end
+    C_CurrencyInfo = {
+        -- Like the game: what is zero is left out, and the coins are icons, here a letter.
+        GetCoinTextureString = function(amount)
+            local parts = {}
+            for _, coin in ipairs({ { "g", 10000 }, { "s", 100 }, { "c", 1 } }) do
+                local count = math.floor(amount / coin[2])
+                amount = amount - count * coin[2]
+                if count > 0 then parts[#parts + 1] = count .. coin[1] end
+            end
+            return table.concat(parts, " ")
+        end,
+    }
     -- client.lootHistory: per encounter ID the drops with their rolls. Era's C_LootHistory has none
     -- of this.
     client.lootHistory = {}

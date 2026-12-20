@@ -108,6 +108,9 @@ function Addon:GetOptionsTable()
                     portraits = Addon:PortraitOption(),
                     grow = Addon:GrowOption(),
                     rollHelp = Addon:RollHelpOption(),
+                    rollValue = Addon:RollValueOption(),
+                    rollDisenchant = Addon:RollDisenchantOption(),
+                    prices = Addon:RollPricesOption(),
                     dungeons = Addon:DungeonsOption(),
                     -- Only in a copy straight from the repository (Core\Dev.lua).
                     dev = Addon.DevOptions and Addon:DevOptions() or nil,

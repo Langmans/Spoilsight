@@ -1,0 +1,5 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- One file per addon that knows what items are worth, in the order Automatic looks for one. -->
+    <Script file="Auctionator.lua"/>
+    <Script file="TradeSkillMaster.lua"/>
+</Ui>

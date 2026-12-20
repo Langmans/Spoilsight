@@ -33,6 +33,17 @@ L.PORTRAITS_DESC = "The face of the boss beside the window, and a small one by e
 L.ROLL_HELP = "Help with rolls"
 L.ROLL_HELP_DESC =
     "When an item comes up for need or greed, a line beside the roll window says what it is to you. It never rolls for you."
+L.ROLL_VALUE = "Value beside a roll"
+L.ROLL_VALUE_DESC =
+    "What the item sells for, below the line beside the roll window: at the vendor, and in the auction house when you have an addon that knows prices."
+L.ROLL_DISENCHANT = "With disenchant value"
+L.ROLL_DISENCHANT_DESC = "Also what disenchanting the item gives, as the addon with prices says."
+L.PRICES = "Prices from"
+L.PRICES_DESC =
+    "Which addon knows the auction prices and the disenchant value. Automatic: the first one of the list that you have."
+L.VALUE_VENDOR = "Vendor %s"
+L.VALUE_AUCTION = "AH %s"
+L.VALUE_DISENCHANT = "Disenchant %s"
 L.ROLL_WISH = "Wishlist"
 L.ROLL_UPGRADE = "Upgrade"
 L.ROLL_UPGRADE_FOR = "Upgrade: %s"

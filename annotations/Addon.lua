@@ -59,6 +59,9 @@
 ---@field onlyMine boolean the window leaves out what is not for the player
 ---@field favouritesOff table<string, true> the keys of the addons whose favourites do not count (Wishlists\)
 ---@field rollHelp boolean a line beside the roll window (UI\RollHelp.lua)
+---@field rollValue boolean what the item sells for, below that line
+---@field rollDisenchant boolean and what disenchanting it gives
+---@field prices string the key of the addon that knows prices, "auto" or "none" (Prices\)
 ---@field portraits boolean the bosses' faces show
 ---@field grow string where the window grows, a value of Addon.growModes
 ---@field style string the key of the window's style, or "auto" (UI\Style.lua)
@@ -115,6 +118,11 @@
 ---@field wait? number the seconds after which it has time for more, for one that spreads its work
 ---@field IsUpgrade fun(link: string): boolean? nil when it cannot say yet
 ---@field EachSpec? fun(link: string, Add: fun(name: string?, percent: number?)) the specs an upgrade is for, with the gain in percent
+
+---An addon that knows what items are worth (Prices\), in copper; nil or 0 for what it does not know.
+---@class SpoilsightPriceSource: SpoilsightAdapter
+---@field GetAuction fun(link: string): number?
+---@field GetDisenchant fun(link: string): number?
 
 ---An addon whose favourites count for the wishlist (Wishlists\).
 ---@class SpoilsightFavouriteSource: SpoilsightAdapter
@@ -185,6 +193,7 @@
 
 ---@class SpoilsightRollLabel: Frame
 ---@field rollText FontString
+---@field valueText FontString
 
 ---What the addon's windows have in common (UI\Shell.lua), which a style dresses.
 ---@class SpoilsightShell: Frame, BackdropTemplate

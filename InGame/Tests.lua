@@ -117,6 +117,28 @@ function Tests:RollWindowsExist()
     Exists(GroupLootFrame1)
     Exists(GroupLootFrame4)
     Exists(GameFontNormalOutline)
+    Exists(GameFontNormalSmall)
+end
+
+---What an item sells for (Core\Prices.lua), and what the adapters in Prices\ ask of the addons that
+---are loaded. A hearthstone is always known, and worth nothing.
+function Tests:PriceCallsExist()
+    Exists(GetLootRollItemInfo)
+    AreEqual("string", type(C_CurrencyInfo.GetCoinTextureString(12345)))
+    local name, _, _, _, _, _, _, _, _, _, vendor, classID, _, bindType = C_Item.GetItemInfo(6948)
+    if name then
+        AreEqual(0, vendor)
+        AreEqual("number", type(classID))
+        AreEqual(1, bindType)
+    end
+    if Auctionator then
+        Exists(Auctionator.API.v1.GetAuctionPriceByItemLink)
+        Exists(Auctionator.API.v1.GetDisenchantPriceByItemLink)
+    end
+    if TSM_API then
+        Exists(TSM_API.ToItemString)
+        Exists(TSM_API.GetCustomPriceValue)
+    end
 end
 
 function Tests:SpecsAreKnown()

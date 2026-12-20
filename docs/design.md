@@ -448,6 +448,27 @@ upgrade, already there, or how the item fits. It never rolls.
 - The window for a controller on Forever is another one, and gets no line.
 - Not checked in the game yet.
 
+### What it sells for
+
+A smaller grey line below it, at every roll, as cloth and potions have a price too.
+`Core/Prices.lua` makes the text; the addons that know prices have an adapter in
+`Prices/`.
+
+| What | From | When |
+|---|---|---|
+| Vendor | the game, `C_Item.GetItemInfo` | when it can be sold |
+| AH | Auctionator, or TradeSkillMaster's `DBMarket` | not for what binds on pickup, nor quest items |
+| Disenchant | Auctionator, or TradeSkillMaster's `Destroy` | gear, and only with its option on (Ruben, 2026-12-19) |
+
+- All for the whole stack that is rolled for. From 1 gold the copper is left out,
+  from 100 gold the silver too.
+- Auctionator comes first: it is there for Forever and Era with the same public
+  API (`Auctionator.API.v1`), and needs no other program for its prices. They are
+  from the player's own last scan. Its disenchant value is 0 when it knows no
+  price for what comes out, so 0 counts as not known.
+- Oribos Exchange has a function for this too, and no disenchant value; left out.
+  aux has nothing for other addons.
+
 ## Quest items
 
 `Core/Quests.lua`: the question mark of a quest giver on what a quest in the log

@@ -64,6 +64,9 @@ local DEFAULTS = {
         upgrades = "auto", -- or "none", or the key of a source in Upgrades\
         favouritesOff = {}, -- the addons in Wishlists\ that do not count, by key
         rollHelp = true, -- a line beside the roll window (UI\RollHelp.lua)
+        rollValue = true, -- with what the item sells for below it
+        rollDisenchant = false, -- and what disenchanting it gives
+        prices = "auto", -- or "none", or the key of a source in Prices\
         onlyMine = false, -- the window leaves out what is not for the player
     },
     -- specs: the ticked ones, spec ID -> true; nil until the player ticks one (Core\Specs.lua).

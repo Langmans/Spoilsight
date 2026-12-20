@@ -103,6 +103,7 @@ L.OWNED = "You have this"
 L.TO_COME = "Still to come: %d |4item:items; for you, from %d |4boss:bosses;."
 L.NONE_TO_COME = "Nothing for you is still to come."
 L.OF_KILLS = "(%d of %d kills)"
+L.IN_KILLS = "(in %d kills)"
 L.OPEN_ITEM = "Open in the Dungeon Journal"
 
 L.DUNGEONS = "Dungeons"

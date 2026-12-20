@@ -101,6 +101,12 @@ AtlasLoot = nil
 ---@type LootDBLuaLib?
 LootDBLua = nil
 
+---@class DropTablesLib
+---@field GetChance fun(npcID: number, itemID: number): number?, number? the chance in percent, and the looted corpses
+
+---@type DropTablesLib?
+DropTablesData = nil
+
 ---Unfit-1.0.
 ---@class UnfitLib
 ---@field IsItemUnusable fun(self: UnfitLib, item: number): boolean?

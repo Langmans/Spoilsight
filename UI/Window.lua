@@ -223,7 +223,11 @@ local function OnRowEnter(row)
     GameTooltip:SetHyperlink("item:" .. item.itemID)
     if item.chance then
         local line = Addon:GetSourceName(Addon.sourceKinds.rate, item.rateSource) .. ": " .. Percent(item.chance)
-        if item.drops and item.kills then line = line .. " " .. L.OF_KILLS:format(item.drops, item.kills) end
+        if item.drops and item.kills then
+            line = line .. " " .. L.OF_KILLS:format(item.drops, item.kills)
+        elseif item.kills then
+            line = line .. " " .. L.IN_KILLS:format(item.kills)
+        end
         GameTooltip:AddLine(line, 0.6, 0.8, 1)
     end
     local fit = Addon:GetFit(item.itemID)

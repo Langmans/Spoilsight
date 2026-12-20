@@ -226,6 +226,22 @@ describe("the drop chances", function()
         assert.is_nil(helm.rateSource)
     end)
 
+    it("come from Drop Tables with the corpses they rest on, not for what none of them had", function()
+        local client = clientWith({ fdj = true, lootdb = true })
+        _G.DropTablesData = {
+            GetChance = function(npcID, itemID)
+                assert.are.equal(261306, npcID)
+                if itemID == 270227 then return 30.5, 59 end
+                if itemID == 271096 then return 0, 59 end
+            end,
+        }
+        local boss = client.Addon:GetBossLoot(261306)
+        local choker, bracers = item(boss, 270227), item(boss, 271096)
+        assert.are.same({ 30.5, 59, "droptables" }, { choker.chance, choker.kills, choker.rateSource })
+        assert.is_nil(choker.drops)
+        assert.are.equal("lootdb", bracers.rateSource)
+    end)
+
     it("prefer a source with a solid chance over one that rests on a few kills", function()
         local client = clientWith({ fdj = true, atlasloot = true, lootdb = true })
         _G.LootDBLua.GetMobDrops = function()
@@ -266,7 +282,7 @@ describe("the drop chances", function()
         for _, source in ipairs(clientWith({}).Addon:GetSources("rate")) do
             keys[#keys + 1] = source.key
         end
-        assert.are.same({ "sourceseek", "lootdb", "atlasloot" }, keys)
+        assert.are.same({ "sourceseek", "droptables", "lootdb", "atlasloot" }, keys)
         local addon = clientWith({}).Addon
         assert.are.equal("AtlasLoot (Classic)", addon:GetSourceName("rate", "atlasloot"))
         assert.are.equal("gone", addon:GetSourceName("rate", "gone"))
@@ -323,7 +339,7 @@ describe("the sources' options", function()
         for i, source in ipairs(addon:GetSources("rate")) do
             keys[i] = source.key
         end
-        assert.are.same({ "atlasloot", "lootdb", "sourceseek" }, keys)
+        assert.are.same({ "atlasloot", "droptables", "lootdb", "sourceseek" }, keys)
         assert.is_true(group("rate").args.atlaslootUp.disabled)
         addon:MoveSource("rate", "atlasloot", -1)
         assert.are.equal("atlasloot", addon:GetSources("rate")[1].key)

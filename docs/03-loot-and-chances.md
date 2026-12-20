@@ -27,8 +27,10 @@ For each item the rate sources are asked in order:
 - A chance on fewer kills is only used when no source has a better one. The
   window shows it in grey.
 - Nothing is shown when no source knows the item.
+- Chances of two sources are not averaged: both can rest on the same kills, and then
+  those would count twice. The tooltip names the source.
 
-By default SourceSeekDB comes first, then LootDBLua, then AtlasLoot's numbers from
+By default SourceSeekDB comes first, then Forever Drop Tables, then LootDBLua, then AtlasLoot's numbers from
 Classic. [08-other-addons.md](08-other-addons.md) has what that order rests on.
 
 A boss that a source only knows by name has loot, but no chances: those go by npc

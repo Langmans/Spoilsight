@@ -12,7 +12,7 @@ Addon:RegisterSource(Addon.sourceKinds.rate, {
     name = "LootDBLua",
     addon = "LootDBLua",
     forever = true,
-    priority = 2, -- its chances for bosses rest on fewer than 20 kills
+    priority = 3, -- its chances for bosses rest on fewer than 20 kills
     IsUsable = function()
         return type(LootDBLua) == "table" and type(LootDBLua.GetMobDrops) == "function"
     end,

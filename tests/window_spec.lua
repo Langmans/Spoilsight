@@ -307,6 +307,23 @@ describe("the loot window", function()
         assert.is_false(GameTooltip:IsShown())
     end)
 
+    it("says how many kills a chance is from when the source does not count the drops", function()
+        local client = inDungeon()
+        _G.DropTablesData = {
+            GetChance = function()
+                return 30.5, 59
+            end,
+        }
+        client.Addon:ForgetLoot()
+        local lines = {}
+        GameTooltip.AddLine = function(_, line)
+            lines[#lines + 1] = line
+        end
+        local rows = window().rows
+        rows[1].scripts.OnEnter(rows[1])
+        assert.are.equal("Forever Drop Tables: 30.5% (in 59 kills)", lines[1])
+    end)
+
     it("names a rate source without kills plainly, and has no tooltip for a boss", function()
         local client = inDungeon()
         client.Addon:SetSourceOn("rate", "lootdb", false)

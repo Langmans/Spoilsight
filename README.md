@@ -96,6 +96,7 @@ shows the ones you do not have in grey:
 | [Exehn's Dungeon Journal](https://www.curseforge.com/wow/addons/dungeonjournal) (Forever) | yes | | yes |
 | AtlasLoot ([Forever](https://www.curseforge.com/wow/addons/atlasloot-forever), [Era](https://www.curseforge.com/wow/addons/atlaslootclassic)) | yes | from Classic | yes |
 | [SourceSeekDB](https://www.curseforge.com/wow/addons/sourceseekdb) (Forever) | | from Wowhead, with the number of kills | |
+| [Forever Drop Tables Data](https://www.curseforge.com/wow/addons/forever-drop-tables-data) (Forever) | | from players, updated daily, few kills for bosses yet | |
 | [LootDBLua](https://www.curseforge.com/wow/addons/lootdblua) (Forever) | | with the number of kills, few for bosses | |
 
 The rest is optional. One of these says what is an upgrade. With more than one, **Automatic** takes

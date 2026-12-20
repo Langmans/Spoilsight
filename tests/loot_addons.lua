@@ -173,7 +173,8 @@ end
 
 ---Takes the stand-ins away, after each test.
 function M.remove()
-    _G.ForeverDungeonJournal_NS, _G.AtlasLoot, _G.LootDBLua, _G.SourceSeekDB, _G.DLAPI = nil, nil, nil, nil, nil
+    _G.ForeverDungeonJournal_NS, _G.AtlasLoot, _G.DLAPI = nil, nil, nil
+    _G.LootDBLua, _G.SourceSeekDB, _G.DropTablesData = nil, nil, nil
 end
 
 return M

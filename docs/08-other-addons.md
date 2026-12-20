@@ -32,7 +32,9 @@ Measured over the journal's 2497 boss items:
 | AtlasLoot | 1033, none of the items new in Forever | does not say |
 
 So SourceSeekDB comes first. It has Wowhead's numbers for Forever
-(`SourceSeekDB:GetDropChance`, a documented API). LootDBLua (`GetMobDrops`, made for other
+(`SourceSeekDB:GetDropChance`, a documented API). Forever Drop Tables Data
+(`DropTablesData.GetChance`, made for other addons) is second: its counts come from players
+and grow daily, but a boss has few kills so far. LootDBLua (`GetMobDrops`, made for other
 addons) is good for ordinary mobs and thin for bosses. AtlasLoot's numbers are from Classic
 and are named so.
 
@@ -108,8 +110,7 @@ Possible adapters that were looked at and are not built:
 
 | Addon | Clients | Licence | What it has |
 |---|---|---|---|
-| DropTables_Data | Forever | CC BY-SA 4.0 | `DropTablesData.GetChance(npcID, itemID)`, chances only |
-| Spyglass | Forever | MIT | `Spyglass.Data:GetBossLoot`, documented |
+| Spyglass | Forever | MIT | `Spyglass.Data:GetBossLoot`, documented; by encounter ID instead of npc ID, and its chances do not say on how many kills |
 | Lootified (Continued) | Forever | GPL-3 | loot and chances per boss, internal |
 | DungeonSmart | Forever | GPL-3 | loot and chances per boss, internal |
 | Polestar Codex | Forever | GPL-3 | loot with the chance on the item, loads on demand |

@@ -10,6 +10,18 @@ local L = Addon.L
 
 local sources = Addon.NewAdapters("upgrades", "upgrades", L.SOURCE_MISSING)
 
+local DEFAULT_WAIT = 0.3
+
+---How many seconds to keep asking for what is not known yet while nothing new comes in.
+Addon.PATIENCE = 2.5
+
+---How long to leave the addon alone before asking again for what it could not say yet.
+---@return number seconds
+function Addon:GetUpgradeWait()
+    local source = sources:Current() --[[@as SpoilsightUpgradeSource?]]
+    return source and source.wait or DEFAULT_WAIT
+end
+
 ---Adds an upgrade source, after those that were there.
 ---@param source SpoilsightUpgradeSource
 function Addon:RegisterUpgradeSource(source)

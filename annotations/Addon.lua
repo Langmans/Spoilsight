@@ -112,6 +112,7 @@
 
 ---An addon that can say what an upgrade is (Upgrades\).
 ---@class SpoilsightUpgradeSource: SpoilsightAdapter
+---@field wait? number the seconds after which it has time for more, for one that spreads its work
 ---@field IsUpgrade fun(link: string): boolean? nil when it cannot say yet
 ---@field EachSpec? fun(link: string, Add: fun(name: string?, percent: number?)) the specs an upgrade is for, with the gain in percent
 

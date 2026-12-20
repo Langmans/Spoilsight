@@ -366,7 +366,7 @@ Automatic takes the first one there is, missing ones are grey at the end.
 | Addon | CurseForge downloads | Clients | What is asked |
 |---|---|---|---|
 | Pawn | 135M | Forever, Era | `PawnShouldItemLinkHaveUpgradeArrow(link)`, made for other addons; nil = ask again |
-| Forever Leveling BiS | 2.0M | Forever | `ForeverLevelingBiS_API.GetGain(link)`, its public API; version 1 has only `IsUpgrade(link)` |
+| Forever Leveling BiS | 2.0M | Forever | `ForeverLevelingBiS_API.GetGain(link, line)`, its public API, for each of `GetSpecLines()`; version 1 has only `IsUpgrade(link)` |
 | Cheap Upgrades | 1.7M | Forever | `CheapUpgrades:WatchedInfo(link)`, internal: a verdict per spec the player follows |
 | ForeverGear | 398K | Forever | `ForeverGearAPI:IsUpgrade(link)`, its public API; the profile in use only |
 | Blackthornes Equipment | 298K | Forever | `BlackthornesEquipment.Compare:Judge(link)` and `.OffSpec:Judge(link)`, internal |
@@ -382,32 +382,45 @@ answers in the game:
 |---|---|---|
 | 1 | GearDelta | works out each stat from the player's own talents, for the current, second and planned spec |
 | 2 | ForeverGear | profiles made for Forever, and a public API |
-| 3 | Cheap Upgrades | made for Forever, a verdict per spec the player follows; no API |
-| 4 | Pawn | made to be asked and has scales for Forever, but fixed weights per spec |
-| 5 | Blackthornes Equipment | main and off-spec; no API |
-| 6 | Forever Leveling BiS | a public API, but names no spec, and its code was not read |
+| 3 | Forever Leveling BiS | made for Forever, a documented API with the main spec and up to three off specs |
+| 4 | Cheap Upgrades | made for Forever, a verdict per spec the player follows; no API |
+| 5 | Pawn | made to be asked and has scales for Forever, but fixed weights per spec |
+| 6 | Blackthornes Equipment | main and off-spec; no API |
 | 7 | GearMatic | no API, names no spec, and its first no does not count |
 
 On Era only Pawn and GearMatic are there, in that order.
 
 - **For which spec**: a player can roll for an off-spec too, so an adapter can
   have `EachSpec`, which names the specs with their gain ("Fire +12%"). Pawn,
-  Cheap Upgrades, ForeverGear, Blackthornes Equipment and GearDelta have it. For
-  the others, and for what is no upgrade, the ticked specs the stats suit are
+  Cheap Upgrades, ForeverGear, Forever Leveling BiS (a gain in points, so without
+  it), Blackthornes Equipment and GearDelta have it. For GearMatic, and for what is no upgrade, the ticked specs the stats suit are
   named, unless that is all of them.
 - The downloads are from December 2026. Those of Pawn and Forever Leveling BiS
   are from search results, not from the live pages.
-- The Forever Leveling BiS calls are known from the description in Polestar's
-  `Gear\FLB.lua`, not from the addon itself.
+- Forever Leveling BiS describes its API in `API.md` in its download (version 8 in
+  1.20.0). `GetWishList` there could become a source of favourites.
 - Looked at and left out: GearFinder Forever and Pro Item Forever keep all in
   their own files, with nothing to ask from outside. LootOptimizer Forever
   judges a slot in the bags or the loot window, not a link. ForeverForge Auction
   and Poise were not looked into.
 - Not asked for an item the player has or cannot use.
-- Pawn answers nil once it has used its share of time: the window draws again,
-  at most five times in a row.
-- GearMatic says no while it has yet to look at an item, so its first no for a
-  link counts as "not known yet".
+- **Who spreads the work**, read in their code in December 2026:
+
+  | Addon | Its limit | Past it |
+  |---|---|---|
+  | Pawn | 8.3 ms each quarter of a second, and it keeps no answers | nil |
+  | GearMatic | 60 items or 10 ms a frame | no, for everything |
+  | the other five | none | |
+
+  So an adapter can have `wait`: the seconds before it is worth asking again
+  (Pawn 0.25, GearMatic 0.05, else 0.3). It is no option: it follows from that
+  addon's code, not from taste.
+- The window, the rolls and the list of dungeons keep asking for what is not
+  known yet, until nothing new came in for 2.5 seconds (`Addon.PATIENCE`). What
+  is answered is kept meanwhile.
+- GearMatic's no past its limit looks like any other. The adapter stays below the
+  limit (50 items, 4 ms: a quarter of a frame at 60 a second), and only believes
+  a no of a later moment, as GearMatic's own bags may have used up the frame.
 - One whose addon breaks, on any question, counts as not there.
 
 ## Help with rolls
@@ -584,9 +597,7 @@ along while it is open.
 - Counting goes boss by boss, at most 5 ms a frame. An item counts once per
   dungeon. The order stays until all is counted, so the list does not jump.
 - Items still loading, and upgrades an addon cannot tell yet, are asked for
-  again until 12 rounds in a row (3.6 s) bring nothing new. Pawn only answers for
-  a small part of each quarter of a second and keeps no answers, so what is
-  answered is kept for the length of a count.
+  again (see Upgrade arrow).
 - It counts again after a change of bags, wishes, specs, level, sources or
   upgrade addon, only while the list is open.
 - A click looks into a dungeon: a run of its own in the loot window (`viewed` in

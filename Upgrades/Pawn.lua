@@ -1,7 +1,7 @@
 local _, ns = ...
 
 -- Pawn (Forever and Era). PawnShouldItemLinkHaveUpgradeArrow(link) is made for other addons. It
--- spreads its work: nil when it has had its share of this moment.
+-- works some 8 ms in each quarter of a second, and says nil after that.
 
 ---@type Addon
 local Addon = ns
@@ -9,6 +9,7 @@ local Addon = ns
 Addon:RegisterUpgradeSource({
     key = "pawn",
     name = "Pawn",
+    wait = 0.25,
     IsUsable = function()
         return PawnShouldItemLinkHaveUpgradeArrow ~= nil and PawnIsReady ~= nil and PawnIsReady() == true
     end,

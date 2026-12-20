@@ -12,7 +12,6 @@ local TITLE_HEIGHT, HEADER_HEIGHT, ROW_HEIGHT = 22, 38, 30
 local CHIP_SIZE = 14
 local MAX_ROWS = 10
 local REDRAW_DELAY = 0.2 -- seconds to gather the item names that come in together
-local MAX_ASKED = 5 -- redraws in a row for an upgrade that is not known yet
 local ARMOR, MISCELLANEOUS = 4, 0 -- item class and subclass IDs
 local KILLED_ICON = "Interface\\RaidFrame\\ReadyCheck-Ready"
 local WINNER_ICON = "|T" .. KILLED_ICON .. ":14|t "
@@ -37,7 +36,16 @@ local NO_ITEMS = {}
 
 ---@type SpoilsightWindow?
 local window
-local askAgain, timesAsked = false, 0 -- an addon does not know yet whether an item is an upgrade
+
+---Whether an addon could not say yet that an item is an upgrade, and when it last answered one.
+local askAgain, newsAt = false, 0
+---The items answered since the last change, as the addon need not remember them.
+---@type table<integer, true>
+local answered = {}
+---Whether the next draw is only to ask for the rest.
+local isAsking = false
+---The number of draws: a timer of an older one does nothing.
+local draws = 0
 
 ---A chance in percent, without a needless ".0".
 ---@param chance number
@@ -70,11 +78,13 @@ local hadArrow = {}
 ---@param arrow Texture
 ---@param itemID integer
 local function DrawArrow(arrow, itemID)
-    local isUpgrade = Addon:GetUpgrade(itemID)
-    if isUpgrade == nil then
-        askAgain = true
-    else
-        hadArrow[itemID] = isUpgrade
+    if not answered[itemID] then
+        local isUpgrade = Addon:GetUpgrade(itemID)
+        if isUpgrade == nil then
+            askAgain = true
+        else
+            hadArrow[itemID], answered[itemID], newsAt = isUpgrade, true, GetTime()
+        end
     end
     arrow:SetShown(hadArrow[itemID] == true)
 end
@@ -553,6 +563,17 @@ end
 ---@type string?
 local drawn
 
+---Draws again once the upgrade addon has time for the rest, as long as answers come in.
+local function AskAgain()
+    if GetTime() - newsAt >= Addon.PATIENCE then return end
+    local number = draws
+    C_Timer.After(Addon:GetUpgradeWait(), function()
+        if number ~= draws then return end
+        isAsking = true
+        Addon:UpdateWindow()
+    end)
+end
+
 ---Draws the run, or hides the window when there is nothing to show.
 function Addon:UpdateWindow()
     local run = self:GetShownRun()
@@ -570,9 +591,14 @@ function Addon:UpdateWindow()
     local dungeon, boss = run.dungeon, run.dungeon.bosses[run.current]
     local list = run.listing and dungeon.name or boss.name
     if list ~= drawn then
-        drawn, frame.offset, timesAsked = list, 0, 0
+        drawn, frame.offset = list, 0
     end
-    askAgain = false
+    draws, askAgain = draws + 1, false
+    if not isAsking then
+        newsAt = GetTime()
+        wipe(answered)
+    end
+    isAsking = false
     local loot = not run.listing and self:GetBossLoot(boss.key) or nil
     local items = loot and loot.items or NO_ITEMS
     frame.waiting = false
@@ -616,8 +642,7 @@ function Addon:UpdateWindow()
     -- A place saved for another way to grow; the first place, never dragged, is for Automatic.
     local position, mode = self.db.profile.position, self.db.profile.grow
     if position.grow ~= mode and (position.left or mode ~= growModes.auto) then SavePlace(frame) end
-    timesAsked = askAgain and timesAsked + 1 or 0
-    if askAgain and timesAsked <= MAX_ASKED then self:QueueWindow() end
+    if askAgain then AskAgain() end
 end
 
 ---Makes the windows anew when they should have another style.

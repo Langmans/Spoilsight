@@ -11,7 +11,6 @@ local L = Addon.L
 local events = LibStub("AceEvent-3.0"):Embed({}) --[[@as AceEvent-3.0]]
 
 local GAP = 8 -- between the line and the window
-local RETRY_DELAY, MAX_TRIES = 0.3, 10 -- while the game still loads the item, or an addon thinks
 local UPGRADE_ICON = Addon.UPGRADE_ICON
 
 ---The roll windows there can be, each with a number after its name, and the side that is free: on
@@ -24,8 +23,9 @@ local windows = {
 
 ---@type table<Frame, SpoilsightRollLabel>
 local labels = {}
-local tries = 0
----Whether the line of a window could not be made yet.
+---When the last roll started or ended.
+local changedAt = 0
+---Whether the line of a window could not be made yet: the game still loads the item, or an addon thinks.
 local isWaiting = false
 
 ---What to say of a roll, the most important thing first, with its colour.
@@ -70,7 +70,7 @@ end
 
 ---Looks at the windows again, for a new roll.
 local function Restart()
-    tries = 0
+    changedAt = GetTime()
     Addon:QueueRolls(0)
 end
 
@@ -131,8 +131,7 @@ function Addon:DrawRolls()
             frame = _G[window.name .. index] --[[@as SpoilsightRollFrame?]]
         end
     end
-    tries = tries + 1
-    if isWaiting and tries < MAX_TRIES then self:QueueRolls(RETRY_DELAY) end
+    if isWaiting and GetTime() - changedAt < Addon.PATIENCE then self:QueueRolls(self:GetUpgradeWait()) end
 end
 
 ---The number of the last draw that was queued: only that one is done, so a new roll need not wait.

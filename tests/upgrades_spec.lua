@@ -156,7 +156,10 @@ describe("the upgrade arrow", function()
         for _ = 1, 30 do
             client:advance(0.3)
         end
-        assert.is_true(asked > 1 and asked < 10)
+        assert.is_true(asked > 1)
+        local before = asked
+        client:advance(5)
+        assert.are.equal(before, asked)
         -- Something changed: worth asking again.
         answer = true
         client:fire("BAG_UPDATE_DELAYED"):advance(0.3)
@@ -188,6 +191,31 @@ describe("the upgrade arrow", function()
         assert.is_false(Addon:GetUpgrade(BRACERS))
     end)
 
+    it("comes from Forever Leveling BiS for each of the player's spec lines, from the gain it shows", function()
+        local gains = { 0.01, 3 }
+        inDungeon(function()
+            _G.ForeverLevelingBiS_API = {
+                UPGRADE_GAIN = 0.05,
+                GetSpecLines = function()
+                    return { { label = "Frost" }, { label = "Fire" } }
+                end,
+                GetGain = function(link, line)
+                    if link ~= CHOKER_LINK then return nil end
+                    return gains[line], gains[line] == nil
+                end,
+            }
+        end)
+        assert.truthy(tooltipOf(CHOKER):find("Upgrade, says Forever Leveling BiS: Fire", 1, true))
+        assert.is_false(rowOf(BRACERS).upgrade:IsShown())
+        local Addon = lootAddons.addon()
+        gains[2] = 0.04
+        assert.is_false(Addon:GetUpgrade(CHOKER))
+        gains[1] = nil
+        assert.is_nil(Addon:GetUpgrade(CHOKER))
+        gains[2] = 3
+        assert.is_true(Addon:GetUpgrade(CHOKER))
+    end)
+
     it("comes from GearMatic", function()
         local verdict = { upgrade = true }
         inDungeon(function()
@@ -202,6 +230,67 @@ describe("the upgrade arrow", function()
         assert.truthy(tooltipOf(CHOKER):find("Upgrade, says GearMatic", 1, true))
         verdict = nil
         assert.is_false(lootAddons.addon():GetUpgrade(CHOKER))
+    end)
+
+    it("stays within what GearMatic looks at in a frame: past that it says no to everything", function()
+        local client = inDungeon()
+        local milliseconds, frame, spent, judged = 0, 0, 0, {}
+        _G.debugprofilestop = function()
+            return milliseconds
+        end
+        _G.GearMatic = {
+            BagOverlay = {
+                MarkerVerdict = function(link)
+                    if frame ~= GetTime() then
+                        frame, spent = GetTime(), 0
+                    end
+                    if not judged[link] then
+                        if spent >= 10 then return { upgrade = false } end
+                        spent, milliseconds, judged[link] = spent + 4, milliseconds + 4, true
+                    end
+                    return { upgrade = true }
+                end,
+            },
+        }
+        for itemID = 1, 20 do
+            client.items[itemID] = { "Ring " .. itemID, "Armor", "Miscellaneous", "INVTYPE_FINGER", 4, 0 }
+        end
+        local upgrades
+        for _ = 1, 20 do
+            client:advance(0.1)
+            upgrades = 0
+            for itemID = 1, 20 do
+                local answer = client.Addon:GetUpgrade(itemID)
+                assert.is_not_false(answer)
+                upgrades = upgrades + (answer and 1 or 0)
+            end
+        end
+        assert.are.equal(20, upgrades)
+    end)
+
+    it("keeps following an addon that answers one item at a time", function()
+        local asked, answered = 0, {}
+        local client = inDungeon(pawn(function(link)
+            asked = asked + 1
+            if answered[link] then return true end
+            answered[link] = asked % 9 == 0 or nil
+            return answered[link]
+        end))
+        for _ = 1, 60 do
+            client:advance(0.3)
+        end
+        assert.is_true(rowOf(CHOKER).upgrade:IsShown())
+        assert.is_true(rowOf(BRACERS).upgrade:IsShown())
+    end)
+
+    it("says how long to wait before asking again: each addon its own", function()
+        inDungeon(pawn(isChoker))
+        local Addon = lootAddons.addon()
+        assert.are.equal(0.25, Addon:GetUpgradeWait())
+        _G.PawnIsReady = nil
+        assert.are.equal(0.3, Addon:GetUpgradeWait())
+        _G.GearMatic = { BagOverlay = { MarkerVerdict = function() end } }
+        assert.are.equal(0.05, Addon:GetUpgradeWait())
     end)
 
     it("comes from GearDelta, for any of its specs", function()
@@ -370,9 +459,9 @@ describe("the upgrade arrow", function()
             "pawn", -- the one that is there
             "geardelta",
             "forevergear",
+            "flbis",
             "cheapupgrades",
             "blackthornes",
-            "flbis",
             "gearmatic",
         }
         assert.are.same(all, option().sorting())

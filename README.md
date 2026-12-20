@@ -94,10 +94,10 @@ the first you have, in the order we think is best for that client:
 |---|---|---|---|
 | [GearDelta](https://www.curseforge.com/wow/addons/gear-delta-for-wow-forever) | 1 | | yes |
 | [ForeverGear](https://www.curseforge.com/wow/addons/forevergear) | 2 | | yes |
-| [Cheap Upgrades](https://www.curseforge.com/wow/addons/cheap-upgrades) | 3 | | yes |
-| [Pawn](https://www.curseforge.com/wow/addons/pawn) | 4 | 1 | yes |
-| [Blackthornes Equipment](https://www.curseforge.com/wow/addons/blackthornes-equipment) | 5 | | yes |
-| [Forever Leveling BiS](https://www.curseforge.com/wow/addons/forever-leveling-bis) | 6 | | |
+| [Forever Leveling BiS](https://www.curseforge.com/wow/addons/forever-leveling-bis) | 3 | | yes |
+| [Cheap Upgrades](https://www.curseforge.com/wow/addons/cheap-upgrades) | 4 | | yes |
+| [Pawn](https://www.curseforge.com/wow/addons/pawn) | 5 | 1 | yes |
+| [Blackthornes Equipment](https://www.curseforge.com/wow/addons/blackthornes-equipment) | 6 | | yes |
 | [GearMatic](https://www.curseforge.com/wow/addons/gearmatic), also for its favourites | 7 | 2 | |
 
 And these give the window its look: [ElvUI](https://tukui.org/elvui), with the shadow of

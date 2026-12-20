@@ -8,9 +8,6 @@ local _, ns = ...
 local Addon = ns
 
 local BUDGET = 5 -- milliseconds a frame
--- Items the game still loads and upgrades not known yet are asked for again, until this many rounds in
--- a row bring nothing new: Pawn answers a few items each quarter of a second.
-local RETRY_DELAY, MAX_IDLE = 0.3, 12
 
 ---The counted dungeons, by name; an old count stays until the new one is done.
 ---@type table<string, SpoilsightTally>
@@ -23,11 +20,11 @@ local queue = {}
 local current
 local nextBoss = 1
 
----The ones to count again, for what was not known.
+---The ones to count again, for items the game still loads and upgrades not known yet.
 ---@type SpoilsightListedDungeon[]
 local unsure = {}
----How many items were not known in this round and in the one before, and the rounds without news.
-local unknown, lastUnknown, idle = 0, math.huge, 0
+---How many items were not known in this round and in the one before, and when that last got less.
+local unknown, lastUnknown, newsAt = 0, math.huge, 0
 local isFirstRound = true
 ---What the upgrade addon said in this count, so it is asked once for each item.
 ---@type table<integer, boolean>
@@ -119,12 +116,12 @@ local function Run()
     if hasNew then Addon:UpdateDungeons() end
     local isRoundDone = #queue == 0
     if isRoundDone then
-        idle = unknown < lastUnknown and 0 or idle + 1
-        if unknown == 0 or idle >= MAX_IDLE then return end
+        if unknown < lastUnknown then newsAt = GetTime() end
+        if unknown == 0 or GetTime() - newsAt >= Addon.PATIENCE then return end
         lastUnknown, unknown, isFirstRound = unknown, 0, false
         queue, unsure = unsure, queue
     end
-    C_Timer.After(isRoundDone and RETRY_DELAY or 0, function()
+    C_Timer.After(isRoundDone and Addon:GetUpgradeWait() or 0, function()
         if number == serial then Run() end
     end)
 end
@@ -142,7 +139,7 @@ end
 function Addon:StopCounting()
     serial = serial + 1
     current, isFirstRound = nil, true
-    unknown, lastUnknown, idle = 0, math.huge, 0
+    unknown, lastUnknown = 0, math.huge
     wipe(queue)
     wipe(unsure)
     wipe(answers)

@@ -3,9 +3,9 @@
          the best first (docs/design.md says why). Era has Pawn and GearMatic only, in this order. -->
     <Script file="GearDelta.lua"/>
     <Script file="ForeverGear.lua"/>
+    <Script file="ForeverLevelingBiS.lua"/>
     <Script file="CheapUpgrades.lua"/>
     <Script file="Pawn.lua"/>
     <Script file="Blackthornes.lua"/>
-    <Script file="ForeverLevelingBiS.lua"/>
     <Script file="GearMatic.lua"/>
 </Ui>

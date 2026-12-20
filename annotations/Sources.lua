@@ -168,9 +168,15 @@ ForeverGearAPI = nil
 BlackthornesEquipment = nil
 
 ---Forever Leveling BiS's public API; GetGain since its version 2.
+---A spec the player follows there.
+---@class ForeverLevelingBiSLine
+---@field label? string with its icon and class color
+
 ---@class ForeverLevelingBiSAPI
 ---@field IsUpgrade fun(link: string): boolean
----@field GetGain? fun(link: string): number?, boolean? the gain over what is worn, and whether it still loads
+---@field GetGain? fun(link: string, line?: integer): number?, boolean? the gain over what is worn, and whether it still loads
+---@field GetSpecLines? fun(): ForeverLevelingBiSLine[]
+---@field UPGRADE_GAIN? number the least gain it shows as an upgrade
 
 ---@type ForeverLevelingBiSAPI?
 ForeverLevelingBiS_API = nil

@@ -9,7 +9,6 @@
     <Script file="Fit.lua"/>
     <Script file="Filter.lua"/>
     <Script file="Group.lua"/>
-    <Script file="Inspect.lua"/>
     <Script file="Quests.lua"/>
     <Script file="Favourites.lua"/>
     <Script file="Upgrades.lua"/>

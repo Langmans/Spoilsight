@@ -20,7 +20,6 @@ Core\Core.xml     the core, in this order:
   Filter.lua      the kinds of loot the player leaves out, and the labels for them
   Group.lua       who else in the group an item is for
   Quests.lua      items that start a quest, or that a quest needs
-  Inspect.lua     the specs of the others in the group
   Favourites.lua  other addons' favourites
   Upgrades.lua    whether an item is an upgrade, as another addon says
   Prices.lua      what an item sells for
@@ -37,6 +36,7 @@ Sources\          loot and rate adapters, a file per addon
 Upgrades\         upgrade adapters, a file per addon
 Wishlists\        favourite adapters, a file per addon
 Prices\           price adapters, a file per addon
+Talents\          the specs of the others in the group, a file per way to learn them
 UI\
   Portrait.lua    the bosses' faces
   Style.lua       which style counts, and what styles share

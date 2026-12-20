@@ -12,6 +12,7 @@
 embeds.xml
 Locales\enUS.lua
 Core\Core.xml
+Talents\Talents.xml
 Data\StartQuests.lua
 Sources\Sources.xml
 Upgrades\Upgrades.xml

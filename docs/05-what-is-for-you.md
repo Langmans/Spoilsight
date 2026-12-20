@@ -85,7 +85,15 @@ player has or cannot use.
 `Core\Group.lua`, in an item's tooltip and beside a roll: the classes in the group that
 wear that armour or use that weapon. What every class can use has no such line.
 
-`Core\Inspect.lua` adds their specs, by inspecting them. They need no addon for it:
+`Addon.GetMemberSpec` adds their specs, from the first adapter in `Talents\` that knows one:
+
+`LibSpecialization.lua` (Forever) has what the others' own addons say, at any distance and
+also in combat. The library, embedded, does the sending: it tells the group the player's
+spec and talents, and asks for those of the others. It only hears from who has an addon with
+it, BigWigs for one. It names a spec by its group in the talent tree; the English name is in
+`Core\Specs.lua`.
+
+`Inspect.lua` finds out the rest by inspecting, which needs no addon on their side:
 
 - In a dungeon, one member every 2 seconds, not in combat nor while the player looks at
   someone themself, and only who is close enough. Who gives no answer is asked 5 times.

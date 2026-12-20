@@ -1,0 +1,5 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- One file per way to learn the specs of the others in the group; the first that knows one counts. -->
+    <Script file="LibSpecialization.lua"/>
+    <Script file="Inspect.lua"/>
+</Ui>

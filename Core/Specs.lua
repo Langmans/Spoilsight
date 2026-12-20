@@ -61,18 +61,54 @@ for _, stats in pairs(wants) do
 end
 
 ---Per class its specs in the order of the talent trees: the spec ID of the retail game, Forever's
----group in the talent tree, what it wants, and whether it uses a shield.
+---group in the talent tree, what it wants, whether it uses a shield, and its English name.
 ---@type table<string, SpoilsightSpecData[]>
 local classSpecs = {
-    WARRIOR = { { 71, 11650, "melee" }, { 72, 11657, "melee" }, { 73, 11670, "tank", true } },
-    PALADIN = { { 65, 11486, "healer", true }, { 66, 11541, "tank", true }, { 70, 11559, "melee" } },
-    HUNTER = { { 253, 11372, "ranged" }, { 254, 11371, "ranged" }, { 255, 11370, "ranged" } },
-    ROGUE = { { 259, 11580, "agile" }, { 260, 11573, "agile" }, { 261, 11572, "agile" } },
-    PRIEST = { { 256, 11608, "healer" }, { 257, 11615, "healer" }, { 258, 11622, "caster" } },
-    SHAMAN = { { 262, 11326, "caster", true }, { 263, 11363, "melee" }, { 264, 11362, "healer", true } },
-    MAGE = { { 62, 11582, "caster" }, { 63, 11594, "caster" }, { 64, 11601, "caster" } },
-    WARLOCK = { { 265, 11629, "caster" }, { 266, 11636, "caster" }, { 267, 11637, "caster" } },
-    DRUID = { { 102, 11328, "caster" }, { 103, 11347, "melee" }, { 105, 11340, "healer" } },
+    WARRIOR = {
+        { 71, 11650, "melee", false, "Arms" },
+        { 72, 11657, "melee", false, "Fury" },
+        { 73, 11670, "tank", true, "Protection" },
+    },
+    PALADIN = {
+        { 65, 11486, "healer", true, "Holy" },
+        { 66, 11541, "tank", true, "Protection" },
+        { 70, 11559, "melee", false, "Retribution" },
+    },
+    HUNTER = {
+        { 253, 11372, "ranged", false, "Beast Mastery" },
+        { 254, 11371, "ranged", false, "Marksmanship" },
+        { 255, 11370, "ranged", false, "Survival" },
+    },
+    ROGUE = {
+        { 259, 11580, "agile", false, "Assassination" },
+        { 260, 11573, "agile", false, "Combat" },
+        { 261, 11572, "agile", false, "Subtlety" },
+    },
+    PRIEST = {
+        { 256, 11608, "healer", false, "Discipline" },
+        { 257, 11615, "healer", false, "Holy" },
+        { 258, 11622, "caster", false, "Shadow" },
+    },
+    SHAMAN = {
+        { 262, 11326, "caster", true, "Elemental" },
+        { 263, 11363, "melee", false, "Enhancement" },
+        { 264, 11362, "healer", true, "Restoration" },
+    },
+    MAGE = {
+        { 62, 11582, "caster", false, "Arcane" },
+        { 63, 11594, "caster", false, "Fire" },
+        { 64, 11601, "caster", false, "Frost" },
+    },
+    WARLOCK = {
+        { 265, 11629, "caster", false, "Affliction" },
+        { 266, 11636, "caster", false, "Demonology" },
+        { 267, 11637, "caster", false, "Destruction" },
+    },
+    DRUID = {
+        { 102, 11328, "caster", false, "Balance" },
+        { 103, 11347, "melee", false, "Feral" },
+        { 105, 11340, "healer", false, "Restoration" },
+    },
 }
 
 ---The player's specs, made once the game has them.
@@ -204,6 +240,19 @@ local function ReadActive()
         if spec then found[spec.id] = true end
     end
     return found
+end
+
+---A spec of any class by its group in Forever's talent tree, with its English name: the game only
+---names those of the player and of who was inspected.
+---@param groupID integer
+---@return SpoilsightSpec?
+function Addon.GetSpecByGroup(groupID)
+    for _, classData in pairs(classSpecs) do
+        for _, data in ipairs(classData) do
+            if data[2] == groupID then return MakeSpec(data, data[5]) end
+        end
+    end
+    return nil
 end
 
 ---The spec of the player who was inspected last.

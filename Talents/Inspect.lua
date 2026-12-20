@@ -29,12 +29,17 @@ local function ReadGUID(unit)
     return guid
 end
 
----@param unit string
----@return SpoilsightSpec? spec nil when it is not known, or there is none
-function Addon.GetMemberSpec(unit)
-    local guid = ReadGUID(unit)
-    return guid and known[guid] or nil
-end
+Addon:RegisterTalentSource({
+    key = "inspect",
+    name = "Inspect",
+    IsUsable = function()
+        return true
+    end,
+    GetSpec = function(unit)
+        local guid = ReadGUID(unit)
+        return guid and known[guid] or nil
+    end,
+})
 
 ---Whether the player can be inspecting now: not in combat, nor while they look at someone themself.
 ---@return boolean
@@ -51,7 +56,7 @@ local function AskNext()
     for _, unit in ipairs(Addon.GetGroupUnits()) do
         local guid = ReadGUID(unit)
         local asked = guid and tries[guid] or 0
-        if guid and known[guid] == nil and asked < MAX_TRIES then
+        if guid and known[guid] == nil and asked < MAX_TRIES and not Addon.GetMemberSpec(unit) then
             isLeft = true
             if canAsk and asked < least and CanInspect(unit) and CheckInteractDistance(unit, INSPECT_RANGE) then
                 found, foundGUID, least = unit, guid, asked

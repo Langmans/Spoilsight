@@ -1,4 +1,4 @@
--- The specs of the others in the group (Core\Inspect.lua), and what they say of who an item is for
+-- The specs of the others in the group (Talents\), and what they say of who an item is for
 -- (Core\Group.lua).
 
 local DUNGEON = 3065
@@ -131,6 +131,32 @@ describe("the specs of the group", function()
         client:advance(5)
         assert.is_nil(client.Addon.GetMemberSpec("party2"))
         assert.are.same({}, client.inspects)
+    end)
+
+    it("come at once from who has an addon with LibSpecialization, and nobody inspects them", function()
+        local client = clientWith({
+            { "PRIEST", 60, name = "Ana", surname = "Bel", far = true },
+            { "PRIEST", 60, name = "Cas", specs = PRIEST, points = { 0, 31, 0 } },
+            { "PRIEST", 60, name = SECRET, far = true },
+        })
+        client.inCombat = true
+        client:fire("CHAT_MSG_ADDON", "LibSpec", "11622,abc", "PARTY", "Ana Bel")
+        assert.are.equal("Shadow", client.Addon.GetMemberSpec("party1").name)
+        assert.is_nil(client.Addon.GetMemberSpec("party2"))
+        assert.is_nil(client.Addon.GetMemberSpec("party3"))
+        client.inCombat, client.group[1].far = false, false
+        client:advance(10)
+        assert.are.same({ "party2" }, client.inspects)
+        assert.are.equal("Holy", client.Addon.GetMemberSpec("party2").name)
+        client:fire("CHAT_MSG_ADDON", "LibSpec", "11608,abc", "PARTY", "Ana Bel")
+        assert.are.equal("Discipline", client.Addon.GetMemberSpec("party1").name)
+        client:fire("CHAT_MSG_ADDON", "LibSpec", "11608,abc", "PARTY", "Cas")
+        assert.are.equal("Discipline", client.Addon.GetMemberSpec("party2").name)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("of a group the talent tree does not have are nobody's", function()
+        assert.is_nil(clientWith({}).Addon.GetSpecByGroup(1))
     end)
 
     it("count for everyone while the game still loads the item", function()

@@ -53,6 +53,10 @@ externals:
     url: https://repos.curseforge.com/wow/libdbicon-1-0/trunk/LibDBIcon-1.0
     tag: v12.1.1
     type: svn
+  Libs/LibSpecialization:
+    url: https://github.com/BigWigsMods/LibSpecialization.git
+    commit: cb0fbc331b2ad63bc117228ac522ec984f9db0e1
+    path: LibSpecialization
 
 # Release notes come from this file instead of the commit log.
 manual-changelog:

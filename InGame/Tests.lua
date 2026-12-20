@@ -166,7 +166,7 @@ function Tests:ProfessionsHaveNames()
     Exists(ITEM_SPELL_KNOWN)
 end
 
----What inspecting the group needs (Core\Inspect.lua).
+---What inspecting the group needs (Talents\Inspect.lua).
 function Tests:GroupCanBeInspected()
     Exists(NotifyInspect)
     Exists(CanInspect)

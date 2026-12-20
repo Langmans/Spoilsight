@@ -25,12 +25,13 @@
 ---@field wants table<string, true> the stats that suit it
 ---@field shield? boolean it uses a shield
 
----Spec ID, its group in Forever's talent tree, the kind of spec, and whether it uses a shield.
+---Spec ID, its group in Forever's talent tree, the kind of spec, whether it uses a shield, and its English name.
 ---@class SpoilsightSpecData
 ---@field [1] integer
 ---@field [2] integer
 ---@field [3] string
----@field [4]? boolean
+---@field [4] boolean
+---@field [5] string
 
 ---C_Traits.GetGroupDisplayInfoByTreeID's: a group of Forever's talent tree, which is a tree to the player.
 ---@class SpoilsightTalentGroup
@@ -138,6 +139,14 @@
 ---@class SpoilsightPriceSource: SpoilsightAdapter
 ---@field GetAuction fun(link: string): number?
 ---@field GetDisenchant fun(link: string): number?
+
+---A way to learn the spec of a member of the group (Talents\).
+---@class SpoilsightTalentSource: SpoilsightAdapter
+---@field GetSpec fun(unit: string): SpoilsightSpec? nil when it does not know
+
+---The part of LibSpecialization that is used: the spec is its group in Forever's talent tree.
+---@class LibSpecialization
+---@field RegisterGroup fun(owner: table, callback: fun(groupID: integer, role: string, position: string, player: string))
 
 ---An addon whose favourites count for the wishlist (Wishlists\).
 ---@class SpoilsightFavouriteSource: SpoilsightAdapter

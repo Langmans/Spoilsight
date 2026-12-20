@@ -145,7 +145,6 @@ function NewClient(opts)
     function UnitName()
         return "Aldo"
     end
-    UnitNameUnmodified = UnitName
     local class = opts.class or "PALADIN"
     -- client.group: the group, { class, level } each. In a party without the player; in a raid the
     -- player is in it too, at client.raidIndex.
@@ -153,6 +152,25 @@ function NewClient(opts)
     local function member(unit)
         local index = unit:match("^party(%d)$") or unit:match("^raid(%d+)$")
         return index and (client.group[tonumber(index)] or {})
+    end
+    -- What LibSpecialization asks to send the player's own spec; nothing is sent here.
+    IsInGroup = function()
+        return false
+    end
+    IsInGuild = IsInGroup
+    C_ChatInfo = {
+        SendAddonMessage = noop,
+        RegisterAddonMessagePrefix = noop,
+        InChatMessagingLockdown = IsInGroup,
+    }
+    function Ambiguate(name)
+        return name
+    end
+    -- A member's name and surname; on Forever the second part is no realm.
+    function UnitNameUnmodified(unit)
+        local other = member(unit)
+        if other then return other.name, other.surname end
+        return UnitName()
     end
     function UnitClass(unit)
         local other = member(unit)
@@ -219,6 +237,8 @@ function NewClient(opts)
             return math.max(1, #client.activeSpecs)
         end
         C_SpecializationInfo = {
+            -- None, so LibSpecialization has nothing to say of the player.
+            GetSpecialization = noop,
             GetCombatConfigIDForSpecGroup = function(group)
                 return #client.specs > 0 and group or nil
             end,

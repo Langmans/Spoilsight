@@ -68,6 +68,9 @@ its work over the frames.
 **Prices**: `GetAuction(link)` and `GetDisenchant(link)` in copper, for one item;
 `nil` or 0 for not known.
 
+**Talents**: `GetSpec(unit)` gives the spec of a member of the group, or `nil`. There is
+nothing to choose: the first that knows one counts.
+
 **Style**: see [06-windows-and-styles.md](06-windows-and-styles.md).
 
 ## Adding one

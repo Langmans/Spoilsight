@@ -22,6 +22,26 @@ function Addon.GetGroupUnits()
     return units
 end
 
+---The ways to learn a member's spec (Talents\).
+local talents = Addon.NewAdapters("talents")
+
+---@param source SpoilsightTalentSource
+function Addon:RegisterTalentSource(source)
+    talents:Add(source)
+end
+
+---@param unit string
+---@return SpoilsightSpec? spec nil when no source knows it
+function Addon.GetMemberSpec(unit)
+    for _, source in ipairs(talents.list) do
+        local _, spec = talents:Call(source, "GetSpec", unit)
+        if spec then
+            return spec --[[@as SpoilsightSpec]]
+        end
+    end
+    return nil
+end
+
 ---Who an item is for, in the order of the group, and how many there are of each.
 ---@type string[]
 local kinds = {}

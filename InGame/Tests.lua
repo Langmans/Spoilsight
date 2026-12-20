@@ -121,6 +121,14 @@ function Tests:RollWindowsExist()
     Exists(GameFontNormalSmall)
 end
 
+---The launcher on the minimap (UI\Launcher.lua), and the pictures of the buttons to the other windows.
+function Tests:LauncherIsThere()
+    local button = LibStub("LibDBIcon-1.0"):GetMinimapButton(Addon.NAME)
+    AreEqual(not Addon.db.profile.minimap.hide, (button --[[@as Frame]]):IsShown())
+    Exists(GetFileIDFromPath("Interface\\Buttons\\UI-OptionsButton"))
+    Exists(GetFileIDFromPath("Interface\\Buttons\\UI-GuildButton-PublicNote-Up"))
+end
+
 ---What an item sells for (Core\Prices.lua), and what the adapters in Prices\ ask of the addons that
 ---are loaded. A hearthstone is always known, and worth nothing.
 function Tests:PriceCallsExist()

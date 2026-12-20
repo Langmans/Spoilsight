@@ -67,6 +67,11 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   each is for, how many items of your wishlist and how many upgrades it has, and how much is for
   you at all. The button at the top shows all of them. Click a column to sort by it, point at a
   dungeon for the items and their bosses, click it for its loot.
+- The note in the title line of the loot window opens and closes that list, the gear in either
+  window the options.
+- The button on the minimap shows and hides the loot of your dungeon, or the list of dungeons when
+  you are outside one; a right-click is for the options. **Minimap button** in the options takes
+  it away. Titan Panel, ElvUI's datatexts and other data displays have the same button.
 - `/spoil show` shows or hides the window, `/spoil show 389` that of any instance by its ID.
   `/spoil options` has what happens on entering, which sources are asked in what order, the specs,
   and the class check: the built-in one, or Unfit or LibAppropriateItems when an addon of yours

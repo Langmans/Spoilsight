@@ -24,6 +24,7 @@ UI\Shell.lua
 UI\Window.lua
 UI\Dungeons.lua
 UI\RollHelp.lua
+UI\Launcher.lua
 #@debug@
 Core\Dev.lua
 InGame\Tests.lua

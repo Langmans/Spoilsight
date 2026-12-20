@@ -568,6 +568,15 @@ function NewClient(opts)
     GameFontNormalSmall = newRegion({ name = "GameFontNormalSmall" })
     UIParent = newRegion({ name = "UIParent", width = 1920, height = 1080 })
     WorldFrame = newRegion()
+    -- LibDBIcon puts its buttons on it, and works out their spot from its size.
+    Minimap = newRegion({ name = "Minimap", width = 140, height = 140 })
+    function Region:GetVertexColor()
+        return 1, 1, 1, 1
+    end
+    -- Every file exists here.
+    function GetFileIDFromPath()
+        return 1
+    end
     GameTooltip = newRegion({ name = "GameTooltip", shown = false })
 
     -- client.items: the items the game has loaded, itemID -> { name, type, subtype, equip location,

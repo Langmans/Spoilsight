@@ -15,6 +15,16 @@
 A window draws itself whole each time from the run and the settings. Rows, icons and
 lists are made once and filled again.
 
+## From window to window
+
+- The title line has a button to the list of dungeons and one to the options. The single line
+  leaves them out, which gives its title their room, and the list of dungeons has only the options.
+- The title and the portrait go between a boss and the list of bosses. Pointing at them gives the
+  title in full, as a long one is cut off, and what a click does.
+- `UI\Launcher.lua` is a LibDataBroker launcher, named after the addon's folder. LibDBIcon puts it
+  on the minimap; its settings table, with the button's place, is `profile.minimap`. Other data
+  displays show the launcher on their own, also with the minimap button switched off.
+
 ## The loot window
 
 `Addon:UpdateWindow()` in `UI\Window.lua`:

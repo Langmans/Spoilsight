@@ -8,6 +8,16 @@ L.GENERAL_DESC = "Shows the loot of the dungeon you are in, boss by boss, with t
 L.HELP_OPTIONS = "opens or closes the options"
 L.HELP_SHOW = "shows or hides the loot window; with an instance ID, that dungeon's (389: Ragefire Chasm)"
 
+L.OPTIONS = "Options"
+L.TITLE_OPEN = "Click to open the window"
+L.TITLE_BOSSES = "Click for all bosses"
+L.TITLE_LOOT = "Click for the boss's loot"
+L.LAUNCHER_CLICK = "Click: the loot of your dungeon, or the list of dungeons outside one"
+L.LAUNCHER_RIGHT_CLICK = "Right-click: the options"
+L.MINIMAP = "Minimap button"
+L.MINIMAP_DESC =
+    "Click it for the loot of your dungeon, or for the list of dungeons outside one. Right-click for the options."
+
 L.ON_ENTER = "On entering a dungeon"
 L.ON_ENTER_DESC =
     "What the loot window does when you enter a dungeon. It moves to a boss when you pull it, and on to the next when it dies. Whole if it has loot for you: at each next boss it opens for items you can use and do not have, or that are on your wishlist, else it is one line."

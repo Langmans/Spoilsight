@@ -67,6 +67,7 @@
 ---@field onEnter string what the window does on entering a dungeon, a value of Addon.enterModes
 ---@field position SpoilsightPosition
 ---@field dungeons AddonDungeonSettings
+---@field minimap LibDBIcon.button.DB the button on the minimap: hidden or not, and where
 ---@field classCheck string the key of the class check (Core\Fit.lua)
 ---@field onlyMine boolean the window leaves out what is not for the player
 ---@field favouritesOff table<string, true> the keys of the addons whose favourites do not count (Wishlists\)
@@ -217,6 +218,8 @@
 ---@field next Button
 ---@field minimize SpoilsightMinimizeButton
 ---@field close Button
+---@field options Button opens or closes the options
+---@field dungeons Button opens or closes the list of dungeons
 ---@field list SpoilsightList
 ---@field rows Button[]
 ---@field offset integer the rows of the list scrolled past

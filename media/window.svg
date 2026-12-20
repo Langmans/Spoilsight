@@ -32,7 +32,14 @@
     <g id="close">
       <rect class="btn" x="274" y="7" width="18" height="18" rx="3"/><path class="glyph" d="M279 12l8 8M287 12l-8 8"/>
     </g>
+    <!-- To the list of dungeons, and to the options -->
+    <g id="links">
+      <path d="M218 9h9l4 4v11h-13z" fill="#e8d5a0" stroke="#8a6a2a"/><path d="M220.500 15h8M220.500 18h8M220.500 21h5" stroke="#8a6a2a"/>
+      <circle cx="243" cy="16" r="5" fill="none" stroke="#b8b8c0" stroke-width="3"/>
+      <path d="M243 8v3M243 21v3M235 16h3M248 16h3M237.300 10.300l2 2M246.700 19.700l2 2M237.300 21.700l2-2M246.700 12.300l2-2" stroke="#b8b8c0" stroke-width="2.500"/>
+    </g>
     <g id="minus">
+      <use href="#links"/>
       <rect class="btn" x="254" y="7" width="18" height="18" rx="3"/><path class="glyph" d="M258 16h10"/>
     </g>
     <g id="plus">

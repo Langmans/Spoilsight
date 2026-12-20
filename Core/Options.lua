@@ -112,6 +112,7 @@ function Addon:GetOptionsTable()
                     rollDisenchant = Addon:RollDisenchantOption(),
                     prices = Addon:RollPricesOption(),
                     dungeons = Addon:DungeonsOption(),
+                    minimap = Addon:MinimapOption(),
                     -- Only in a copy straight from the repository (Core\Dev.lua).
                     dev = Addon.DevOptions and Addon:DevOptions() or nil,
                 },

@@ -45,6 +45,7 @@
     <rect class="drop" x="280" y="256" width="16" height="16" rx="2"/><text class="white" x="304" y="268">With disenchant value</text>
     <text class="label" x="30" y="300">Prices from</text>
     <use href="#drop" x="28" y="306"/><text class="white" x="38" y="322">Automatic</text>
+    <rect class="drop" x="280" y="310" width="16" height="16" rx="2"/><path class="tick" d="M284 318l4 4 7-10"/><text class="white" x="304" y="322">Minimap button</text>
   </g>
 
   <text class="col" x="590" y="32">The styles</text>

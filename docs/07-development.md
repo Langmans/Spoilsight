@@ -74,7 +74,8 @@ adapter that breaks ends up there.
 
 ## Libraries
 
-Only Ace3, as externals in `.pkgmeta`, each pinned to the same commit.
+Ace3, LibDataBroker-1.1 and LibDBIcon-1.0, as externals in `.pkgmeta`, each pinned to a commit
+or a tag. LibDBIcon only lives in CurseForge's svn; no svn client is needed for it.
 `tests/check.lua libs` and the packager fetch the same ones, so the tests and a release
 run the same code.
 

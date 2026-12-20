@@ -1,5 +1,5 @@
 -- Every name the game and other addons see is made from the addon's folder name, so a rename is the
--- folder and the .toc files (README > Renaming). Loaded here as "Tester" to prove it.
+-- folder and the .toc files (docs/01-layout.md). Loaded here as "Tester" to prove it.
 
 ---A logged-in client whose folder is called Tester.
 ---@return table
@@ -21,6 +21,12 @@ describe("the addon's names", function()
         local client = tester()
         assert.is_table(_G.TesterDB)
         assert.are.equal("Tester", client.pageNames[1])
+    end)
+
+    it("name the launcher and its minimap button", function()
+        tester()
+        assert.is_table(LibStub("LibDataBroker-1.1"):GetDataObjectByName("Tester"))
+        assert.is_table(LibStub("LibDBIcon-1.0"):GetMinimapButton("Tester"))
     end)
 
     it("answer to the slash command by the folder's name and to its short alias", function()

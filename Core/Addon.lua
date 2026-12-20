@@ -59,6 +59,7 @@ local DEFAULTS = {
         portraits = true,
         grow = "auto", -- a value of Addon.growModes (UI\Window.lua)
         position = {},
+        minimap = { hide = false }, -- LibDBIcon's own table: also the button's place (UI\Launcher.lua)
         dungeons = { all = false, sort = "upgrades" }, -- the list of dungeons (UI\Dungeons.lua)
         classCheck = "builtin", -- a key of the checks in Core\Fit.lua
         upgrades = "auto", -- or "none", or the key of a source in Upgrades\
@@ -92,6 +93,7 @@ function Addon:OnEnable()
     self:SetupWishes()
     self:SetupQuests()
     self:SetupRollHelp()
+    self:SetupLauncher()
 end
 
 ---Another profile's settings count from now on.
@@ -100,4 +102,5 @@ function Addon:OnProfile()
     self:ForgetFits()
     self:PlaceWindow()
     self:RestyleWindow()
+    self:UpdateMinimapButton()
 end

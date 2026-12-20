@@ -7,7 +7,7 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
-local WIDTH, PADDING = 300, Addon.PADDING
+local WIDTH, PADDING = 320, Addon.PADDING
 local TITLE_HEIGHT, HEADER_HEIGHT, ROW_HEIGHT = 22, 38, 30
 local CHIP_SIZE = 14
 local MAX_ROWS = 10
@@ -394,12 +394,31 @@ end
 ---Opens a minimized window, else goes to the list of bosses or back.
 ---@param run SpoilsightRun
 local function OnTitleClick(run)
+    HideTooltip()
     if run.minimized then
         run.minimized, run.deciding = false, false
     else
         run.listing = not run.listing
     end
     Addon:UpdateWindow()
+end
+
+---The title in full, as a long one is cut off, and what a click on it does.
+---@param button Button
+local function OnTitleEnter(button)
+    local run = Addon:GetShownRun()
+    if not window or not run then return end
+    local hint = run.minimized and L.TITLE_OPEN or run.listing and L.TITLE_LOOT or L.TITLE_BOSSES
+    ShowHint(button, window.title:GetText(), hint)
+end
+
+---Shows the buttons to the other windows, or leaves their room to the title of a single line.
+---@param frame SpoilsightWindow
+---@param shown boolean
+local function DrawLinks(frame, shown)
+    frame.options:SetShown(shown)
+    frame.dungeons:SetShown(shown)
+    frame.title:SetPoint("RIGHT", shown and frame.dungeons or frame.minimize, "LEFT", -4, 0)
 end
 
 ---A spec's button, left of the filter; the first spec ends up leftmost.
@@ -473,6 +492,8 @@ local function CreateWindow()
     frame.portrait = Addon.CreatePortrait("Button", frame)
     for _, button in ipairs({ frame.titleButton, frame.portrait }) do
         OnClick(button, OnTitleClick)
+        button:SetScript("OnEnter", OnTitleEnter)
+        button:SetScript("OnLeave", HideTooltip)
         Draggable(frame, button, SavePlace)
     end
 
@@ -645,6 +666,7 @@ function Addon:UpdateWindow()
     end
     frame.subtitle:SetShown(not run.minimized)
     frame.style.Minimize(frame.minimize, run.minimized)
+    DrawLinks(frame, not run.minimized)
     DrawFilter(frame, loot ~= nil and not run.minimized)
     local rowsHeight = DrawRows(frame, run, #items)
     local header = 2 * PADDING + (run.minimized and TITLE_HEIGHT or HEADER_HEIGHT)

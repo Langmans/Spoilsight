@@ -28,6 +28,23 @@ local function TitleButton(frame, texture)
     return button
 end
 
+---A smaller one that opens or closes another window, and says which.
+---@param frame SpoilsightShell
+---@param texture string
+---@param name string
+---@param Toggle fun()
+---@return Button
+local function LinkButton(frame, texture, name, Toggle)
+    local button = TitleButton(frame, texture)
+    button:SetSize(16, 16)
+    button:SetScript("OnClick", Toggle)
+    button:SetScript("OnEnter", function()
+        Addon.ShowHint(button, name)
+    end)
+    button:SetScript("OnLeave", Addon.HideTooltip)
+    return button
+end
+
 ---A text of one line from the left, cut off where it does not fit.
 ---@param parent Frame
 ---@param font string
@@ -77,10 +94,18 @@ function Addon.CreateShell(name, width, OnMoved)
     frame.close:SetPoint("TOPRIGHT", -PADDING, -PADDING)
     frame.minimize = TitleButton(frame, "UI-MinusButton-Up") --[[@as SpoilsightMinimizeButton]]
     frame.minimize:SetPoint("RIGHT", frame.close, "LEFT")
+    frame.options = LinkButton(frame, "UI-OptionsButton", L.OPTIONS, function()
+        Addon:OpenOptions()
+    end)
+    frame.options:SetPoint("RIGHT", frame.minimize, "LEFT", -2, 0)
+    frame.dungeons = LinkButton(frame, "UI-GuildButton-PublicNote-Up", L.DUNGEONS, function()
+        Addon:ToggleDungeons()
+    end)
+    frame.dungeons:SetPoint("RIGHT", frame.options, "LEFT", -2, 0)
 
     frame.title = Addon.CreateText(frame, "GameFontNormal")
     frame.title:SetPoint("LEFT", frame.next, "RIGHT", 4, 0)
-    frame.title:SetPoint("RIGHT", frame.minimize, "LEFT", -4, 0)
+    frame.title:SetPoint("RIGHT", frame.dungeons, "LEFT", -4, 0)
     frame.subtitle = Addon.CreateText(frame, "GameFontDisableSmall")
     frame.subtitle:SetPoint("TOPLEFT", frame.title, "BOTTOMLEFT", 0, -3)
     frame.footer = frame:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")

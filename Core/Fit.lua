@@ -321,11 +321,12 @@ function Addon:CountToCome(run)
     return hasLoot and items or nil, bosses, allKnown
 end
 
----Follows what changes about the player. Era does not have every event.
+---Follows what changes about the player. Not every client has every event.
 function Addon:SetupFit()
     for _, event in ipairs({
         "PLAYER_LEVEL_UP",
         "SKILL_LINES_CHANGED",
+        "CHARACTER_POINTS_CHANGED",
         "TRAIT_CONFIG_UPDATED",
         "ACTIVE_COMBAT_CONFIG_CHANGED",
         "QUEST_TURNED_IN",

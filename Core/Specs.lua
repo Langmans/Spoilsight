@@ -154,10 +154,28 @@ local function TopSpec(configID)
     return top
 end
 
+---The talent tree most points are in on Era, the first of equals.
+---@return integer? specID nil before the first point
+local function TopTab()
+    ---@type integer?, integer
+    local top, most = nil, 0
+    for index, spec in ipairs(Addon:GetSpecs()) do
+        local _, _, _, _, points = GetTalentTabInfo(index)
+        if points and points > most then
+            top, most = spec.id, points
+        end
+    end
+    return top
+end
+
 ---@return table<integer, true>
 local function ReadActive()
     local found = {}
-    if Addon.isEra then return found end
+    if Addon.isEra then
+        local specID = TopTab()
+        if specID then found[specID] = true end
+        return found
+    end
     for group = 1, GetNumSpecGroups() do
         ---@diagnostic disable-next-line: wrong-flavor-api
         local configID = C_SpecializationInfo.GetCombatConfigIDForSpecGroup(group)
@@ -172,7 +190,7 @@ function Addon:ForgetTalents()
     active = nil
 end
 
----Whether a spec is one the player has talents for; all are when that is not known, as on Era.
+---Whether a spec is one the player has talents for; all are before the first point.
 ---@param spec SpoilsightSpec
 ---@return boolean
 local function IsActive(spec)

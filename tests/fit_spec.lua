@@ -210,7 +210,18 @@ describe("the specs", function()
         assert.are.equal("other", chest(client, STRENGTH))
     end)
 
-    it("are the talent trees on Era, all ticked at first", function()
+    it("count the talent tree with the most points on Era, also after other talents", function()
+        local client = clientOf("PALADIN", { era = true })
+        client.talentTabs, client.talentPoints = { "Holy", "Protection", "Retribution" }, { 5, 11, 35 }
+        assert.are.equal("mine", chest(client, STRENGTH))
+        assert.are.equal("other", chest(client, INTELLECT))
+        client.talentPoints = { 31, 20, 0 }
+        client:fire("CHARACTER_POINTS_CHANGED", 51)
+        assert.are.equal("mine", chest(client, INTELLECT))
+        assert.are.equal("other", chest(client, STRENGTH))
+    end)
+
+    it("are the talent trees on Era, all counting before the first point", function()
         local client = clientOf("PALADIN", { era = true })
         client.talentTabs = { "Holy", "Protection", "Retribution" }
         local names = {}

@@ -173,8 +173,9 @@ function NewClient(opts)
     end
     -- client.specs: the groups of the class's one talent tree, { group ID, name }, as Forever has them;
     -- client.activeSpecs: the place in it of what each spec group has most points in, false for none.
-    -- A spec group's talents have its own number as config ID. Era has client.talentTabs.
-    client.specs, client.activeSpecs, client.talentTabs = {}, {}, {}
+    -- A spec group's talents have its own number as config ID. Era has client.talentTabs, the names of
+    -- the trees, and client.talentPoints, the points in each.
+    client.specs, client.activeSpecs, client.talentTabs, client.talentPoints = {}, {}, {}, {}
     GetNumSpecGroups, C_SpecializationInfo, C_ClassTalents, C_Traits, GetTalentTabInfo, GetNumTalentTabs =
         nil, nil, nil, nil, nil, nil
     if era then
@@ -182,7 +183,7 @@ function NewClient(opts)
             return #client.talentTabs
         end
         function GetTalentTabInfo(index)
-            return index, client.talentTabs[index], "", 136000 + index
+            return index, client.talentTabs[index], "", 136000 + index, client.talentPoints[index] or 0
         end
     else
         function GetNumSpecGroups()

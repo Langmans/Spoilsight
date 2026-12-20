@@ -59,8 +59,8 @@ so which armour is the class's own comes from the built-in tables.
 Which specs count:
 
 1. The ones the player ticked, saved per character.
-2. Else, on Forever, the spec with the most points, of each half of a dual spec.
-3. Else all of them: on Era, and before the first point.
+2. Else the spec with the most points, on Forever of each half of a dual spec.
+3. Else all of them, before the first point.
 
 The game does not say which spec an item is for, so that goes by its stats. Each
 kind of spec (melee, agile, ranged, tank, caster, healer) has the stats it wants. An
@@ -89,8 +89,8 @@ An item is *wanted* (`Addon:IsWanted`) while it is starred, or a favourite in an
 addon, and the player has none, bank included. Only then is it on top, marked in the
 list of bosses and said in chat. Chat names it once per run, not after a reload.
 
-Other addons do not tell when a favourite is added, so an open window follows at its
-next redraw.
+Most addons do not tell when a favourite is added, so an open window follows at its
+next redraw. Forever Leveling BiS does, and the window follows at once.
 
 The chance under the list of bosses is that of one wanted item or more from the
 bosses still alive: 1 minus the chance that all of them stay away. It says "about",

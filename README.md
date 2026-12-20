@@ -50,10 +50,11 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   star in the list, and its tooltip names the boss and the dungeon wherever you see it. Entering
   the dungeon says in chat which boss has it, and so does the drop itself, until you have the
   item. The Wishlist page of the options has them all, per character.
-- Favourites in the Dungeon Journal, AtlasLoot and GearMatic count for the wishlist too, with a dim
-  star. Untick an addon on the Wishlist page to leave it out.
-- The icons beside it are your specs. The one you have most talents in counts, both with dual spec
-  (on Classic Era all three do); click one to count it or not.
+- Favourites in the Dungeon Journal, AtlasLoot and GearMatic and the wish lists of Forever Leveling
+  BiS count for the wishlist too, with a dim star. Untick an addon on the Wishlist page to leave it
+  out.
+- The icons beside it are your specs. The one you have most talents in counts, both with dual spec;
+  click one to count it or not.
 - The book next to an item opens the Dungeon Journal there. Shift-click links an item.
 - **Their windows follow the boss** on the Sources page (off at first): when you open the Dungeon
   Journal or AtlasLoot in a dungeon, it is at the boss you are at, and it goes along while open.
@@ -104,7 +105,7 @@ the first you have, in the order we think is best for that client:
 |---|---|---|---|
 | [GearDelta](https://www.curseforge.com/wow/addons/gear-delta-for-wow-forever) | 1 | | yes |
 | [ForeverGear](https://www.curseforge.com/wow/addons/forevergear) | 2 | | yes |
-| [Forever Leveling BiS](https://www.curseforge.com/wow/addons/forever-leveling-bis) | 3 | | yes |
+| [Forever Leveling BiS](https://www.curseforge.com/wow/addons/forever-leveling-bis), also for its wish lists | 3 | | yes |
 | [Cheap Upgrades](https://www.curseforge.com/wow/addons/cheap-upgrades) | 4 | | yes |
 | [Pawn](https://www.curseforge.com/wow/addons/pawn) | 5 | 1 | yes |
 | [Blackthornes Equipment](https://www.curseforge.com/wow/addons/blackthornes-equipment) | 6 | | yes |

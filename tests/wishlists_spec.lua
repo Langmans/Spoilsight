@@ -35,7 +35,7 @@ end
 describe("another addon's favourite", function()
     after_each(function()
         lootAddons.remove()
-        _G.GearMatic = nil
+        _G.GearMatic, _G.ForeverLevelingBiS_API = nil, nil
     end)
 
     it("is wanted: on top, counted by its boss, said in chat", function()
@@ -103,6 +103,50 @@ describe("another addon's favourite", function()
         assert.is_nil(client.Addon:GetFavouriteSource(STAVE))
         _G.GearMatic.db.global.dropMapFavorites = { [STAVE] = true }
         assert.are.equal("GearMatic", client.Addon:GetFavouriteSource(STAVE))
+    end)
+
+    it("comes from any of Forever Leveling BiS's lists, but not what another character put on one", function()
+        local lists
+        local OnChanged
+        local client = newClient(function()
+            _G.ForeverLevelingBiS_API = {
+                GetWishLists = function()
+                    return lists
+                end,
+                OnWishListChanged = function(func)
+                    assert.is_nil(OnChanged)
+                    OnChanged = func
+                end,
+            }
+        end)
+        -- It has no lists before its own data is loaded.
+        assert.is_nil(client.Addon:GetFavouriteSource(STAVE))
+        lists = {
+            { name = "Wish list", items = { { id = 1 } } },
+            {
+                name = "Ours",
+                account = true,
+                items = { { id = STAVE, by = UnitName("player") }, { id = HELM, by = "Alt" } },
+            },
+        }
+        assert.are.equal("Forever Leveling BiS", client.Addon:GetFavouriteSource(STAVE))
+        assert.is_nil(client.Addon:GetFavouriteSource(HELM))
+        assert.are_not.equal(HELM, window().rows[1].item.itemID)
+        -- A star there shows here at once.
+        lists = { { name = "Wish list", items = { { id = HELM } } } }
+        OnChanged()
+        client:advance(0.5)
+        assert.are.equal(HELM, window().rows[1].item.itemID)
+        assert.is_nil(client.Addon:GetFavouriteSource(STAVE))
+        assert.are.same({}, client.errors)
+    end)
+
+    it("does not come from a version of Forever Leveling BiS without those lists", function()
+        local client = newClient(function()
+            _G.ForeverLevelingBiS_API = {}
+        end)
+        assert.is_true(wishPage().others.args.flbis.disabled)
+        assert.is_nil(client.Addon:GetFavouriteSource(STAVE))
     end)
 
     it("of an addon that is not there is a grey line in the options", function()

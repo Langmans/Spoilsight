@@ -73,6 +73,7 @@ Forever judges a slot in the bags or the loot window, not a link.
 | Dungeon Journal | Forever | `ForeverDungeonJournal_NS.IsFavouriteItem` |
 | AtlasLoot | Forever, Era | its Favourites addon's `IsFavouriteItemID`: the lists active for the character |
 | GearMatic | Forever, Era | `GearMatic.db.global.dropMapFavorites`, no function for it |
+| Forever Leveling BiS | Forever | `ForeverLevelingBiS_API.GetWishLists`, public since its version 6: all lists, without what other characters put on those of the account |
 
 ## Prices
 

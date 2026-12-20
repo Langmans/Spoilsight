@@ -177,6 +177,11 @@ BlackthornesEquipment = nil
 ---@field GetGain? fun(link: string, line?: integer): number?, boolean? the gain over what is worn, and whether it still loads
 ---@field GetSpecLines? fun(): ForeverLevelingBiSLine[]
 ---@field UPGRADE_GAIN? number the least gain it shows as an upgrade
+---@field GetWishLists? fun(): ForeverLevelingBiSWishList[]? since version 6; nil before it has its data
+---@field OnWishListChanged? fun(func: fun()) since version 6
+
+---@class ForeverLevelingBiSWishList
+---@field items { id: integer, by: string? }[] by: who added it, on a list of the account
 
 ---@type ForeverLevelingBiSAPI?
 ForeverLevelingBiS_API = nil

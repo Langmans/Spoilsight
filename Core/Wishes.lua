@@ -47,12 +47,36 @@ function Addon:IsWanted(itemID)
     return isWish and not Addon.HasItem(itemID)
 end
 
+---Whether there can be a wanted item at all.
+---@return boolean
+local function HasWishes()
+    return next(Wishes()) ~= nil or Addon:HasFavouriteSource()
+end
+
+---How likely it is that the bosses still alive drop a wanted item, one or more.
+---@param run SpoilsightRun
+---@return number? chance in percent; nil when none is wanted, or no chance is known
+---@return boolean isComplete false when the chance of some is not known, so it is at least this
+function Addon:GetWishChance(run)
+    local missing, isComplete = 1, true
+    if not HasWishes() then return nil, isComplete end
+    for index, boss in ipairs(run.dungeon.bosses) do
+        for _, item in ipairs(not run.killed[index] and self:GetBossItems(boss) or {}) do
+            if self:IsWanted(item.itemID) then
+                isComplete = isComplete and item.chance ~= nil
+                missing = missing * (1 - (item.chance or 0) / 100)
+            end
+        end
+    end
+    return missing < 1 and (1 - missing) * 100 or nil, isComplete
+end
+
 ---The wanted items of a boss.
 ---@param boss SpoilsightDungeonBoss
 ---@return integer[]
 function Addon:GetWanted(boss)
     local wanted = {}
-    if not next(Wishes()) and not self:HasFavouriteSource() then return wanted end
+    if not HasWishes() then return wanted end
     for _, item in ipairs(self:GetBossItems(boss)) do
         if self:IsWanted(item.itemID) then wanted[#wanted + 1] = item.itemID end
     end

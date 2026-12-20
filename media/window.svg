@@ -107,7 +107,7 @@
   <text class="col" x="340" y="32">The bosses</text>
   <text class="note" x="340" y="48">click the boss's name to get here and back</text>
   <g transform="translate(340 60)">
-    <rect class="win" width="300" height="172" rx="5"/>
+    <rect class="win" width="300" height="204" rx="5"/>
     <use href="#arrows"/><use href="#minus"/><use href="#close"/>
     <text class="title" x="52" y="21">The Deadmines</text>
     <text class="grey" x="52" y="39">2 of 4 killed</text>
@@ -115,6 +115,8 @@
     <use href="#dead" x="21" y="95"/><text class="title" x="42" y="95">Sneed</text><text class="rare" x="42" y="108" style="font-size:10.5px">This one dropped</text>
     <use href="#face" x="21" y="125" fill="#5f9a5a"/><text class="title" x="42" y="129">Cookie</text><use href="#star" class="wish" x="270" y="125"/><text class="white" x="281" y="129">1</text>
     <use href="#face" x="21" y="155" fill="#c89070"/><text class="title" x="42" y="159">Edwin VanCleef</text>
+    <text class="grey" x="150" y="183" text-anchor="middle">Still to come: 5 items for you, from 2 bosses.</text>
+    <text class="grey" x="150" y="196" text-anchor="middle">Wishlist: about 33% that one still drops.</text>
   </g>
 
   <!-- The single line -->

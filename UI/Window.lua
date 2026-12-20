@@ -523,6 +523,25 @@ local function ToComeText(frame, run)
     return items > 0 and L.TO_COME:format(items, bosses) or L.NONE_TO_COME
 end
 
+---How likely something from the wishlist still drops, in whole percents and never a promise; nil
+---when nothing can be said.
+---@param run SpoilsightRun
+---@return string?
+local function WishChanceText(run)
+    local chance, isComplete = Addon:GetWishChance(run)
+    if not chance then return nil end
+    if chance >= 1 then chance = math.min(99, math.floor(chance + 0.5)) end
+    return (isComplete and L.WISH_CHANCE or L.WISH_CHANCE_LEAST):format(Percent(chance))
+end
+
+---The lines of the footer, those there are.
+---@param first string?
+---@param second string?
+---@return string?
+local function Join(first, second)
+    return first and second and first .. "\n" .. second or first or second
+end
+
 ---What the footer says: where a long list is, what is still to come, or why the list is empty.
 ---@param frame SpoilsightWindow
 ---@param run SpoilsightRun
@@ -531,10 +550,7 @@ end
 ---@return string?
 local function FooterText(frame, run, total, scrolled)
     if run.minimized then return nil end
-    if run.listing then
-        local toCome = ToComeText(frame, run)
-        return scrolled and toCome and scrolled .. "\n" .. toCome or scrolled or toCome
-    end
+    if run.listing then return Join(Join(scrolled, ToComeText(frame, run)), WishChanceText(run)) end
     if #listed > 0 then return scrolled end
     return total > 0 and L.NOTHING_FOR_YOU:format(total) or L.NO_LOOT
 end

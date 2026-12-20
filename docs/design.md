@@ -356,6 +356,11 @@ is noticed at that pull.
 - Under the list of bosses: how many items for the player the bosses still alive
   have, and how many of those bosses there are. An item two bosses share counts
   once. Rare bosses count too.
+- Below that: the chance that they drop a wanted item, one or more. Each item's
+  chance counts on its own (1 minus the chance that all of them stay away), also
+  at each boss that shares it. "About", as a boss picks one item out of a group,
+  and a rare boss need not be there. "At least" when a wanted item has no known
+  chance. In whole percents, never above 99.
 
 ## Upgrade arrow: another addon says it
 

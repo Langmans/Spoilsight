@@ -189,6 +189,62 @@ describe("the wishlist", function()
         assert.is_nil(page()["item" .. HELM])
     end)
 
+    describe("the chance on one", function()
+        ---The list of bosses in the Hall of Thanes, with drop chances.
+        ---@param chances table<integer, number> by item ID
+        ---@return table client
+        local function listing(chances)
+            local client = newClient()
+            _G.SourceSeekDB = {
+                GetDropChance = function(_, itemID)
+                    return chances[itemID], 100, 1000
+                end,
+            }
+            client:enter(HALL_OF_THANES)
+            click(window().titleButton)
+            return client
+        end
+
+        ---@return string?
+        local function chanceLine()
+            return (window().footer:GetText():match("Wishlist: .*"))
+        end
+
+        it("stands under the bosses, of those still alive together", function()
+            local client = listing({ [CHOKER] = 20, [HELM] = 50, [STAVE] = 10 })
+            assert.is_nil(chanceLine())
+            client.Addon:ToggleWish(CHOKER, "Faldrim Anvilmar", "Hall of Thanes")
+            assert.are.equal("Wishlist: about 20% that one still drops.", chanceLine())
+            client.Addon:ToggleWish(HELM, "Faldrim Anvilmar", "Hall of Thanes")
+            client.Addon:ToggleWish(STAVE, "Plunder", "Hall of Thanes")
+            -- 1 - 0.8 * 0.5 * 0.9
+            assert.are.equal("Wishlist: about 64% that one still drops.", chanceLine())
+            client:fire("ENCOUNTER_END", 9001, "Faldrim Anvilmar", 1, 5, 1)
+            click(window().titleButton)
+            assert.are.equal("Wishlist: about 10% that one still drops.", chanceLine())
+            client.owned[STAVE] = 1
+            client.Addon:UpdateWindow()
+            assert.is_nil(chanceLine())
+            assert.are.same({}, client.errors)
+        end)
+
+        it("is the least it can be when not every chance is known", function()
+            local client = listing({ [CHOKER] = 0.5 })
+            client.Addon:ToggleWish(HELM, "Faldrim Anvilmar", "Hall of Thanes")
+            assert.is_nil(chanceLine())
+            client.Addon:ToggleWish(CHOKER, "Faldrim Anvilmar", "Hall of Thanes")
+            assert.are.equal("Wishlist: at least 0.5% that one still drops.", chanceLine())
+        end)
+
+        it("makes the window a line higher, and is never a promise", function()
+            local client = listing({ [CHOKER] = 99.9 })
+            local height = window():GetHeight()
+            client.Addon:ToggleWish(CHOKER, "Faldrim Anvilmar", "Hall of Thanes")
+            assert.are.equal("Wishlist: about 99% that one still drops.", chanceLine())
+            assert.are.equal(height + 12, window():GetHeight())
+        end)
+    end)
+
     it("says what the star does", function()
         local client = newClient():enter(HALL_OF_THANES)
         local star = rowOf(HELM).star

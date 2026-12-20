@@ -10,7 +10,7 @@ local L = Addon.L
 
 local BUTTONS = "Interface\\Buttons\\"
 local SCROLL_STEP = 3
-local FOOTER_HEIGHT, FOOTER_LINE = 18, 12 -- the latter is what a second line adds
+local FOOTER_HEIGHT, FOOTER_LINE = 18, 12 -- the latter is what each next line adds
 
 ---Between a window's edge and what is in it.
 Addon.PADDING = 6
@@ -142,12 +142,14 @@ end
 
 ---Shows a text at the bottom of a window, or nothing.
 ---@param frame SpoilsightShell
----@param text string? of one or two lines
+---@param text string? of one or more lines
 ---@return integer height
 function Addon.DrawFooter(frame, text)
     frame.footer:SetText(text or "")
     frame.footer:SetShown(text ~= nil)
-    return text and FOOTER_HEIGHT + (text:find("\n") and FOOTER_LINE or 0) or 0
+    if not text then return 0 end
+    local _, breaks = text:gsub("\n", "")
+    return FOOTER_HEIGHT + breaks * FOOTER_LINE
 end
 
 ---A small text button, right on the line below the title.

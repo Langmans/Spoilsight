@@ -44,7 +44,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   who wears that kind of armor or uses that weapon.
 - An item a quest in your log still needs has a question mark on its icon; on WoW Forever one that
   starts a quest has an exclamation mark.
-- Under the list of bosses stands how much the ones still alive have for you.
+- Under the list of bosses stands how much the ones still alive have for you, and how likely it is
+  that something from your wishlist still drops.
 - Click the star next to an item to put it on your wishlist. It then goes on top, its boss has a
   star in the list, and its tooltip names the boss and the dungeon wherever you see it. Entering
   the dungeon says in chat which boss has it, and so does the drop itself, until you have the

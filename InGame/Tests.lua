@@ -121,10 +121,12 @@ function Tests:RollWindowsExist()
     Exists(GameFontNormalSmall)
 end
 
----The launcher on the minimap (UI\Launcher.lua), and the pictures of the buttons to the other windows.
+---The launcher (UI\Launcher.lua) and its button on the minimap, and the pictures of the buttons to
+---the other windows. Whether the button shows is not asked: addons that gather minimap buttons in a
+---panel of their own (GoodAddons, WindTools) hide it.
 function Tests:LauncherIsThere()
-    local button = LibStub("LibDBIcon-1.0"):GetMinimapButton(Addon.NAME)
-    AreEqual(not Addon.db.profile.minimap.hide, (button --[[@as Frame]]):IsShown())
+    Exists(LibStub("LibDataBroker-1.1"):GetDataObjectByName(Addon.NAME))
+    Exists(LibStub("LibDBIcon-1.0"):GetMinimapButton(Addon.NAME))
     Exists(GetFileIDFromPath("Interface\\Buttons\\UI-OptionsButton"))
     Exists(GetFileIDFromPath("Interface\\Buttons\\UI-GuildButton-PublicNote-Up"))
 end

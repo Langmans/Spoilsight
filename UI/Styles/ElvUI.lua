@@ -18,24 +18,6 @@ local function Skins()
     return Engine():GetModule("Skins")
 end
 
----The shadow Eltruism or WindTools puts round ElvUI's windows, while its own option for it is on.
----@param frame ElvUIFrame
-local function AddShadow(frame)
-    local db, private = Engine().db, Engine().private
-    if ElvUI_EltreumUI then
-        local shadow = db.ElvUI_EltreumUI.skins.shadow
-        if shadow.enable then
-            frame:CreateShadow(shadow.length)
-            ElvUI_EltreumUI:ShadowColor(frame.shadow)
-            return
-        end
-    end
-    if WindTools then
-        local skins = private.WT.skins
-        if skins.enable and skins.shadow then WindTools[1].Modules.Skins:CreateShadow(frame) end
-    end
-end
-
 Addon:RegisterStyle({
     key = "elvui",
     name = "ElvUI",
@@ -49,7 +31,7 @@ Addon:RegisterStyle({
         local elvFrame = frame --[[@as ElvUIFrame]]
         local skins = Skins()
         elvFrame:SetTemplate("Transparent")
-        AddShadow(elvFrame)
+        LibStub("LibElvLook-1.0"):SetShadow(frame)
         skins:HandleNextPrevButton(frame.previous, "left", nil, true)
         skins:HandleNextPrevButton(frame.next, "right", nil, true)
         skins:HandleCloseButton(frame.close)

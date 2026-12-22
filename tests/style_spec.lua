@@ -77,7 +77,8 @@ local function inDungeon(opts)
         self.elvTemplate = template
     end
     function frames:CreateShadow(size)
-        self.shadow = { size = size }
+        self.shadow = CreateFrame("Frame")
+        self.shadow.size = size
     end
     function frames:SetBackdrop(backdrop)
         self.backdrop = backdrop

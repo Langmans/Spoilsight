@@ -47,7 +47,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   comes the number, the winner in gold, and it fades away. It works with the frames of ElvUI,
   EllesmereUI and the game, not in a raid, and leaves it to NeedOrGreed when you have that.
 - At the roll window stand the portraits of who chose, with the icon of their spec, or of their role
-  while the spec is not known. With ElvUI and EllesmereUI, which count the choices themselves, only
+  while the spec is not known: those you have in ElvUI, Eltruism or WindTools, and the spec icons of
+  your Details window. With ElvUI and EllesmereUI, which count the choices themselves, only
   of an odd need: red for what their class cannot use, or a rare item to sell that suits none of its
   specs; orange for what does not seem to suit them. Point at one for the name, the spec and the
   reason; nothing goes to the chat.

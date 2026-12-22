@@ -7,6 +7,7 @@ local _, ns = ...
 ---@type Addon
 local Addon = ns
 local L = Addon.L
+local look = LibStub("LibElvLook-1.0") --[[@as LibElvLook]]
 
 local SIZE, GAP, MARGIN = 20, 10, 8
 local SPEC_SIZE = 12
@@ -18,7 +19,7 @@ local CROP = 0.15 -- of the round portrait, for a square one
 ---Whose portraits show, a value of the option.
 local modes = { auto = "auto", all = "all", odd = "odd", none = "none" }
 
----What UnitGroupRolesAssigned says -> the game's icon; none for who has no role.
+---What UnitGroupRolesAssigned says -> the game's icon, for who has no ElvUI; none for no role.
 ---@type table<string, string>
 local roles = {
     TANK = "ui-lfg-roleicon-tank-micro",
@@ -106,25 +107,29 @@ local function FaceAt(row, index, side)
     return face
 end
 
+---@param texture Texture
+---@param role string
+---@return boolean done false for no role, or one the game hides
+local function DrawRole(texture, role)
+    if Addon.IsSecret(role) or not roles[role] then return false end
+    if not look:SetRoleIcon(texture, role) then texture:SetAtlas(roles[role]) end
+    return true
+end
+
 ---Shows the icon of somebody's spec, or that of their role while the spec is not known.
 ---@param texture Texture
 ---@param choice SpoilsightRollChoice
 local function DrawSpec(texture, choice)
     local spec = SpecOf(choice)
-    ---@type string?
-    local atlas
-    if not spec and choice.unit then
-        local role = UnitGroupRolesAssigned(choice.unit)
-        ---@diagnostic disable-next-line: secret-table-key
-        if not Addon.IsSecret(role) then atlas = roles[role] end
-    end
     if spec then
-        texture:SetTexture(spec.icon)
-        texture:SetTexCoord(SPEC_CROP, 1 - SPEC_CROP, SPEC_CROP, 1 - SPEC_CROP)
-    elseif atlas then
-        texture:SetAtlas(atlas)
+        if not look:SetSpecIcon(texture, spec.id) then
+            texture:SetTexture(spec.icon)
+            texture:SetTexCoord(SPEC_CROP, 1 - SPEC_CROP, SPEC_CROP, 1 - SPEC_CROP)
+        end
+        texture:Show()
+    else
+        texture:SetShown(choice.unit ~= nil and DrawRole(texture, UnitGroupRolesAssigned(choice.unit)))
     end
-    texture:SetShown(spec ~= nil or atlas ~= nil)
 end
 
 ---@param face SpoilsightRollBadge

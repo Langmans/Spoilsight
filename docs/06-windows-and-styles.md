@@ -83,7 +83,7 @@ Automatic takes the first that can be used, in the order of `Styles.xml`:
 - **EllesmereUI**: through its skinning API (`EllesmereUI.RegisterSkin`), which it hands
   out at login and only with its skinning switched on. Not on Era.
 - **ElvUI**: its templates and Skins module, with the shadow of Eltruism or WindTools
-  when those have it on. Its close button leaves a part of itself that cannot be
+  when those have it on, through LibElvLook-1.0. Its close button leaves a part of itself that cannot be
   clicked; that is undone.
 - **Forever**: the bronze frame of Forever's own windows. Its corners are too high for a
   window of one line, so the title bar and the bottom line are cut out of them. One
@@ -137,6 +137,8 @@ the initials, or the first three letters of a name without a surname.
 - Top left is the icon of their spec, or of the role they have in the group while the spec is not
   known; nothing without either. The game only gives the spec icons of the player's class and of
   who was inspected, so `Core\Specs.lua` has those of its `TalentTab` data for the rest.
+  LibElvLook-1.0 goes first: the spec icons of Details' first window while that shows specs, and
+  the role icons of ElvUI's party frames, which can be Eltruism's or WindTools'.
 - Automatic shows everybody who chose at the game's window, and only the odd needs at the
   bars of ElvUI and EllesmereUI, which show the numbers themselves.
 - Forever's history does not say which roll of the window it is, so there it goes by the item.

@@ -364,7 +364,7 @@ end)
 
 describe("the portraits at the roll window", function()
     after_each(function()
-        _G.ElvUI = nil
+        _G.ElvUI, _G.Details = nil, nil
     end)
 
     it("are of everybody who chose at the game's window, which has no numbers", function()
@@ -462,6 +462,31 @@ describe("the portraits at the roll window", function()
         local window = rollWindow(client, GAME, CHOKER)
         drop(client, 2, CHOKER, { { PASS } })
         assert.are.equal("pass TS", (facesAt(client, window)))
+    end)
+
+    it("have the role icon of ElvUI and the spec icon of Details when those are there", function()
+        local client = newClient()
+        local window = rollWindow(client, ELVUI, CHOKER)
+        _G.ElvUI = { { db = {}, private = {}, Media = { Textures = { Tank = "elv-tank" } } } }
+        client.group[1].role = "TANK"
+        client.Addon.GetMemberSpec = function(unit)
+            return unit == "party2" and client.Addon.GetSpecByGroup(11622) or nil
+        end
+        option("faces").set({}, "all")
+        drop(client, 1, CHOKER, { { GREED }, { PASS } })
+        local _, badges = facesAt(client, window)
+        assert.are.equal("elv-tank", badges[1].spec.texture)
+        assert.are.equal(136207, badges[2].spec.texture)
+        _G.Details = {
+            class_specs_coords = { [258] = { 0.5, 0.6, 0.7, 0.8 } },
+            GetInstance = function()
+                return { row_info = { use_spec_icons = true, spec_file = "details-specs" } }
+            end,
+        }
+        client:fire("GROUP_ROSTER_UPDATE"):advance(0.1)
+        _, badges = facesAt(client, window)
+        assert.are.equal("details-specs", badges[2].spec.texture)
+        assert.are.same({}, client.errors)
     end)
 
     it("have the spec's icon, or that of the role while the spec is not known", function()

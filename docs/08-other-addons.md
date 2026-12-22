@@ -153,6 +153,9 @@ game's own spec ID, which on Forever only says the class. LibGroupTalents is fro
   Spoilsight leaves those frames to it, and keeps the portraits at the roll window.
 - **LibSharedMedia-3.0** is embedded for the sounds: the list has those of every addon that
   shares some, and Spoilsight adds a few of the game's own files to it.
+- **[LibElvLook-1.0](https://github.com/Langmans/LibElvLook-1.0)** is embedded for the role and
+  spec icons on the portraits. It reads which ones the player has on in ElvUI, Eltruism, WindTools
+  and Details, and leaves the game's when there are none.
 
 ## Other sources of loot
 

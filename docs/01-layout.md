@@ -6,7 +6,8 @@ adapter, and shows the answers in one window that follows the dungeon run.
 ```
 Spoilsight_<Client>.toc  _Forever (WoW: Forever) and _Vanilla (Classic Era): the same
                   files, other OptionalDeps. Each loads embeds.xml, then the rest
-embeds.xml        Ace3, LibDataBroker, LibDBIcon and LibSharedMedia, loaded from Libs\ (not in the repository)
+embeds.xml        Ace3, LibDataBroker, LibDBIcon, LibSharedMedia and LibElvLook, loaded from Libs\ (not in
+                  the repository)
 Locales\enUS.lua  the texts (AceLocale)
 Core\Core.xml     the core, in this order:
   Addon.lua       the AceAddon object, names, SpoilsightDB and its defaults,

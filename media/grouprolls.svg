@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" width="960" height="330" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="12">
-  <title>What the group rolls: beside each party frame the items with that member's choice, and at the roll window the portraits of who chose</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="12">
+  <title>What the group rolls: beside each party frame the items with that member's choice, at the roll window the portraits of who chose, and the tooltips of three odd needs</title>
   <defs>
     <style>
       .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
@@ -19,6 +19,9 @@
       .up { fill: #1aff1a; font-size: 13px; font-weight: bold; }
       .value { fill: #bfbfbf; font-size: 10px; }
       .left { text-anchor: end; }
+      .tip { fill: #0b0d1a; stroke: #7f7f8c; stroke-width: 1.5; }
+      .who { font-size: 14px; }
+      .why { fill: #ff8040; }
     </style>
     <g id="need"><rect x="-6" y="-6" width="12" height="12" rx="2.500" fill="#e8e2d0" stroke="#3a2f1c"/><circle cx="-2.500" cy="-2.500" r="1.400" fill="#7a1f1f"/><circle cx="2.500" cy="2.500" r="1.400" fill="#7a1f1f"/><circle r="1.400" fill="#7a1f1f"/></g>
     <g id="greed"><circle r="6" fill="#e2b33c" stroke="#7a5a12"/><circle r="3" fill="none" stroke="#7a5a12"/></g>
@@ -32,7 +35,7 @@
     <rect id="gold" x="-4" y="-4" width="34" height="34" fill="#ffd100"/>
     <g id="head"><circle class="skin" cx="10" cy="8" r="5"/><path class="skin" d="M2 20c0-9 16-9 16 0z"/></g>
   </defs>
-  <rect width="960" height="330" rx="12" fill="#1b1d26"/>
+  <rect width="960" height="440" rx="12" fill="#1b1d26"/>
 
   <text class="col" x="20" y="32">At the group frames</text>
   <text class="note" x="20" y="48">two items: the first is won, the second still goes on</text>
@@ -74,5 +77,13 @@
 
   <rect x="470" y="238" width="14" height="14" fill="#ff1a1a"/><text class="note" x="492" y="250">of no use to their class, with a sound of your choice</text>
   <rect x="470" y="260" width="14" height="14" fill="#ff8c1a"/><text class="note" x="492" y="272">it does not seem to suit them; there can be a good reason</text>
-  <text class="note" x="470" y="296">Top left: the spec, or the role. Point at a portrait for the reason.</text>
+  <text class="note" x="470" y="296">Top left of a portrait: their spec, or their role while that is not known.</text>
+
+  <text class="col" x="20" y="334">Point at a portrait for the name, the spec and why it is odd</text>
+  <g transform="translate(26 362)"><rect x="-4" y="-4" width="28" height="28" fill="#ff1a1a"/><rect class="face" width="20" height="20" stroke="#ffffff"/><use href="#head"/><use href="#dps" x="1" y="1"/><use href="#need" x="19" y="1"/><text class="below" x="10" y="35">FM</text></g>
+  <g transform="translate(62 352)"><rect class="tip" width="206" height="48" rx="4"/><text class="who" x="10" y="20" fill="#ffffff">Fenna Moss</text><text class="why" x="10" y="38">Their class cannot use this.</text></g>
+  <g transform="translate(306 362)"><rect x="-4" y="-4" width="28" height="28" fill="#ff8c1a"/><rect class="face" width="20" height="20" stroke="#f48cba"/><use href="#head"/><use href="#holy" x="1" y="1"/><use href="#need" x="19" y="1"/><text class="below" x="10" y="35">GH</text></g>
+  <g transform="translate(342 352)"><rect class="tip" width="206" height="66" rx="4"/><text class="who" x="10" y="20" fill="#f48cba">Gareth Hale</text><text class="name" x="10" y="38">Holy</text><text class="why" x="10" y="56">Its stats do not suit Holy.</text></g>
+  <g transform="translate(586 362)"><rect x="-4" y="-4" width="28" height="28" fill="#ff1a1a"/><rect class="face" width="20" height="20" stroke="#c69b6d"/><use href="#head"/><use href="#arms" x="1" y="1"/><use href="#need" x="19" y="1"/><text class="below" x="10" y="35">CS</text></g>
+  <g transform="translate(622 352)"><rect class="tip" width="316" height="76" rx="4"/><text class="who" x="10" y="20" fill="#c69b6d">Corwin Stone</text><text class="name" x="10" y="37">Arms</text><text class="why" x="10" y="53">Its stats do not suit any spec of their class,</text><text class="why" x="10" y="68">and it can be sold.</text></g>
 </svg>

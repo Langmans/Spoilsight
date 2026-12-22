@@ -49,8 +49,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 - At the roll window stand the portraits of who chose, with the icon of their spec, or of their role
   while the spec is not known. With ElvUI and EllesmereUI, which count the choices themselves, only
   of an odd need: red for what their class cannot use, or a rare item to sell that suits none of its
-  specs; orange for what does not seem to suit them. Point at one for the reason; nothing goes to
-  the chat.
+  specs; orange for what does not seem to suit them. Point at one for the name, the spec and the
+  reason; nothing goes to the chat.
 - A red one also plays a sound, one of the game's or any that your addons share through
   LibSharedMedia. The **Group rolls** page of the options has all of this.
 - Below that line stands what the item sells for, all of the stack: at the vendor, and in the
@@ -109,7 +109,7 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 
 ![The line beside the roll window: left of the game's own, right of ElvUI's bars, with what the item is to you and what it sells for](media/rollhelp.svg)
 
-![What the group rolls: beside each party frame the items with that member's choice, then the number and the winner in gold; at the roll window the portraits of who chose, a need on what the class cannot use in red](media/grouprolls.svg)
+![What the group rolls: beside each party frame the items with that member's choice, then the number and the winner in gold; at the roll window the portraits of who chose, a need on what the class cannot use in red; below them the tooltips of three portraits, with the name, the spec and why the need is odd](media/grouprolls.svg)
 
 ![The tooltip of an item that dropped: where its drop chance comes from, and below it who rolled need, greed or pass and how high, the winner with a green check on top](media/rolls.svg)
 

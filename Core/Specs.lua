@@ -124,6 +124,7 @@ local function MakeSpec(data, name, icon)
         id = data[1],
         group = data[2],
         name = name,
+        english = data[5],
         icon = icon or UNKNOWN_ICON,
         wants = wants[data[3]],
         shield = data[4],

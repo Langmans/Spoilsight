@@ -63,6 +63,7 @@ local DEFAULTS = {
         dungeons = { all = false, sort = "upgrades" }, -- the list of dungeons (UI\Dungeons.lua)
         classCheck = "builtin", -- a key of the checks in Core\Fit.lua
         upgrades = "auto", -- or "none", or the key of a source in Upgrades\
+        bis = "auto", -- or "none", or the key of a source in Bis\
         favouritesOff = {}, -- the addons in Wishlists\ that do not count, by key
         rollHelp = true, -- a line beside the roll window (UI\RollHelp.lua)
         rollValue = true, -- with what the item sells for below it

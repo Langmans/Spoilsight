@@ -9,6 +9,7 @@ of Spoilsight only knows the kind, never the addon behind it.
 | Loot | `Sources\` | `RegisterSource(sourceKinds.loot, …)` | all that are ticked, merged |
 | Drop chance | `Sources\` | `RegisterSource(sourceKinds.rate, …)` | in the player's order, until one has a solid answer |
 | Upgrade | `Upgrades\` | `RegisterUpgradeSource(…)` | one: chosen, or the first there is |
+| Best in slot | `Bis\` | `RegisterBisSource(…)` | one: chosen, or the first there is |
 | Favourites | `Wishlists\` | `RegisterFavouriteSource(…)` | all that are ticked |
 | Prices | `Prices\` | `RegisterPriceSource(…)` | one: chosen, or the first there is |
 | Style | `UI\Styles\` | `RegisterStyle(…)` | one: chosen, or the first there is |
@@ -62,6 +63,11 @@ yet"; `nil` makes the window ask again. `EachSpec(link, Add)` is optional and
 calls `Add(specName, percent)` for each spec it is an upgrade for. `wait` is how
 many seconds it needs before it is worth asking again, for an addon that spreads
 its work over the frames.
+
+**Best in slot**: `GetPlace(itemID, spec, class)` gives the item's place on the
+spec's list, a number, or a word for lists without places; and the name of that
+list. `nil` when it is on none. `spec.english` and `class` ("PALADIN") are the same
+in every language. `minLevel` is the level its lists are of use from.
 
 **Favourites**: `IsFavourite(itemID)`.
 

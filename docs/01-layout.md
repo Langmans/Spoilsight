@@ -22,6 +22,7 @@ Core\Core.xml     the core, in this order:
   Quests.lua      items that start a quest, or that a quest needs
   Favourites.lua  other addons' favourites
   Upgrades.lua    whether an item is an upgrade, as another addon says
+  Bis.lua         an item's place on a best-in-slot list, as another addon has it
   Prices.lua      what an item sells for
   Run.lua         the dungeon run: its bosses, the dead ones, the current one
   Drops.lua       what the bosses of this run dropped
@@ -35,6 +36,7 @@ Data\             generated: StartQuests.lua, which item starts which quest
 Quests\           quest adapters, a file per addon, and one for the own data
 Sources\          loot and rate adapters, a file per addon
 Upgrades\         upgrade adapters, a file per addon
+Bis\              best-in-slot adapters, a file per addon
 Wishlists\        favourite adapters, a file per addon
 Prices\           price adapters, a file per addon
 Talents\          the specs of the others in the group, a file per way to learn them

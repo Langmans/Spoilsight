@@ -149,7 +149,7 @@ local function DrawItem(row, item, run)
     local winner = hasDropped and Addon.GetWinner(run, current, item.itemID)
     if group == OWNED then detail = Addon.IsLearned(item.itemID) and ITEM_SPELL_KNOWN or L.OWNED end
     local gain = DrawArrow(row.upgrade, item.itemID)
-    row.detail:SetText(winner or detail .. gain .. Addon.OriginLabel(item))
+    row.detail:SetText(winner or detail .. gain .. Addon:BisLabel(item.itemID, gain) .. Addon.OriginLabel(item))
     row.tick:SetShown(hasDropped)
     row:SetAlpha(hasDropped and 1 or drops and FADED or fitAlpha[group] or 1)
 end
@@ -257,6 +257,7 @@ local function OnRowEnter(row)
         local specs = Addon:GetUpgradeSpecs(item.itemID)
         GameTooltip:AddLine(specs and L.UPGRADE_FOR:format(says, specs) or L.UPGRADE:format(says), 0.1, 1, 0.1)
     end
+    Addon:AddBisLines(item.itemID)
     local others = Addon:GetGroupIcons(item.itemID)
     if others then GameTooltip:AddLine(L.FOR_GROUP:format(others), 1, 1, 1) end
     for _, roll in ipairs(Addon.GetRolls(run, run.current, item.itemID)) do

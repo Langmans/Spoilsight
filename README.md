@@ -32,6 +32,10 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   one; without any of them there is no arrow. When that addon gives a percentage, the gain for the
   spec you play stands in green behind the item's type ("Retribution +75%"). The percentage on the
   right is the drop chance.
+- On Forever, an item on a best-in-slot list for your spec says so in gold ("#2 BiS Retribution"),
+  with an addon that has such lists. The tooltip says which list, for each of your specs.
+  ForeverMyBIS has one for every level; the others are for level 60 and show from level 55.
+  **Best in slot** on the Class and specs page picks which one, or none.
 - With more than one spec, the tooltip and the line beside a roll say which one an item is for, and
   how much better it is when the upgrade addon tells ("Upgrade: Protection +5%").
 - When an item comes up for need or greed, a line beside the roll window says what it is to you:
@@ -123,6 +127,11 @@ the first you have, in the order we think is best for that client:
 | [Pawn](https://www.curseforge.com/wow/addons/pawn) | 5 | 1 | yes |
 | [Blackthornes Equipment](https://www.curseforge.com/wow/addons/blackthornes-equipment) | 6 | | yes |
 | [GearMatic](https://www.curseforge.com/wow/addons/gearmatic), also for its favourites | 7 | 2 | |
+
+One of these has best-in-slot lists for Forever, in the order of **Automatic**:
+[ForeverMyBIS](https://www.curseforge.com/wow/addons/forevermybis-fmb),
+[BiS-Tooltip](https://www.curseforge.com/wow/addons/bis-tooltip) or
+[Loon Best In Slot](https://github.com/lgallucci/LoonBestInSlot).
 
 One of these knows auction prices and disenchant values, the first one for **Automatic**:
 [Auctionator](https://www.curseforge.com/wow/addons/auctionator), which needs a scan now and then,

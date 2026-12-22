@@ -12,6 +12,7 @@
     <Script file="Quests.lua"/>
     <Script file="Favourites.lua"/>
     <Script file="Upgrades.lua"/>
+    <Script file="Bis.lua"/>
     <Script file="Prices.lua"/>
     <Script file="Run.lua"/>
     <Script file="Drops.lua"/>

@@ -396,6 +396,7 @@ function Addon:FitOptions()
                 end,
             }),
             upgrades = Addon:UpgradeOption(),
+            bis = Addon:BisOption(),
         },
     }
 end

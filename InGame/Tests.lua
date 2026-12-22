@@ -131,6 +131,29 @@ function Tests:UpgradeCallsExist()
     if GearDelta then Exists(GearDelta.Model.CompareItem) end
 end
 
+---What the adapters in Bis\ read of the addons that are loaded, whose tables are no promised API.
+function Tests:BisListsAreThere()
+    if ForeverMyBis then
+        local head = ForeverMyBis.Loadout("paladin-holy", "alliance", 60).head --[[@as ForeverMyBisEntry]]
+        AreEqual("table", type(head.c))
+        Exists(ForeverMyBis.slots[1].key)
+        Exists(ForeverMyBis.GameId(2874))
+    end
+    if Bistooltip_items then
+        local items = Bistooltip_items --[[@as table<integer, BistooltipEntry[]>]]
+        for _, entries in pairs(items) do
+            AreEqual("string", type(entries[1].slots[1].ranks))
+            break
+        end
+        Exists((Bistooltip_phases --[[@as string[] ]])[1])
+    end
+    if LBIS then
+        local _, specs = next(LBIS.ItemsByIdAndSpec)
+        local _, entry = next(specs --[[@as table<string, LoonEntry>]])
+        AreEqual("string", type((entry --[[@as LoonEntry]]).Bis))
+    end
+end
+
 ---The roll windows the line is put beside (UI\RollHelp.lua): the game's own are there at login, and
 ---ElvUI's bars unless they are switched off.
 function Tests:RollWindowsExist()

@@ -1,0 +1,7 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- One file per addon with best-in-slot lists, in the order Automatic looks for one: first the
+         one with lists for every level, then the one with places, then the one without. -->
+    <Script file="ForeverMyBis.lua"/>
+    <Script file="BisTooltip.lua"/>
+    <Script file="Loon.lua"/>
+</Ui>

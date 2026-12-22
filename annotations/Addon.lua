@@ -21,6 +21,7 @@
 ---@field id integer the retail game's for that talent tree
 ---@field group integer its group in Forever's talent tree
 ---@field name string
+---@field english string its name in English
 ---@field icon number
 ---@field wants table<string, true> the stats that suit it
 ---@field shield? boolean it uses a shield
@@ -82,6 +83,7 @@
 ---@field grow string where the window grows, a value of Addon.growModes
 ---@field style string the key of the window's style, or "auto" (UI\Style.lua)
 ---@field upgrades string the key of the addon that says what an upgrade is, "auto" or "none" (Upgrades\)
+---@field bis string the key of the addon with the best-in-slot lists, "auto" or "none" (Bis\)
 
 ---The list of dungeons (UI\Dungeons.lua), and its top left corner once the player has moved it.
 ---@class AddonDungeonSettings
@@ -134,6 +136,74 @@
 ---@field wait? number the seconds after which it has time for more, for one that spreads its work
 ---@field IsUpgrade fun(link: string): boolean? nil when it cannot say yet
 ---@field EachSpec? fun(link: string, Add: fun(name: string?, percent: number?)) the specs an upgrade is for, with the gain in percent
+
+---An addon with best-in-slot lists (Bis\).
+---@class SpoilsightBisSource: SpoilsightAdapter
+---@field minLevel? integer the level its lists are of use from
+---@field GetPlace fun(itemID: integer, spec: SpoilsightSpec, class: string): (integer|string)?, string? the place on the list, or a word for it, and the list's name
+
+---A spec's places on ForeverMyBIS's lists, by item.
+---@class SpoilsightBisPlaces
+---@field made table? the addon's own list at the time
+---@field level integer the player's
+---@field ranks table<integer, integer>
+---@field lists table<integer, string>
+
+---The part of ForeverMyBIS that is used.
+---@class ForeverMyBis
+---@field meta ForeverMyBisMeta
+---@field state ForeverMyBisState
+---@field slots ForeverMyBisSlot[]
+---@field loadouts table<string, table>
+---@field Loadout fun(specID: string, faction: string, level: integer|string): table<string, ForeverMyBisEntry?>
+---@field GameId fun(id: integer): integer the game's ID, for a copy with a random suffix
+
+---@class ForeverMyBisMeta
+---@field minLevel integer
+---@field maxLevel integer
+
+---@class ForeverMyBisState
+---@field faction string
+---@field current table? the list in its window, a new table each time it is made
+
+---@class ForeverMyBisSlot
+---@field key string
+
+---@class ForeverMyBisEntry
+---@field p (integer|false)? the pick
+---@field c ForeverMyBisChoice[]?
+
+---@class ForeverMyBisChoice
+---@field [1] integer the item
+---@field [2] number its score
+
+---@type ForeverMyBis?
+ForeverMyBis = nil
+
+---@class BistooltipEntry
+---@field class_name string
+---@field spec_name string
+---@field slots BistooltipSlot[]
+
+---@class BistooltipSlot
+---@field ranks string
+
+---@type table<integer, BistooltipEntry[]>?
+Bistooltip_items = nil
+
+---@type string[]?
+Bistooltip_phases = nil
+
+---The part of Loon Best In Slot that is used.
+---@class LoonBestInSlot
+---@field L table<string, string>
+---@field ItemsByIdAndSpec table<integer, table<string, LoonEntry>>
+
+---@class LoonEntry
+---@field Bis string each list the item is on with its rank: "PreRaid Alt; Raid BIS"
+
+---@type LoonBestInSlot?
+LBIS = nil
 
 ---An addon that knows what items are worth (Prices\), in copper; nil or 0 for what it does not know.
 ---@class SpoilsightPriceSource: SpoilsightAdapter

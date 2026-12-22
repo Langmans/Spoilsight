@@ -83,6 +83,19 @@ player has or cannot use.
   `Addon:GetMainSpec()`, the tree most points of the talents in use are in, or else the
   first the addon names. The window asks it once, together with the arrow.
 
+## Best in slot
+
+`Core\Bis.lua`. `Addon:GetBis(itemID, spec)` asks one other addon for an item's place on
+its list for a spec.
+
+- The row has room for one: that of `Addon:GetMainSpec()`, or else of the first ticked spec
+  that has one. It leaves the spec's name out when the gain before it has it already.
+- The tooltip has a line per ticked spec, with which list it is and which addon says so.
+- An item on more lists counts for the first: before raids, then with them.
+- A druid's Feral has two lists in every addon, for damage and for tanking. The better
+  place of the two counts.
+- It changes nothing about how an item fits, and not whether the window opens by itself.
+
 ## Who else it is for
 
 `Core\Group.lua`, in an item's tooltip and beside a roll: the classes in the group that

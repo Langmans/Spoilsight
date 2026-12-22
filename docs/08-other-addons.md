@@ -68,6 +68,24 @@ have used up the frame.
 Left out: GearFinder Forever and Pro Item Forever keep all to themselves. LootOptimizer
 Forever judges a slot in the bags or the loot window, not a link.
 
+## Best in slot
+
+All for Forever, in the order of **Automatic**. None of them promises an API.
+
+| | Addon | Through | Why there |
+|---|---|---|---|
+| 1 | ForeverMyBIS | its global `ForeverMyBis`: `Loadout(specID, faction, level)` | a list for every level from 10, and at 60 one before raids and one with them |
+| 2 | BiS-Tooltip | the globals `Bistooltip_items` and `Bistooltip_phases` | places per list, for level 60 |
+| 3 | Loon Best In Slot | its global `LBIS`: `ItemsByIdAndSpec` | only best or alternative, for level 60; also the player's own lists |
+
+ForeverMyBIS makes a new table for each question, from data that it unpacks the first time.
+So the adapter reads a spec's list once and keeps the places by item, until the player's
+level changes or ForeverMyBIS makes its own list anew (`state.current`).
+
+Left out: SpecBisTooltip (also for Era) and F1 Forever keep their lists to themselves.
+AtlasBIStooltips, part of AtlasLoot Forever, has a list per spec in the global `sliccNote` and
+could get an adapter.
+
 ## Favourites
 
 | Addon | Clients | Through |

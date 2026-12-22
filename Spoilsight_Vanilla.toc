@@ -17,6 +17,7 @@ Data\StartQuests.lua
 Quests\Quests.xml
 Sources\Sources.xml
 Upgrades\Upgrades.xml
+Bis\Bis.xml
 Wishlists\Wishlists.xml
 Prices\Prices.xml
 UI\Portrait.lua

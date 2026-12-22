@@ -149,6 +149,10 @@ function NewClient(opts)
         local index = unit:match("^party(%d)$") or unit:match("^raid(%d+)$")
         return index and (client.group[tonumber(index)] or {})
     end
+    function UnitGroupRolesAssigned(unit)
+        local other = member(unit)
+        return other and other.role or "NONE"
+    end
     -- The second part of a member's name: the surname on Forever, the realm on Era.
     function UnitName(unit)
         local other = unit and member(unit)
@@ -693,7 +697,20 @@ function NewClient(opts)
             if not item then return end
             local link = type(idOrLink) == "string" and idOrLink or "[" .. item[1] .. "]"
             local price, bindType = item[8] or 0, item[9] or 0
-            return item[1], link, 3, 20, 15, item[2], item[3], 1, item[4], 134440, price, item[5], item[6], bindType
+            return item[1],
+                link,
+                item[10] or 3,
+                20,
+                15,
+                item[2],
+                item[3],
+                1,
+                item[4],
+                134440,
+                price,
+                item[5],
+                item[6],
+                bindType
         end,
         -- Known without asking the server, so also for an item that is not loaded.
         GetItemInfoInstant = function(idOrLink)

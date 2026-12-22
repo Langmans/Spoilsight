@@ -8,13 +8,23 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
-local SIZE, GAP, MARGIN = 20, 8, 8
+local SIZE, GAP, MARGIN = 20, 10, 8
+local SPEC_SIZE = 12
+local SPEC_CROP = 0.08 -- the border of an icon
 local MOST = 10 -- portraits at a window
 local UP = 5 -- they are above the middle, so the name fits below
 local CROP = 0.15 -- of the round portrait, for a square one
 
 ---Whose portraits show, a value of the option.
 local modes = { auto = "auto", all = "all", odd = "odd", none = "none" }
+
+---What UnitGroupRolesAssigned says -> the game's icon; none for who has no role.
+---@type table<string, string>
+local roles = {
+    TANK = "ui-lfg-roleicon-tank-micro",
+    HEALER = "ui-lfg-roleicon-healer-micro",
+    DAMAGER = "ui-lfg-roleicon-dps-micro",
+}
 
 ---@type table<Frame, SpoilsightFaceRow>
 local rows = {}
@@ -42,11 +52,20 @@ local function ClassColor(class)
     return color.r, color.g, color.b
 end
 
+---@param choice SpoilsightRollChoice
+---@return SpoilsightSpec?
+local function SpecOf(choice)
+    if choice.isSelf then return Addon:GetMainSpec() end
+    return choice.unit and Addon.GetMemberSpec(choice.unit)
+end
+
 ---@param badge SpoilsightRollBadge
 local function ShowTooltip(badge)
     local choice = badge.shown --[[@as SpoilsightRollChoice]]
     GameTooltip:SetOwner(badge, "ANCHOR_RIGHT")
     GameTooltip:AddLine(choice.name, ClassColor(choice.class))
+    local spec = SpecOf(choice)
+    if spec then GameTooltip:AddLine(spec.name, 1, 1, 1) end
     if choice.reason then GameTooltip:AddLine(choice.reason, 1, 0.5, 0.25, true) end
     GameTooltip:Show()
 end
@@ -74,6 +93,9 @@ local function FaceAt(row, index, side)
     local face = row.faces[index]
     if not face then
         face = Addon.CreateRollBadge(row, SIZE)
+        face.spec = face:CreateTexture(nil, "OVERLAY")
+        face.spec:SetSize(SPEC_SIZE, SPEC_SIZE)
+        face.spec:SetPoint("CENTER", face, "TOPLEFT", 2, -2)
         local x = MARGIN + (index - 1) * (SIZE + GAP)
         face:SetPoint(side == "LEFT" and "RIGHT" or "LEFT", row, "CENTER", side == "LEFT" and -x or x, UP)
         face:EnableMouse(true)
@@ -82,6 +104,27 @@ local function FaceAt(row, index, side)
         row.faces[index] = face
     end
     return face
+end
+
+---Shows the icon of somebody's spec, or that of their role while the spec is not known.
+---@param texture Texture
+---@param choice SpoilsightRollChoice
+local function DrawSpec(texture, choice)
+    local spec = SpecOf(choice)
+    ---@type string?
+    local atlas
+    if not spec and choice.unit then
+        local role = UnitGroupRolesAssigned(choice.unit)
+        ---@diagnostic disable-next-line: secret-table-key
+        if not Addon.IsSecret(role) then atlas = roles[role] end
+    end
+    if spec then
+        texture:SetTexture(spec.icon)
+        texture:SetTexCoord(SPEC_CROP, 1 - SPEC_CROP, SPEC_CROP, 1 - SPEC_CROP)
+    elseif atlas then
+        texture:SetAtlas(atlas)
+    end
+    texture:SetShown(spec ~= nil or atlas ~= nil)
 end
 
 ---@param face SpoilsightRollBadge
@@ -95,6 +138,7 @@ local function DrawFace(face, choice)
         face.icon:SetAtlas("classicon-" .. choice.class:lower())
     end
     face.border:SetColorTexture(ClassColor(choice.class))
+    DrawSpec(face.spec, choice)
     Addon.DrawRollBadge(face, choice, ShortName(choice.name))
 end
 

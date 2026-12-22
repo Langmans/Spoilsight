@@ -134,6 +134,9 @@ around it for the winner (gold) or an odd need (red or orange,
 the initials, or the first three letters of a name without a surname.
 
 - They sit between the window and the line, which moves aside for them.
+- Top left is the icon of their spec, or of the role they have in the group while the spec is not
+  known; nothing without either. The game only gives the spec icons of the player's class and of
+  who was inspected, so `Core\Specs.lua` has those of its `TalentTab` data for the rest.
 - Automatic shows everybody who chose at the game's window, and only the odd needs at the
   bars of ElvUI and EllesmereUI, which show the numbers themselves.
 - Forever's history does not say which roll of the window it is, so there it goes by the item.

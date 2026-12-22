@@ -26,13 +26,14 @@
 ---@field wants table<string, true> the stats that suit it
 ---@field shield? boolean it uses a shield
 
----Spec ID, its group in Forever's talent tree, the kind of spec, whether it uses a shield, and its English name.
+---Spec ID, its group in Forever's talent tree, the kind of spec, whether it uses a shield, its English name, and its icon.
 ---@class SpoilsightSpecData
 ---@field [1] integer
 ---@field [2] integer
 ---@field [3] string
 ---@field [4] boolean
 ---@field [5] string
+---@field [6] integer
 
 ---C_Traits.GetGroupDisplayInfoByTreeID's: a group of Forever's talent tree, which is a tree to the player.
 ---@class SpoilsightTalentGroup
@@ -407,6 +408,7 @@ Polestar = nil
 ---@field choice Texture
 ---@field text FontString
 ---@field fade AnimationGroup only at a group frame
+---@field spec Texture the spec or the role, only at a roll window
 ---@field shown? SpoilsightRollChoice only at a roll window
 
 ---@class SpoilsightColor

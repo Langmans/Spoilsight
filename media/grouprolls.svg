@@ -24,6 +24,9 @@
     <g id="greed"><circle r="6" fill="#e2b33c" stroke="#7a5a12"/><circle r="3" fill="none" stroke="#7a5a12"/></g>
     <g id="pass"><circle r="6" fill="#2a1414" stroke="#c33"/><path d="M-3-3l6 6M3-3l-6 6" stroke="#ff4d4d" stroke-width="2"/></g>
     <g id="wait"><circle r="6" fill="#2a2a30" stroke="#ffd100"/><text y="4" text-anchor="middle" font-size="10" font-weight="bold" fill="#ffd100">?</text></g>
+    <g id="holy"><rect x="-6" y="-6" width="12" height="12" fill="#6b5414" stroke="#000"/><path d="M0-4v8M-3-1h6" stroke="#ffe680" stroke-width="2"/></g>
+    <g id="arms"><rect x="-6" y="-6" width="12" height="12" fill="#4a1d14" stroke="#000"/><path d="M-3 3l6-6M-3 0l3 3" stroke="#e0d8d0" stroke-width="1.500"/></g>
+    <g id="dps"><circle r="6" fill="#7a2020" stroke="#d9b45a"/><path d="M-2.500 2.500l5-5" stroke="#fff" stroke-width="1.500"/></g>
     <rect id="one" class="item" width="26" height="26"/>
     <rect id="two" class="item second" width="26" height="26"/>
     <rect id="gold" x="-4" y="-4" width="34" height="34" fill="#ffd100"/>
@@ -56,20 +59,20 @@
     <rect class="game" width="250" height="60" rx="6"/><rect class="icon" x="10" y="9" width="34" height="34"/><rect class="time" x="10" y="49" width="150" height="5"/>
     <text class="rare" x="52" y="31">Cruel Barb</text>
   </g>
-  <g transform="translate(662 80)"><rect class="face" width="20" height="20" stroke="#c69b6d"/><use href="#head"/><use href="#need" x="19" y="1"/><text class="below" x="10" y="33">CS</text></g>
-  <g transform="translate(634 80)"><rect class="face" width="20" height="20" stroke="#f48cba"/><use href="#head"/><use href="#greed" x="19" y="1"/><text class="below" x="10" y="33">BV</text></g>
-  <g transform="translate(606 80)"><rect x="-4" y="-4" width="28" height="28" fill="#ff1a1a"/><rect class="face" width="20" height="20" stroke="#ffffff"/><use href="#head"/><use href="#need" x="19" y="1"/><text class="below" x="10" y="35">FM</text></g>
-  <text class="up left" x="594" y="98">Upgrade</text><text class="value left" x="594" y="113">Vendor 28s 14c</text>
+  <g transform="translate(662 80)"><rect class="face" width="20" height="20" stroke="#c69b6d"/><use href="#head"/><use href="#arms" x="1" y="1"/><use href="#need" x="19" y="1"/><text class="below" x="10" y="33">CS</text></g>
+  <g transform="translate(632 80)"><rect class="face" width="20" height="20" stroke="#f48cba"/><use href="#head"/><use href="#holy" x="1" y="1"/><use href="#greed" x="19" y="1"/><text class="below" x="10" y="33">BV</text></g>
+  <g transform="translate(602 80)"><rect x="-4" y="-4" width="28" height="28" fill="#ff1a1a"/><rect class="face" width="20" height="20" stroke="#ffffff"/><use href="#head"/><use href="#dps" x="1" y="1"/><use href="#need" x="19" y="1"/><text class="below" x="10" y="35">FM</text></g>
+  <text class="up left" x="586" y="98">Upgrade</text><text class="value left" x="586" y="113">Vendor 28s 14c</text>
 
   <text class="note" x="470" y="166">ElvUI and EllesmereUI count the choices themselves: only an odd need</text>
   <g transform="translate(470 178)">
     <rect class="icon" width="30" height="30"/><rect class="elv" x="33" width="240" height="30"/><rect class="time" x="33" y="22" width="160" height="8"/>
     <text class="rare" x="40" y="16">Cruel Barb</text>
   </g>
-  <g transform="translate(755 178)"><rect x="-4" y="-4" width="28" height="28" fill="#ff1a1a"/><rect class="face" width="20" height="20" stroke="#ffffff"/><use href="#head"/><use href="#need" x="19" y="1"/><text class="below" x="10" y="35">FM</text></g>
+  <g transform="translate(755 178)"><rect x="-4" y="-4" width="28" height="28" fill="#ff1a1a"/><rect class="face" width="20" height="20" stroke="#ffffff"/><use href="#head"/><use href="#dps" x="1" y="1"/><use href="#need" x="19" y="1"/><text class="below" x="10" y="35">FM</text></g>
   <text class="up" x="792" y="194">Upgrade</text><text class="value" x="792" y="208">Vendor 28s 14c</text>
 
-  <rect x="470" y="238" width="14" height="14" fill="#ff1a1a"/><text class="note" x="492" y="250">their class cannot use it, with a sound of your choice</text>
+  <rect x="470" y="238" width="14" height="14" fill="#ff1a1a"/><text class="note" x="492" y="250">of no use to their class, with a sound of your choice</text>
   <rect x="470" y="260" width="14" height="14" fill="#ff8c1a"/><text class="note" x="492" y="272">it does not seem to suit them; there can be a good reason</text>
-  <text class="note" x="470" y="296">Point at a portrait for the name and the reason. Names are made up.</text>
+  <text class="note" x="470" y="296">Top left: the spec, or the role. Point at a portrait for the reason.</text>
 </svg>

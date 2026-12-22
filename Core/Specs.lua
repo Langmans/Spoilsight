@@ -8,8 +8,6 @@ local _, ns = ...
 ---@type Addon
 local Addon = ns
 
-local UNKNOWN_ICON = 134400 -- the question mark
-
 ---The stats a kind of spec wants, as C_Item.GetItemStats names them.
 ---@type table<string, table<string, true>>
 local wants = {
@@ -61,53 +59,54 @@ for _, stats in pairs(wants) do
 end
 
 ---Per class its specs in the order of the talent trees: the spec ID of the retail game, Forever's
----group in the talent tree, what it wants, whether it uses a shield, and its English name.
+---group in the talent tree, what it wants, whether it uses a shield, its English name, and its icon
+---in the game's TalentTab data.
 ---@type table<string, SpoilsightSpecData[]>
 local classSpecs = {
     WARRIOR = {
-        { 71, 11650, "melee", false, "Arms" },
-        { 72, 11657, "melee", false, "Fury" },
-        { 73, 11670, "tank", true, "Protection" },
+        { 71, 11650, "melee", false, "Arms", 132292 },
+        { 72, 11657, "melee", false, "Fury", 132347 },
+        { 73, 11670, "tank", true, "Protection", 134952 },
     },
     PALADIN = {
-        { 65, 11486, "healer", true, "Holy" },
-        { 66, 11541, "tank", true, "Protection" },
-        { 70, 11559, "melee", false, "Retribution" },
+        { 65, 11486, "healer", true, "Holy", 135920 },
+        { 66, 11541, "tank", true, "Protection", 135893 },
+        { 70, 11559, "melee", false, "Retribution", 135873 },
     },
     HUNTER = {
-        { 253, 11372, "ranged", false, "Beast Mastery" },
-        { 254, 11371, "ranged", false, "Marksmanship" },
-        { 255, 11370, "ranged", false, "Survival" },
+        { 253, 11372, "ranged", false, "Beast Mastery", 132164 },
+        { 254, 11371, "ranged", false, "Marksmanship", 132222 },
+        { 255, 11370, "ranged", false, "Survival", 132215 },
     },
     ROGUE = {
-        { 259, 11580, "agile", false, "Assassination" },
-        { 260, 11573, "agile", false, "Combat" },
-        { 261, 11572, "agile", false, "Subtlety" },
+        { 259, 11580, "agile", false, "Assassination", 132292 },
+        { 260, 11573, "agile", false, "Combat", 132090 },
+        { 261, 11572, "agile", false, "Subtlety", 132320 },
     },
     PRIEST = {
-        { 256, 11608, "healer", false, "Discipline" },
-        { 257, 11615, "healer", false, "Holy" },
-        { 258, 11622, "caster", false, "Shadow" },
+        { 256, 11608, "healer", false, "Discipline", 135987 },
+        { 257, 11615, "healer", false, "Holy", 237542 },
+        { 258, 11622, "caster", false, "Shadow", 136207 },
     },
     SHAMAN = {
-        { 262, 11326, "caster", true, "Elemental" },
-        { 263, 11363, "melee", false, "Enhancement" },
-        { 264, 11362, "healer", true, "Restoration" },
+        { 262, 11326, "caster", true, "Elemental", 136048 },
+        { 263, 11363, "melee", false, "Enhancement", 136051 },
+        { 264, 11362, "healer", true, "Restoration", 136052 },
     },
     MAGE = {
-        { 62, 11582, "caster", false, "Arcane" },
-        { 63, 11594, "caster", false, "Fire" },
-        { 64, 11601, "caster", false, "Frost" },
+        { 62, 11582, "caster", false, "Arcane", 135932 },
+        { 63, 11594, "caster", false, "Fire", 135810 },
+        { 64, 11601, "caster", false, "Frost", 135846 },
     },
     WARLOCK = {
-        { 265, 11629, "caster", false, "Affliction" },
-        { 266, 11636, "caster", false, "Demonology" },
-        { 267, 11637, "caster", false, "Destruction" },
+        { 265, 11629, "caster", false, "Affliction", 136145 },
+        { 266, 11636, "caster", false, "Demonology", 136172 },
+        { 267, 11637, "caster", false, "Destruction", 136186 },
     },
     DRUID = {
-        { 102, 11328, "caster", false, "Balance" },
-        { 103, 11347, "melee", false, "Feral" },
-        { 105, 11340, "healer", false, "Restoration" },
+        { 102, 11328, "caster", false, "Balance", 136096 },
+        { 103, 11347, "melee", false, "Feral", 132276 },
+        { 105, 11340, "healer", false, "Restoration", 136041 },
     },
 }
 
@@ -125,7 +124,7 @@ local function MakeSpec(data, name, icon)
         group = data[2],
         name = name,
         english = data[5],
-        icon = icon or UNKNOWN_ICON,
+        icon = icon or data[6],
         wants = wants[data[3]],
         shield = data[4],
     }
@@ -272,6 +271,22 @@ function Addon.GetSpecByGroup(groupID)
         end
     end
     return nil
+end
+
+---The specs of each class with their English names, made when first asked for.
+---@type table<string, SpoilsightSpec[]>
+local ofClass = {}
+
+---@param class string
+---@return SpoilsightSpec[] specs none for a class that is not known
+function Addon.GetClassSpecs(class)
+    if not ofClass[class] then
+        ofClass[class] = {}
+        for index, data in ipairs(classSpecs[class] or {}) do
+            ofClass[class][index] = MakeSpec(data, data[5])
+        end
+    end
+    return ofClass[class]
 end
 
 ---The spec of the player who was inspected last.

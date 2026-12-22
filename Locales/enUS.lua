@@ -78,7 +78,7 @@ L.ROLL_NO = "You cannot use this"
 
 L.GROUP_ROLLS = "Group rolls"
 L.GROUP_ROLLS_DESC =
-    "What the others in your group choose when an item is rolled for. Red: a need on what their class cannot use. Orange: it does not seem to suit them, but there can be a good reason."
+    "What the others in your group choose when an item is rolled for. Red: a need on what is of no use to their class. Orange: it does not seem to suit them, but there can be a good reason."
 L.GROUP_FRAMES = "At the group frames"
 L.GROUP_FRAMES_DESC =
     "Each item beside the frame of every member, with what they chose, and the winner in gold. Not in a raid, and not when you have NeedOrGreed, which does the same."
@@ -96,10 +96,12 @@ L.ROLL_FACES_ALL = "Everybody who chose"
 L.ROLL_FACES_NONE = "Nobody"
 L.NINJA_SOUND = "Sound for a ninja"
 L.NINJA_SOUND_DESC =
-    "Plays once for an item when somebody needs what their class cannot use. The list has the sounds that your addons share; choosing one plays it."
+    "Plays once for an item when somebody needs what is of no use to their class. The list has the sounds that your addons share; choosing one plays it."
 L.NEED_CANNOT = "Their class cannot use this."
 L.NEED_ARMOR = "It is lighter armor than their class wears."
 L.NEED_SPEC = "Its stats do not suit %s."
+L.NEED_NO_SPEC = "Its stats do not suit any spec of their class."
+L.NEED_SALE = "Its stats do not suit any spec of their class, and it can be sold."
 L.NEED_OFFSPEC = "It is for their other spec."
 
 L.FIT = "Class and specs"

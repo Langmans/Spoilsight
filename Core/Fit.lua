@@ -131,6 +131,19 @@ function Addon.IsForSpec(itemID, ownLink, spec)
     return Addon.Suits(spec, GetStats(link) or {}, classID == ARMOR and subclassID == SHIELD)
 end
 
+---Whether gear suits any spec of a class by its stats.
+---@param itemID integer
+---@param link string?
+---@param class string
+---@return boolean
+function Addon.IsForAnySpec(itemID, link, class)
+    local specs = Addon.GetClassSpecs(class)
+    for _, spec in ipairs(specs) do
+        if Addon.IsForSpec(itemID, link, spec) then return true end
+    end
+    return #specs == 0
+end
+
 ---@param name string
 ---@return fun(): boolean
 local function HasLibrary(name)

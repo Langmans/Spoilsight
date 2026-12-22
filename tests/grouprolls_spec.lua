@@ -464,6 +464,46 @@ describe("the portraits at the roll window", function()
         assert.are.equal("pass TS", (facesAt(client, window)))
     end)
 
+    it("have the spec's icon, or that of the role while the spec is not known", function()
+        local client = newClient()
+        local window = rollWindow(client, GAME, CHOKER)
+        client.group[1].role = "TANK"
+        drop(client, 1, CHOKER, { { GREED }, { PASS } })
+        local _, badges = facesAt(client, window)
+        assert.are.equal("ui-lfg-roleicon-tank-micro", badges[1].spec.atlas)
+        assert.is_true(badges[1].spec:IsShown())
+        assert.is_false(badges[2].spec:IsShown())
+        -- Shadow, of another class than the player's: the game does not give its icon.
+        client.Addon.GetMemberSpec = function(unit)
+            return unit == "party2" and client.Addon.GetSpecByGroup(11622) or nil
+        end
+        drop(client, 1, CHOKER, { { GREED }, { PASS } })
+        _, badges = facesAt(client, window)
+        assert.are.equal(136207, badges[2].spec.texture)
+        assert.is_true(badges[2].spec:IsShown())
+        local lines = {}
+        function GameTooltip.AddLine(_, text)
+            lines[#lines + 1] = text
+        end
+        badges[2].scripts.OnEnter(badges[2])
+        assert.are.same({ "Lumina Vale", "Shadow" }, lines)
+    end)
+
+    it("have no icon for a role the game hides, or of who left", function()
+        local client = newClient()
+        local window = rollWindow(client, GAME, CHOKER)
+        client.group[1].role = SECRET
+        drop(client, 1, CHOKER, { { GREED } })
+        local _, badges = facesAt(client, window)
+        assert.is_false(badges[1].spec:IsShown())
+        client.group[1].role = "HEALER"
+        client:fire("GROUP_ROSTER_UPDATE"):advance(0.1)
+        assert.is_true(badges[1].spec:IsShown())
+        client.group = {}
+        client:fire("GROUP_ROSTER_UPDATE"):advance(0.1)
+        assert.is_false(badges[1].spec:IsShown())
+    end)
+
     it("say who it is and why it is odd", function()
         local client = newClient()
         local window = rollWindow(client, GAME, CHEST)
@@ -540,11 +580,38 @@ describe("a need", function()
             return true
         end
         assert.is_nil((judge(BRACERS, "PALADIN", "party1")))
-        client.Addon.IsForSpec = function()
-            return false
+        -- Not for theirs, but for another spec of the class.
+        client.Addon.IsForSpec = function(_, _, spec)
+            return spec.id ~= nil
         end
         assert.are.equal("ninja", (judge(BRACERS, "PALADIN", "party1")))
         assert.are.same({ "doubtful", "Its stats do not suit Holy." }, { judge(BRACERS, "PRIEST", "party2") })
+    end)
+
+    it("is a ninja's for a rare item that can be sold and suits none of the class's specs", function()
+        local L = client.Addon.L
+        local RING, SPIRIT, STRENGTH = 9001, { ITEM_MOD_SPIRIT_SHORT = 5 }, { ITEM_MOD_STRENGTH_SHORT = 5 }
+        local ON_PICKUP, ON_EQUIP, UNCOMMON, RARE = 1, 2, 2, 3
+        local function ring(stats, bind, quality)
+            client.items[RING] = { "Ring", "Armor", "Misc", "INVTYPE_FINGER", 4, 0, stats, 100, bind, quality }
+        end
+        ring(SPIRIT, ON_EQUIP, RARE)
+        assert.are.same({ "ninja", L.NEED_SALE }, { judge(RING, "WARRIOR", "party1") })
+        assert.are.same({ "ninja", L.NEED_SALE }, { judge(RING, "WARRIOR") })
+        assert.is_nil((judge(RING, "PRIEST", "party2")))
+        assert.is_nil((judge(RING, "PALADIN")))
+        assert.is_nil((judge(RING, "DEATHKNIGHT")))
+        ring(SPIRIT, ON_PICKUP, RARE)
+        assert.are.same({ "doubtful", L.NEED_NO_SPEC }, { judge(RING, "WARRIOR") })
+        ring(SPIRIT, ON_EQUIP, UNCOMMON)
+        assert.are.same({ "doubtful", L.NEED_NO_SPEC }, { judge(RING, "WARRIOR") })
+        ring(STRENGTH, ON_EQUIP, RARE)
+        assert.are.equal("ninja", (judge(RING, "MAGE")))
+        -- Strength is attack power to a rogue as well.
+        assert.is_nil((judge(RING, "ROGUE")))
+        -- Lighter armour that no spec wants, without knowing which one they are.
+        client.items[RING] = { "Robe", "Armor", "Cloth", "INVTYPE_ROBE", 4, 1, SPIRIT, 100, ON_PICKUP, RARE }
+        assert.are.same({ "ninja", L.NEED_ARMOR }, { judge(RING, "WARRIOR") })
     end)
 
     it("is doubtful when the game says it is for the other spec", function()

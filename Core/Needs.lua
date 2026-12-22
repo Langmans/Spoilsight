@@ -13,6 +13,8 @@ Addon.needs = { ninja = "ninja", doubtful = "doubtful" }
 local needs = Addon.needs
 
 local WEAPON, ARMOR = 2, 4 -- item classes
+local ON_EQUIP = 2 -- how it binds
+local RARE = 3 -- quality
 local SOUND, SILENT, DEFAULT = "sound", "None", "That would be stealing! (female human)"
 
 ---What a character says at loot that is not theirs: the files <Race><Gender>_err_lootdidntkill06.
@@ -45,6 +47,25 @@ if not Addon.isEra then
     media:Register(SOUND, "I want a sample (Salramm)", 559555) -- CS_Salramm_StealFlesh01
 end
 
+---Whether an item has stats for one of a class's specs. No rogue looks for strength, but it is attack
+---power to them too.
+---@param itemID integer
+---@param link string
+---@param class string
+---@return boolean
+local function HasUse(itemID, link, class)
+    if Addon.IsForAnySpec(itemID, link, class) then return true end
+    return class == "ROGUE" and Addon.IsForAnySpec(itemID, link, "WARRIOR")
+end
+
+---Whether an item is worth selling to others: rare or better, and it binds when equipped.
+---@param link string
+---@return boolean
+local function IsForSale(link)
+    local _, _, quality, _, _, _, _, _, _, _, _, _, _, bindType = C_Item.GetItemInfo(link)
+    return bindType == ON_EQUIP and quality >= RARE
+end
+
 ---@param itemID integer
 ---@param link string
 ---@param choice SpoilsightRollChoice a need of somebody
@@ -56,6 +77,11 @@ function Addon.JudgeNeed(itemID, link, choice)
     local unit = choice.unit
     local kind = Addon.GetKind(itemID, choice.class, Addon.GetMemberLevel(unit))
     if kind == nil then return needs.ninja, L.NEED_CANNOT end
+    if not HasUse(itemID, link, choice.class) then
+        if IsForSale(link) then return needs.ninja, L.NEED_SALE end
+        if kind == false then return needs.ninja, L.NEED_ARMOR end
+        return needs.doubtful, L.NEED_NO_SPEC
+    end
     local spec = unit and Addon.GetMemberSpec(unit)
     if spec and not Addon.IsForSpec(itemID, link, spec) then
         if kind == false then return needs.ninja, L.NEED_ARMOR end

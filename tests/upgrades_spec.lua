@@ -18,6 +18,7 @@ local GLOBALS = {
     "BlackthornesEquipment",
     "GearMatic",
     "GearDelta",
+    "ForeverMyBis",
 }
 
 ---@return table
@@ -364,6 +365,106 @@ describe("the upgrade arrow", function()
         assert.is_nil(tooltipOf(CHOKER):find("+4%", 1, true))
     end)
 
+    describe("from ForeverMyBIS", function()
+        ---ForeverMyBIS with what it says of the choker per spec.
+        ---@param answers table<string, table>
+        ---@param specs table<string, table>?
+        ---@return table fmb
+        local function foreverMyBis(answers, specs)
+            local fmb = {
+                asked = 0,
+                state = { current = {} },
+                specs = specs or { ["paladin-holy"] = {}, ["paladin-retribution"] = {} },
+                INVTYPE_SLOTS = { INVTYPE_NECK = { "neck" } },
+                UpgradeVerdict = function(answer, red)
+                    return not red and answer.delta > 0
+                end,
+            }
+            fmb.Compare = function(link, specID)
+                assert(link == CHOKER_LINK)
+                fmb.asked = fmb.asked + 1
+                return answers[specID]
+            end
+            _G.ForeverMyBis = fmb
+            return fmb
+        end
+
+        ---A paladin with most talents in Retribution, both specs ticked.
+        ---@param client table
+        local function dualSpec(client)
+            client.specs = { { 11486, "Holy" }, { 11559, "Retribution" } }
+            client.talentTabs, client.talentPoints = { "Holy", "Retribution" }, { 5, 30 }
+            client.activeSpecs = { 2, 1 }
+            client.Addon:SetSpecOn(65, true)
+            client.Addon:SetSpecOn(70, true)
+        end
+
+        it("names each ticked spec with its gain", function()
+            local answers = {
+                ["paladin-holy"] = { delta = 2, pct = 8 },
+                ["paladin-retribution"] = { delta = 9, pct = 75 },
+            }
+            local fmb = foreverMyBis(answers)
+            local client = inDungeon()
+            dualSpec(client)
+            local Addon = client.Addon
+            assert.is_true(Addon:GetUpgrade(CHOKER))
+            assert.are.equal("Holy +8%, Retribution +75%", Addon:GetUpgradeSpecs(CHOKER))
+            assert.are.equal("Retribution +75%", Addon:GetUpgradeGain(CHOKER))
+
+            -- Asked once for all that is drawn in one frame.
+            client:advance(1)
+            fmb.asked = 0
+            Addon:GetUpgrade(CHOKER)
+            Addon:GetUpgradeSpecs(CHOKER)
+            Addon:GetUpgradeGain(CHOKER)
+            assert.are.equal(2, fmb.asked)
+
+            Addon:SetSpecOn(70, false)
+            assert.are.equal("Holy +8%", Addon:GetUpgradeSpecs(CHOKER))
+            assert.are.same({}, client.errors)
+        end)
+
+        it("is no upgrade when it is worse, or the player cannot wear it yet", function()
+            local answers = { ["paladin-holy"] = { delta = -2, pct = -8 } }
+            foreverMyBis(answers)
+            local client = inDungeon()
+            dualSpec(client)
+            assert.is_false(client.Addon:GetUpgrade(CHOKER))
+            client:advance(1)
+            answers["paladin-holy"] = { delta = 2, pct = 8, red = true }
+            assert.is_false(client.Addon:GetUpgrade(CHOKER))
+            assert.is_nil(client.Addon:GetUpgradeSpecs(CHOKER))
+        end)
+
+        it("cannot say yet while it, or the item, still loads", function()
+            local fmb = foreverMyBis({})
+            local client = inDungeon()
+            dualSpec(client)
+            assert.is_nil(client.Addon:GetUpgrade(CHOKER))
+            fmb.INVTYPE_SLOTS = {}
+            assert.is_false(client.Addon:GetUpgrade(CHOKER))
+            fmb.state.current = nil
+            assert.is_nil(client.Addon:GetUpgrade(CHOKER))
+        end)
+
+        it("counts a feral druid's two lists as one spec", function()
+            foreverMyBis(
+                { ["druid-feral"] = { delta = 1, pct = 4 }, ["druid-feral-tank"] = { delta = 3, pct = 12 } },
+                { ["druid-feral"] = {}, ["druid-feral-tank"] = {} }
+            )
+            local client = inDungeon(nil, { class = "DRUID" })
+            client.Addon.GetSpecs = function()
+                return { { id = 103, name = "Wildheit", english = "Feral" } }
+            end
+            client.Addon.IsSpecOn = function()
+                return true
+            end
+            assert.is_true(client.Addon:GetUpgrade(CHOKER))
+            assert.are.equal("Wildheit +12%", client.Addon:GetUpgradeSpecs(CHOKER))
+        end)
+    end)
+
     it("comes from Cheap Upgrades, for each spec the player follows", function()
         local watched = {
             { info = { state = "worse", specName = "Frost", pct = -4 } },
@@ -520,6 +621,7 @@ describe("the upgrade arrow", function()
             "none",
             "pawn", -- the one that is there
             "geardelta",
+            "fmb",
             "forevergear",
             "flbis",
             "cheapupgrades",

@@ -53,15 +53,14 @@ end
 ---The places for a spec, read again when the player's level or the addon's own list is another one.
 ---@param fmb ForeverMyBis
 ---@param spec SpoilsightSpec
----@param class string
 ---@return SpoilsightBisPlaces
-local function GetPlaces(fmb, spec, class)
+local function GetPlaces(fmb, spec)
     local meta = fmb.meta
     local level = math.max(meta.minLevel, math.min(meta.maxLevel, UnitLevel("player")))
     local places = kept[spec.id]
     if places and places.made == fmb.state.current and places.level == level then return places end
     places = { made = fmb.state.current, level = level, ranks = {}, lists = {} }
-    local specID = (class .. "-" .. spec.english:gsub(" ", "-")):lower()
+    local specID = Addon.GetSpecSlug(spec)
     -- A feral druid has a second list, for tanks.
     local tankID, isMax = specID .. "-tank", level == meta.maxLevel
     local list = isMax and L.BIS_PRERAID or L.BIS_LEVEL:format(level)
@@ -82,10 +81,10 @@ Addon:RegisterBisSource({
     IsUsable = function()
         return ForeverMyBis ~= nil and ForeverMyBis.Loadout ~= nil
     end,
-    GetPlace = function(itemID, spec, class)
+    GetPlace = function(itemID, spec)
         local fmb = ForeverMyBis --[[@as ForeverMyBis]]
         if not fmb.state.current then return nil end
-        local places = GetPlaces(fmb, spec, class)
+        local places = GetPlaces(fmb, spec)
         return places.ranks[itemID], places.lists[itemID]
     end,
 })

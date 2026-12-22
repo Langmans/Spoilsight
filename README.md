@@ -33,7 +33,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   spec you play stands in green behind the item's type ("Retribution +75%"). The percentage on the
   right is the drop chance.
 - On Forever, an item on a best-in-slot list for your spec says so in gold ("#2 BiS Retribution"),
-  with an addon that has such lists. The tooltip says which list, for each of your specs.
+  with an addon that has such lists. The line beside a roll says it too, and the tooltip says
+  which list, for each of your specs.
   ForeverMyBIS has one for every level; the others are for level 60 and show from level 55.
   **Best in slot** on the Class and specs page picks which one, or none.
 - With more than one spec, the tooltip and the line beside a roll say which one an item is for, and
@@ -121,12 +122,13 @@ the first you have, in the order we think is best for that client:
 | Addon | Forever | Era | Names the spec |
 |---|---|---|---|
 | [GearDelta](https://www.curseforge.com/wow/addons/gear-delta-for-wow-forever) | 1 | | yes |
-| [ForeverGear](https://www.curseforge.com/wow/addons/forevergear) | 2 | | yes |
-| [Forever Leveling BiS](https://www.curseforge.com/wow/addons/forever-leveling-bis), also for its wish lists | 3 | | yes |
-| [Cheap Upgrades](https://www.curseforge.com/wow/addons/cheap-upgrades) | 4 | | yes |
-| [Pawn](https://www.curseforge.com/wow/addons/pawn) | 5 | 1 | yes |
-| [Blackthornes Equipment](https://www.curseforge.com/wow/addons/blackthornes-equipment) | 6 | | yes |
-| [GearMatic](https://www.curseforge.com/wow/addons/gearmatic), also for its favourites | 7 | 2 | |
+| [ForeverMyBIS](https://www.curseforge.com/wow/addons/forevermybis-fmb), also for its best-in-slot lists | 2 | | yes |
+| [ForeverGear](https://www.curseforge.com/wow/addons/forevergear) | 3 | | yes |
+| [Forever Leveling BiS](https://www.curseforge.com/wow/addons/forever-leveling-bis), also for its wish lists | 4 | | yes |
+| [Cheap Upgrades](https://www.curseforge.com/wow/addons/cheap-upgrades) | 5 | | yes |
+| [Pawn](https://www.curseforge.com/wow/addons/pawn) | 6 | 1 | yes |
+| [Blackthornes Equipment](https://www.curseforge.com/wow/addons/blackthornes-equipment) | 7 | | yes |
+| [GearMatic](https://www.curseforge.com/wow/addons/gearmatic), also for its favourites | 8 | 2 | |
 
 One of these has best-in-slot lists for Forever, in the order of **Automatic**:
 [ForeverMyBIS](https://www.curseforge.com/wow/addons/forevermybis-fmb),

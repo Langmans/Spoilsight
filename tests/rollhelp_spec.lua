@@ -104,6 +104,24 @@ describe("the roll helper", function()
         assert.truthy(text:find("Upgrade: Frost +12%", 1, true))
     end)
 
+    it("ends with the item's place on a best-in-slot list", function()
+        local client = newClient(GAME)
+        local said
+        client.Addon.BisLabel = function(_, itemID, text)
+            said = text
+            return itemID == CHOKER and "  #2 BiS Fire" or ""
+        end
+        client.group = { { "MAGE" } }
+        assert.truthy(textBeside(client, roll(client, CHOKER)):find("^For you.*  #2 BiS Fire$"))
+        -- Told what the line says, so the spec is not named twice.
+        assert.truthy(said:find("^For you"))
+        assert.is_nil(textBeside(client, roll(client, CLOTH)))
+        client.Addon.BisLabel = function()
+            return "  #2 BiS"
+        end
+        assert.is_nil(textBeside(client, roll(client, CLOTH)))
+    end)
+
     it("shows who else in the group the item is for", function()
         local client = newClient(GAME)
         client.group = { { "PRIEST" }, { "WARRIOR" } }

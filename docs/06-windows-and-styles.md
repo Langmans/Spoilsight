@@ -107,6 +107,8 @@ player, and a smaller one below it with what it sells for. It never rolls.
   the start and the end of every roll draw them all.
 - **It cannot break the roll windows**: it draws from a timer of its own after the
   window is filled, and hooks and changes nothing on it. Each line is in a `pcall`.
+- The first line ends with the class icons of the others it is for, and in gold with its place
+  on a best-in-slot list (`Addon:BisLabel`).
 - Cloth, potions and the like only get a line when they are wanted or for a quest. The
   price shows for everything.
 

@@ -43,12 +43,13 @@ and are named so.
 | | Addon | Asked through | Why there |
 |---|---|---|---|
 | 1 | GearDelta | `GearDelta.Model:CompareItem`, internal | weighs each stat by the player's own talents, for the current, second and planned spec |
-| 2 | ForeverGear | `ForeverGearAPI:IsUpgrade`, public | profiles made for Forever; the one in use only |
-| 3 | Forever Leveling BiS | `ForeverLevelingBiS_API.GetGain`, public | made for Forever, the main spec and off specs |
-| 4 | Cheap Upgrades | `CheapUpgrades:WatchedInfo`, internal | made for Forever, a verdict per spec the player follows |
-| 5 | Pawn | `PawnShouldItemLinkHaveUpgradeArrow`, made for other addons | has scales for Forever, but fixed weights per spec |
-| 6 | Blackthornes Equipment | `Compare:Judge` and `OffSpec:Judge`, internal | main spec and off-spec |
-| 7 | GearMatic | `BagOverlay.MarkerVerdict`, internal | names no spec, and its first no does not count |
+| 2 | ForeverMyBIS | `ForeverMyBis.Compare` and `UpgradeVerdict`, internal | weights per spec for Forever, counts set bonuses and what Hit and Defense the player still needs; any spec |
+| 3 | ForeverGear | `ForeverGearAPI:IsUpgrade`, public | profiles made for Forever; the one in use only |
+| 4 | Forever Leveling BiS | `ForeverLevelingBiS_API.GetGain`, public | made for Forever, the main spec and off specs |
+| 5 | Cheap Upgrades | `CheapUpgrades:WatchedInfo`, internal | made for Forever, a verdict per spec the player follows |
+| 6 | Pawn | `PawnShouldItemLinkHaveUpgradeArrow`, made for other addons | has scales for Forever, but fixed weights per spec |
+| 7 | Blackthornes Equipment | `Compare:Judge` and `OffSpec:Judge`, internal | main spec and off-spec |
+| 8 | GearMatic | `BagOverlay.MarkerVerdict`, internal | names no spec, and its first no does not count |
 
 Era has Pawn and GearMatic, in that order. The order is a judgement from their code and
 descriptions, not from comparing their answers in the game.
@@ -64,6 +65,11 @@ How much they do at a time:
 GearMatic's no past its limit looks like any other. So its adapter stays below the limit
 (50 items, 4 ms), and only believes a no of a later moment, as GearMatic's own bags may
 have used up the frame.
+
+ForeverMyBIS is asked for each ticked spec. It weighs an item for the spec in use against what
+the player wears, and for another against the best they own for it. Its adapter keeps the answers
+of one frame, as a row asks for the arrow and for the gain. What the player cannot wear yet is no
+upgrade to it. The option for its own arrows does not count here.
 
 Left out: GearFinder Forever and Pro Item Forever keep all to themselves. LootOptimizer
 Forever judges a slot in the bags or the loot window, not a link.

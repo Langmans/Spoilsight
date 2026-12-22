@@ -652,7 +652,7 @@ function NewClient(opts)
     INVTYPE_NECK, INVTYPE_WRIST, INVTYPE_HEAD, INVTYPE_CHEST = "Neck", "Wrist", "Head", "Chest"
     INVTYPE_2HWEAPON = "Two-Hand"
     -- client.links: the same for a link of its own, such as an item "of the Bear".
-    client.links = {}
+    client.links = { ["[Ephemeral Choker]"] = client.items[270227] }
     ---@param item integer|string an item ID or a link
     local function itemOf(item)
         return client.links[item] or client.items[tonumber(item) or tonumber(tostring(item):match("item:(%d+)"))]
@@ -671,9 +671,9 @@ function NewClient(opts)
             return item[1], link, 3, 20, 15, item[2], item[3], 1, item[4], 134440, price, item[5], item[6], bindType
         end,
         -- Known without asking the server, so also for an item that is not loaded.
-        GetItemInfoInstant = function(itemID)
-            local item = client.items[itemID] or { nil, "Armor", "Cloth", "INVTYPE_CHEST", 4, 1 }
-            return itemID, item[2], item[3], item[4], 134440, item[5], item[6]
+        GetItemInfoInstant = function(idOrLink)
+            local item = itemOf(idOrLink) or { nil, "Armor", "Cloth", "INVTYPE_CHEST", 4, 1 }
+            return idOrLink, item[2], item[3], item[4], 134440, item[5], item[6]
         end,
     }
     -- A global on Era, in C_Item on Forever.

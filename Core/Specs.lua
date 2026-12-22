@@ -181,6 +181,14 @@ function Addon:GetSpecs()
     return specs
 end
 
+---A spec of the player's class with the class, as ForeverMyBIS names it: "hunter-beast-mastery".
+---@param spec SpoilsightSpec
+---@return string
+function Addon.GetSpecSlug(spec)
+    local _, class = UnitClass("player")
+    return ((class .. "-" .. spec.english):gsub(" ", "-"):lower())
+end
+
 ---The specs the player has most talents in, by ID, one for each half of a dual spec; nil until they
 ---are read again.
 ---@type table<integer, true>?

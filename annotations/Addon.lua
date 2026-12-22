@@ -157,6 +157,14 @@
 ---@field loadouts table<string, table>
 ---@field Loadout fun(specID: string, faction: string, level: integer|string): table<string, ForeverMyBisEntry?>
 ---@field GameId fun(id: integer): integer the game's ID, for a copy with a random suffix
+---@field specs table<string, table>
+---@field INVTYPE_SLOTS table<string, table> the slots for the game's INVTYPE_ words
+---@field Compare fun(link: string, specID: string): ForeverMyBisComparison?
+---@field UpgradeVerdict fun(comparison: ForeverMyBisComparison, isRed: boolean?): boolean
+
+---@class ForeverMyBisComparison
+---@field pct integer? the gain; none against an empty slot
+---@field red boolean? the player misses something it requires
 
 ---@class ForeverMyBisMeta
 ---@field minLevel integer

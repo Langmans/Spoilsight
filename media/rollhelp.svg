@@ -61,7 +61,7 @@
   <use href="#elv" x="470" y="66"/><text class="rare" x="508" y="82">Cape of the Brotherhood</text>
   <use href="#star" x="782" y="70"/><text class="line wish" x="800" y="82">Wishlist</text><text class="value" x="782" y="96">Vendor 22s 8c</text>
   <use href="#elv" x="470" y="106"/><text class="good" x="508" y="122">Bracers of the Bear</text>
-  <text class="line mine" x="782" y="122">For you</text><text class="value" x="782" y="136">Vendor 9s, AH 1g 20s</text>
+  <text class="line mine" x="782" y="122">For you<tspan class="wish" dx="8">#2 BiS Holy</tspan></text><text class="value" x="782" y="136">Vendor 9s, AH 1g 20s</text>
   <use href="#elv" x="470" y="146"/><text class="rare" x="508" y="162">Emberstone Staff</text>
   <text class="line other" x="782" y="162">Not for your specs</text><text class="value" x="782" y="176">Vendor 40s 51c, Disenchant 65s</text>
   <text class="note" x="470" y="206">You roll yourself: the line only tells what it knows.</text>

@@ -2,6 +2,7 @@
     <!-- One file per addon that can say what an upgrade is, in the order Automatic looks for one:
          the best first (docs/08-other-addons.md says why). Era has Pawn and GearMatic only, in this order. -->
     <Script file="GearDelta.lua"/>
+    <Script file="ForeverMyBis.lua"/>
     <Script file="ForeverGear.lua"/>
     <Script file="ForeverLevelingBiS.lua"/>
     <Script file="CheapUpgrades.lua"/>

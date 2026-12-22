@@ -129,6 +129,15 @@ function Tests:UpgradeCallsExist()
     end
     if GearMatic then Exists(GearMatic.BagOverlay.MarkerVerdict) end
     if GearDelta then Exists(GearDelta.Model.CompareItem) end
+    if ForeverMyBis then
+        Exists(ForeverMyBis.Compare)
+        Exists(ForeverMyBis.UpgradeVerdict)
+        Exists(ForeverMyBis.INVTYPE_SLOTS.INVTYPE_NECK)
+        -- The names that Spoilsight makes for the player's own specs.
+        for _, spec in ipairs(Addon:GetSpecs()) do
+            Exists(ForeverMyBis.specs[Addon.GetSpecSlug(spec)])
+        end
+    end
 end
 
 ---What the adapters in Bis\ read of the addons that are loaded, whose tables are no promised API.

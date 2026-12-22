@@ -66,6 +66,10 @@ GearMatic's no past its limit looks like any other. So its adapter stays below t
 (50 items, 4 ms), and only believes a no of a later moment, as GearMatic's own bags may
 have used up the frame.
 
+Pawn Companion (`Pawn_Forever`) adds scales for Forever to Pawn and reads tooltip lines that Pawn
+misses. It needs no adapter: Pawn's answers count it. The adapter only takes "Forever" off the
+names of its scales.
+
 ForeverMyBIS is asked for each ticked spec. It weighs an item for the spec in use against what
 the player wears, and for another against the best they own for it. Its adapter keeps the answers
 of one frame, as a row asks for the arrow and for the gain. What the player cannot wear yet is no

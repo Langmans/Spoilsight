@@ -126,7 +126,7 @@ the first you have, in the order we think is best for that client:
 | [ForeverGear](https://www.curseforge.com/wow/addons/forevergear) | 3 | | yes |
 | [Forever Leveling BiS](https://www.curseforge.com/wow/addons/forever-leveling-bis), also for its wish lists | 4 | | yes |
 | [Cheap Upgrades](https://www.curseforge.com/wow/addons/cheap-upgrades) | 5 | | yes |
-| [Pawn](https://www.curseforge.com/wow/addons/pawn) | 6 | 1 | yes |
+| [Pawn](https://www.curseforge.com/wow/addons/pawn), on Forever best with the weights of [Pawn Companion](https://www.curseforge.com/wow/addons/pawn-forever-companion) | 6 | 1 | yes |
 | [Blackthornes Equipment](https://www.curseforge.com/wow/addons/blackthornes-equipment) | 7 | | yes |
 | [GearMatic](https://www.curseforge.com/wow/addons/gearmatic), also for its favourites | 8 | 2 | |
 

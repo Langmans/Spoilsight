@@ -24,6 +24,8 @@ Addon:RegisterUpgradeSource({
         for _, upgrade in ipairs(upgrades) do
             local name = upgrade.LocalizedScaleName
             if name:find(class, 1, true) == 1 then name = name:sub(#class + 1) end
+            -- Pawn Companion has scales such as "Fire Forever" and "Resto Forever".
+            name = name:gsub(" Forever$", ""):gsub("^Resto$", "Restoration")
             Add(name, upgrade.PercentUpgrade * 100)
         end
     end,

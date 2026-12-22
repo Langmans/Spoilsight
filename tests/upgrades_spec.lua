@@ -339,6 +339,12 @@ describe("the upgrade arrow", function()
             end
         end, { class = "MAGE" })
         assert.truthy(tooltipOf(CHOKER):find("Upgrade, says Pawn: Fire +22%, My own", 1, true))
+        -- The scales of Pawn Companion, as the game names those specs.
+        upgrades = {
+            { LocalizedScaleName = "Fire Forever", PercentUpgrade = 0.224 },
+            { LocalizedScaleName = "Resto Forever", PercentUpgrade = 0.05 },
+        }
+        assert.truthy(tooltipOf(CHOKER):find("says Pawn: Fire +22%, Restoration +5%", 1, true))
         -- By item level only: Pawn has no specs to name.
         upgrades = nil
         assert.truthy(tooltipOf(CHOKER):find("Upgrade, says Pawn", 1, true))

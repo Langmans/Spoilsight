@@ -42,6 +42,14 @@ function Addon.GetMemberSpec(unit)
     return nil
 end
 
+---@param unit string?
+---@return integer level the player's own when the game does not say
+function Addon.GetMemberLevel(unit)
+    local level = unit and UnitLevel(unit)
+    if not level or Addon.IsSecret(level) or level <= 0 then return UnitLevel("player") end
+    return level
+end
+
 ---Who an item is for, in the order of the group, and how many there are of each.
 ---@type string[]
 local kinds = {}
@@ -65,9 +73,7 @@ local function AddMember(unit, itemID, link)
     local _, class = UnitClass(unit)
     -- Nothing while the game still loads them.
     if not class or Addon.IsSecret(class) then return false end
-    local level = UnitLevel(unit)
-    if Addon.IsSecret(level) or level <= 0 then level = UnitLevel("player") end
-    if not Addon.IsForClass(itemID, class, level) then return false end
+    if not Addon.IsForClass(itemID, class, Addon.GetMemberLevel(unit)) then return false end
     local spec = Addon.GetMemberSpec(unit)
     if spec and not Addon.IsForSpec(itemID, link, spec) then return false end
     Count(class, spec)

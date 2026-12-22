@@ -141,10 +141,6 @@ function NewClient(opts)
         return value == SECRET
     end or nil
 
-    -- The player, as AceDB names its sections.
-    function UnitName()
-        return "Aldo"
-    end
     local class = opts.class or "PALADIN"
     -- client.group: the group, { class, level } each. In a party without the player; in a raid the
     -- player is in it too, at client.raidIndex.
@@ -152,6 +148,12 @@ function NewClient(opts)
     local function member(unit)
         local index = unit:match("^party(%d)$") or unit:match("^raid(%d+)$")
         return index and (client.group[tonumber(index)] or {})
+    end
+    -- The second part of a member's name: the surname on Forever, the realm on Era.
+    function UnitName(unit)
+        local other = unit and member(unit)
+        if other then return other.name, other.surname end
+        return "Aldo"
     end
     -- What LibSpecialization asks to send the player's own spec; nothing is sent here.
     IsInGroup = function()
@@ -530,6 +532,29 @@ function NewClient(opts)
             return 0
         end
     end
+    function Region:GetCenter()
+        return self.centerX or 0, 0
+    end
+    function Region:SetTexture(texture)
+        self.texture = texture
+    end
+    function Region:SetColorTexture(...)
+        self.color = { ... }
+    end
+    function Region:GetAttribute(key)
+        return self.attributes and self.attributes[key]
+    end
+    -- The frames only, as on the client.
+    function Region:GetChildren()
+        local children = {}
+        for _, frame in ipairs(client.frames) do
+            if frame.parent == self then children[#children + 1] = frame end
+        end
+        return unpack(children)
+    end
+    function Region:GetNumChildren()
+        return select("#", self:GetChildren())
+    end
     function Region:GetEffectiveScale()
         return 1
     end
@@ -804,14 +829,44 @@ function NewClient(opts)
             return table.concat(parts, " ")
         end,
     }
-    -- client.lootHistory: per encounter ID the drops with their rolls. Era's C_LootHistory has none
-    -- of this.
-    client.lootHistory = {}
-    C_LootHistory = {
-        GetSortedDropsForEncounter = not era and function(encounterID)
-            return client.lootHistory[encounterID]
-        end or nil,
+    -- client.lootHistory: per encounter ID the drops with their rolls. Era has a list of items
+    -- instead, client.lootItems: { rollID, link, isDone, isMasterLoot, players }, each player as
+    -- { name, class, roll type, roll, isWinner, isMe }.
+    client.lootHistory, client.lootItems = {}, {}
+    C_LootHistory = not era
+            and {
+                GetSortedDropsForEncounter = function(encounterID)
+                    return client.lootHistory[encounterID]
+                end,
+                GetLootHistoryTime = GetTime,
+            }
+        or {
+            GetNumItems = function()
+                return #client.lootItems
+            end,
+            GetItem = function(index)
+                local item = client.lootItems[index]
+                return item.rollID, item.link, #item.players, item.isDone == true, nil, item.isMasterLoot == true
+            end,
+            GetPlayerInfo = function(index, player)
+                return unpack(client.lootItems[index].players[player], 1, 6)
+            end,
+        }
+    -- client.sounds: the sound files played. LibSharedMedia asks whether a file exists: here all do.
+    client.sounds = {}
+    C_UIFileAsset = {
+        IsKnownFile = function()
+            return true
+        end,
     }
+    function PlaySoundFile(file)
+        if file == client.missingSound then return nil end
+        client.sounds[#client.sounds + 1] = file
+        return true, #client.sounds
+    end
+    function SetPortraitTexture(texture, unit)
+        texture.portraitOf = unit
+    end
     RAID_CLASS_COLORS = {}
     for _, name in ipairs({ "PALADIN", "MAGE", "ROGUE", "PRIEST" }) do
         RAID_CLASS_COLORS[name] = { colorStr = "fff48cba" }

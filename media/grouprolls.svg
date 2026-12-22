@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" width="960" height="330" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="12">
+  <title>What the group rolls: beside each party frame the items with that member's choice, and at the roll window the portraits of who chose</title>
+  <defs>
+    <style>
+      .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
+      .note { fill: #9aa0b4; font-size: 11px; }
+      .unit { fill: #101013; stroke: #000000; }
+      .name { fill: #ffffff; font-size: 12px; }
+      .below { fill: #ffffff; font-size: 10px; text-anchor: middle; }
+      .game { fill: #15110c; stroke: #8f6f3a; stroke-width: 2; }
+      .elv { fill: #101013; stroke: #000000; }
+      .time { fill: #c9a400; }
+      .icon { fill: #2a3550; stroke: #0070dd; stroke-width: 1.5; }
+      .item { fill: #2a3550; stroke: #0070dd; stroke-width: 1.5; }
+      .second { fill: #2c4a2c; stroke: #1eff00; }
+      .face { fill: #3a3a44; stroke-width: 2; }
+      .skin { fill: #c9a58a; }
+      .rare { fill: #4a9bff; }
+      .up { fill: #1aff1a; font-size: 13px; font-weight: bold; }
+      .value { fill: #bfbfbf; font-size: 10px; }
+      .left { text-anchor: end; }
+    </style>
+    <g id="need"><rect x="-6" y="-6" width="12" height="12" rx="2.500" fill="#e8e2d0" stroke="#3a2f1c"/><circle cx="-2.500" cy="-2.500" r="1.400" fill="#7a1f1f"/><circle cx="2.500" cy="2.500" r="1.400" fill="#7a1f1f"/><circle r="1.400" fill="#7a1f1f"/></g>
+    <g id="greed"><circle r="6" fill="#e2b33c" stroke="#7a5a12"/><circle r="3" fill="none" stroke="#7a5a12"/></g>
+    <g id="pass"><circle r="6" fill="#2a1414" stroke="#c33"/><path d="M-3-3l6 6M3-3l-6 6" stroke="#ff4d4d" stroke-width="2"/></g>
+    <g id="wait"><circle r="6" fill="#2a2a30" stroke="#ffd100"/><text y="4" text-anchor="middle" font-size="10" font-weight="bold" fill="#ffd100">?</text></g>
+    <rect id="one" class="item" width="26" height="26"/>
+    <rect id="two" class="item second" width="26" height="26"/>
+    <rect id="gold" x="-4" y="-4" width="34" height="34" fill="#ffd100"/>
+    <g id="head"><circle class="skin" cx="10" cy="8" r="5"/><path class="skin" d="M2 20c0-9 16-9 16 0z"/></g>
+  </defs>
+  <rect width="960" height="330" rx="12" fill="#1b1d26"/>
+
+  <text class="col" x="20" y="32">At the group frames</text>
+  <text class="note" x="20" y="48">two items: the first is won, the second still goes on</text>
+
+  <g transform="translate(20 66)"><rect class="unit" width="170" height="38"/><rect width="170" height="30" fill="#c69b6d" opacity=".55"/><text class="name" x="10" y="20">Corwin</text></g>
+  <use href="#one" x="200" y="72"/><use href="#need" x="224" y="74"/><text class="below" x="213" y="110">41</text>
+  <use href="#two" x="240" y="72"/><use href="#pass" x="264" y="74"/>
+
+  <g transform="translate(20 122)"><rect class="unit" width="170" height="38"/><rect width="170" height="30" fill="#f48cba" opacity=".55"/><text class="name" x="10" y="20">Bea</text></g>
+  <use href="#gold" x="200" y="128"/><use href="#one" x="200" y="128"/><use href="#need" x="224" y="130"/><text class="below" x="213" y="170">87</text>
+  <use href="#two" x="240" y="128"/><use href="#greed" x="264" y="130"/>
+
+  <g transform="translate(20 178)"><rect class="unit" width="170" height="38"/><rect width="170" height="30" fill="#aad372" opacity=".55"/><text class="name" x="10" y="20">Dara</text></g>
+  <use href="#one" x="200" y="184"/><use href="#greed" x="224" y="186"/><text class="below" x="213" y="222">95</text>
+  <use href="#two" x="240" y="184"/><use href="#wait" x="264" y="186"/>
+
+  <text class="note" x="20" y="250">Dice, coin, cross: need, greed, pass. A question mark: not</text>
+  <text class="note" x="20" y="266">chosen yet. Gold is the winner; a few seconds later the item</text>
+  <text class="note" x="20" y="282">fades away. A new item takes the first place that is free.</text>
+
+  <text class="col" x="470" y="32">At the roll window</text>
+  <text class="note" x="470" y="48">the game's own: everybody who chose</text>
+  <g transform="translate(690 66)">
+    <rect class="game" width="250" height="60" rx="6"/><rect class="icon" x="10" y="9" width="34" height="34"/><rect class="time" x="10" y="49" width="150" height="5"/>
+    <text class="rare" x="52" y="31">Cruel Barb</text>
+  </g>
+  <g transform="translate(662 80)"><rect class="face" width="20" height="20" stroke="#c69b6d"/><use href="#head"/><use href="#need" x="19" y="1"/><text class="below" x="10" y="33">CS</text></g>
+  <g transform="translate(634 80)"><rect class="face" width="20" height="20" stroke="#f48cba"/><use href="#head"/><use href="#greed" x="19" y="1"/><text class="below" x="10" y="33">BV</text></g>
+  <g transform="translate(606 80)"><rect x="-4" y="-4" width="28" height="28" fill="#ff1a1a"/><rect class="face" width="20" height="20" stroke="#ffffff"/><use href="#head"/><use href="#need" x="19" y="1"/><text class="below" x="10" y="35">FM</text></g>
+  <text class="up left" x="594" y="98">Upgrade</text><text class="value left" x="594" y="113">Vendor 28s 14c</text>
+
+  <text class="note" x="470" y="166">ElvUI and EllesmereUI count the choices themselves: only an odd need</text>
+  <g transform="translate(470 178)">
+    <rect class="icon" width="30" height="30"/><rect class="elv" x="33" width="240" height="30"/><rect class="time" x="33" y="22" width="160" height="8"/>
+    <text class="rare" x="40" y="16">Cruel Barb</text>
+  </g>
+  <g transform="translate(755 178)"><rect x="-4" y="-4" width="28" height="28" fill="#ff1a1a"/><rect class="face" width="20" height="20" stroke="#ffffff"/><use href="#head"/><use href="#need" x="19" y="1"/><text class="below" x="10" y="35">FM</text></g>
+  <text class="up" x="792" y="194">Upgrade</text><text class="value" x="792" y="208">Vendor 28s 14c</text>
+
+  <rect x="470" y="238" width="14" height="14" fill="#ff1a1a"/><text class="note" x="492" y="250">their class cannot use it, with a sound of your choice</text>
+  <rect x="470" y="260" width="14" height="14" fill="#ff8c1a"/><text class="note" x="492" y="272">it does not seem to suit them; there can be a good reason</text>
+  <text class="note" x="470" y="296">Point at a portrait for the name and the reason. Names are made up.</text>
+</svg>

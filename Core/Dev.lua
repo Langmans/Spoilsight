@@ -81,6 +81,12 @@ hooksecurefunc(Addon, "DrawRoll", function()
     Flush()
 end)
 
+hooksecurefunc(Addon, "DrawGroupRolls", function()
+    if #Addon.GetGroupRolls() == 0 then return end
+    Notice("group rolls")
+    Flush()
+end)
+
 ---The switch and the forget button, a box on the general options page.
 ---@return table
 function Addon:DevOptions()

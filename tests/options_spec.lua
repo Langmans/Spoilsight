@@ -11,7 +11,7 @@ describe("the options", function()
         it("are pages in the game's settings, one per tab in the window's order: " .. name, function()
             local client = NewClient({ era = era }):login()
             assert.are.same(
-                { TOC_NAME, "Sources", "Loot", "Class and specs", "Wishlist", "Profiles" },
+                { TOC_NAME, "Sources", "Loot", "Class and specs", "Group rolls", "Wishlist", "Profiles" },
                 client.pageNames
             )
             assert.are.same({}, client.errors)

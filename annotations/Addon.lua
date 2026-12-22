@@ -79,6 +79,10 @@
 ---@field rollValue boolean what the item sells for, below that line
 ---@field rollDisenchant boolean and what disenchanting it gives
 ---@field prices string the key of the addon that knows prices, "auto" or "none" (Prices\)
+---@field groupRolls boolean what the others roll, beside the group frames (UI\GroupRolls.lua)
+---@field groupRollSide string the side of those frames: "auto", "LEFT" or "RIGHT"
+---@field rollFaces string whose portraits show beside the roll window (UI\RollFaces.lua)
+---@field ninjaSound string the name of a sound of LibSharedMedia (Core\Needs.lua)
 ---@field portraits boolean the bosses' faces show
 ---@field grow string where the window grows, a value of Addon.growModes
 ---@field style string the key of the window's style, or "auto" (UI\Style.lua)
@@ -350,9 +354,88 @@ Polestar = nil
 ---@field savedAt? integer the server's time at the last logout or reload
 ---@field levels? string the levels of a dungeon the player only looks into
 
----A roll window of the game's or ElvUI's.
+---A kind of roll window (UI\RollHelp.lua).
+---@class SpoilsightRollWindow
+---@field name string of the frames, with a number after it, or of the list they are in
+---@field side "LEFT"|"RIGHT" the side that is free
+---@field hasCounts boolean it says how many chose what
+---@field isList? boolean the windows are the rows of one frame
+---@field pawn? string the name of Pawn's panel on such a window, with the same number
+
+---A roll window of the game's or ElvUI's, or a row of EllesmereUI's.
 ---@class SpoilsightRollFrame: Frame
 ---@field rollID? integer
+---@field data? SpoilsightRollRow
+
+---What EllesmereUI keeps of a roll.
+---@class SpoilsightRollRow
+---@field rollID? integer
+---@field link? string
+---@field closed? boolean the player has chosen, or the roll is over
+
+---An item the group rolls for (Core\GroupRolls.lua).
+---@class SpoilsightGroupRoll
+---@field key string
+---@field rollID? integer only on Era
+---@field link string
+---@field itemID integer
+---@field seenAt number
+---@field decidedAt? number when it had a result
+---@field place? integer beside the group frames; nil while all are taken
+---@field choices SpoilsightRollChoice[]
+---@field isHeard? boolean the sound for a ninja was played
+
+---What somebody chose.
+---@class SpoilsightRollChoice
+---@field name string
+---@field class string
+---@field guid? string
+---@field unit? string nil for somebody who is not in the group any more
+---@field kind? string a value of Addon.choices; nil for who has not chosen
+---@field roll? integer
+---@field isWinner? boolean
+---@field isSelf? boolean
+---@field isOffSpec? boolean
+---@field odd? string a value of Addon.needs
+---@field reason? string why it is odd
+
+---Somebody's choice on the screen (UI\RollBadge.lua).
+---@class SpoilsightRollBadge: Frame
+---@field mark Texture
+---@field border Texture
+---@field icon Texture
+---@field choice Texture
+---@field text FontString
+---@field fade AnimationGroup only at a group frame
+---@field shown? SpoilsightRollChoice only at a roll window
+
+---@class SpoilsightColor
+---@field r number
+---@field g number
+---@field b number
+
+---The portraits at a roll window.
+---@class SpoilsightFaceRow: Frame
+---@field faces SpoilsightRollBadge[]
+
+---@class SpoilsightUnitFrame: Button
+---@field unit? string
+
+---A drop in Forever's loot history: the types of the newer clients call its number lootListID.
+---@class SpoilsightHistoryDrop
+---@field lootListKey integer
+---@field itemHyperlink string
+---@field winner? EncounterLootDropRollInfo
+---@field allPassed? boolean
+---@field rollInfos EncounterLootDropRollInfo[]
+---@field startTime number
+---@field duration number
+
+---C_LootHistory as Era has it.
+---@class SpoilsightEraHistory
+---@field GetNumItems fun(): integer
+---@field GetItem fun(index: integer): integer, string?, integer, boolean, integer?, boolean
+---@field GetPlayerInfo fun(index: integer, player: integer): string?, string?, integer?, integer?, boolean?, boolean?
 
 ---@class SpoilsightRollLabel: Frame
 ---@field rollText FontString

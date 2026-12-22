@@ -17,6 +17,8 @@
     <Script file="Run.lua"/>
     <Script file="Drops.lua"/>
     <Script file="Rolls.lua"/>
+    <Script file="Needs.lua"/>
+    <Script file="GroupRolls.lua"/>
     <Script file="Wishes.lua"/>
     <Script file="Dungeons.lua"/>
     <Script file="Commands.lua"/>

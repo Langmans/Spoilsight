@@ -23,7 +23,7 @@ function Addon.Global(suffix)
 end
 
 ---Whether the game hides a value from addons; Era hides none.
----@param value string|number|boolean|nil
+---@param value string|number|boolean|table|nil
 ---@return boolean
 function Addon.IsSecret(value)
     return issecretvalue ~= nil and issecretvalue(value)
@@ -69,6 +69,10 @@ local DEFAULTS = {
         rollValue = true, -- with what the item sells for below it
         rollDisenchant = false, -- and what disenchanting it gives
         prices = "auto", -- or "none", or the key of a source in Prices\
+        groupRolls = true, -- what the others roll, beside the group frames (UI\GroupRolls.lua)
+        groupRollSide = "auto", -- or "LEFT" or "RIGHT"
+        rollFaces = "auto", -- the others beside the roll window: or "odd", "all", "none" (UI\RollFaces.lua)
+        ninjaSound = "Stealing (human female)", -- a sound of LibSharedMedia (Core\Needs.lua)
         onlyMine = false, -- the window leaves out what is not for the player
         hidden = {}, -- the kinds of loot left out (Core\Filter.lua)
     },
@@ -96,6 +100,7 @@ function Addon:OnEnable()
     self:SetupWishes()
     self:SetupQuests()
     self:SetupRollHelp()
+    self:SetupGroupRolls()
     self:SetupLauncher()
 end
 

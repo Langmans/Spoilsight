@@ -101,6 +101,17 @@ describe("the dev screenshots", function()
         lootAddons.remove()
     end)
 
+    it("cover the rolls of the group, once there is one", function()
+        local client = devClient()
+        client.Addon:DrawGroupRolls()
+        assert.is_false(client:printedContains("group rolls"))
+        client.Addon.GetGroupRolls = function()
+            return { { choices = {} } }
+        end
+        client.Addon:DrawGroupRolls()
+        assert.is_true(client:printedContains("group rolls"))
+    end)
+
     it("are not in a release", function()
         local client = NewClient():login()
         assert.is_nil(client.Addon.DevOptions)

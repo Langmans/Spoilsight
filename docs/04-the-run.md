@@ -79,4 +79,23 @@ was already noted adds nothing, as a roll can end after the next kill.
 draws, and keeps nothing (`C_LootHistory.GetSortedDropsForEncounter`). Who has not
 chosen is in the list until the item has gone to somebody. A roll of which the
 game hides a part is left out. Era has an older loot history without encounters,
-so there are no rolls there.
+so there are no rolls in its tooltips.
+
+## The rolls that go on now
+
+`Core\GroupRolls.lua` keeps the rolls of this moment, for the badges at the group
+frames and the portraits at the roll window
+([06-windows-and-styles.md](06-windows-and-styles.md)).
+
+| | Forever | Era |
+|---|---|---|
+| Events | `LOOT_HISTORY_UPDATE_DROP` | `LOOT_HISTORY_ROLL_CHANGED`, `_ROLL_COMPLETE`, `_FULL_UPDATE` |
+| Read | all drops of that encounter | the 20 newest of the list |
+| A roll is known by | encounter, number, item and start time | its roll ID |
+| Members are found by | GUID | name |
+
+- A roll shows from its first event until 6 seconds after its result: 5 to read it, 1 to
+  fade. Without a result it goes after 3 minutes. One that was over before it was seen,
+  as after a reload, does not show.
+- Each has one of four places, the first that is free, and keeps it. A fifth waits.
+- What the game hides is left out. An error in reading is logged and costs that update.

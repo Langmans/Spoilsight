@@ -14,12 +14,13 @@ local events = LibStub("AceEvent-3.0"):Embed({}) --[[@as AceEvent-3.0]]
 local GAP = 8 -- between the line and the window
 local UPGRADE_ICON = Addon.UPGRADE_ICON
 
----The roll windows there can be, each with a number after its name, and the side that is free: on
----the game's own Pawn has a panel on the right, ElvUI's bars have their icon on the left.
----@type { name: string, side: "LEFT"|"RIGHT", pawn: string? }[]
+---The roll windows there can be, and the side that is free: on the game's own Pawn has a panel on the
+---right, the bars of ElvUI and EllesmereUI have their icon on the left.
+---@type SpoilsightRollWindow[]
 local windows = {
-    { name = "GroupLootFrame", side = "LEFT", pawn = "PawnUI_LootUpgradeAdvisor" },
-    { name = "ElvUI_LootRollFrame", side = "RIGHT" },
+    { name = "GroupLootFrame", side = "LEFT", pawn = "PawnUI_LootUpgradeAdvisor", hasCounts = false },
+    { name = "ElvUI_LootRollFrame", side = "RIGHT", hasCounts = true },
+    { name = "EllesmereUILootRolls", side = "RIGHT", hasCounts = true, isList = true },
 }
 
 ---@type table<Frame, SpoilsightRollLabel>
@@ -80,7 +81,6 @@ local function CreateLabel(frame, side)
     local label = CreateFrame("Frame", nil, frame) --[[@as SpoilsightRollLabel]]
     label:SetSize(1, 1)
     local inner = side == "LEFT" and "RIGHT" or "LEFT"
-    label:SetPoint(inner, frame, side, side == "LEFT" and -GAP or GAP, 0)
     label.rollText = label:CreateFontString(nil, "OVERLAY", "GameFontNormalOutline")
     label.rollText:SetPoint(inner)
     label.valueText = label:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -115,13 +115,16 @@ end
 
 ---Draws the lines of a window with a roll.
 ---@param frame SpoilsightRollFrame
+---@param rollID integer
+---@param link string?
 ---@param side "LEFT"|"RIGHT"
+---@param offset number the room the portraits take
 ---@param hasPanel boolean
-function Addon:DrawRoll(frame, side, hasPanel)
+function Addon:DrawRoll(frame, rollID, link, side, offset, hasPanel)
     local label = labels[frame] or CreateLabel(frame, side)
     labels[frame] = label
-    local rollID = frame.rollID --[[@as integer]]
-    local link = GetLootRollItemLink(rollID)
+    local x = GAP + offset
+    label:SetPoint(side == "LEFT" and "RIGHT" or "LEFT", frame, side, side == "LEFT" and -x or x, 0)
     local itemID = Addon.LinkItem(link)
     if not link or not itemID then
         isWaiting = true
@@ -138,26 +141,71 @@ function Addon:DrawRoll(frame, side, hasPanel)
     label.valueText:SetText(ValueText(rollID, link))
 end
 
----Draws the lines beside every roll window, and again soon when one could not be made yet. An
----item that breaks something gets no line; the other rolls keep theirs.
+---One of the windows of a kind: by its number, or for EllesmereUI's list the row at that place.
+---@param window SpoilsightRollWindow
+---@param index integer
+---@return SpoilsightRollFrame?
+local function GetWindow(window, index)
+    if not window.isList then
+        return _G[window.name .. index] --[[@as SpoilsightRollFrame?]]
+    end
+    local list = _G[window.name] --[[@as Frame?]]
+    if not list then return nil end
+    local row = select(index, list:GetChildren()) --[[@as SpoilsightRollFrame?]]
+    return row
+end
+
+---The roll in a window. A row of EllesmereUI's stays once the player has chosen: then there is only
+---the link, for the portraits.
+---@param frame SpoilsightRollFrame
+---@return integer? rollID
+---@return string? link
+local function RollIn(frame)
+    if not frame:IsShown() then return nil end
+    local data = frame.data
+    if data then return not data.closed and data.rollID or nil, data.link end
+    local rollID = frame.rollID
+    return rollID, rollID and GetLootRollItemLink(rollID)
+end
+
+---Draws what stands beside one window: the portraits, and the lines beyond them. What breaks in one
+---of the two is logged and leaves that one out.
+---@param window SpoilsightRollWindow
+---@param index integer
+---@param frame SpoilsightRollFrame
+local function DrawWindow(window, index, frame)
+    local rollID, link = RollIn(frame)
+    local side, name = window.side, window.name .. index
+    local roll = link and Addon.FindGroupRoll(rollID, link)
+    local ok, result = pcall(Addon.DrawRollFaces, frame, side, window.hasCounts, roll)
+    if not ok then
+        Addon.Log("rolls", name, tostring(result))
+        Addon.HideRollFaces(frame)
+    end
+    if not rollID or not Addon.db.profile.rollHelp then
+        Clear(frame)
+        return
+    end
+    local offset = ok and result --[[@as number]] or 0
+    local panel = window.pawn and _G[window.pawn .. index] --[[@as Frame?]]
+    local hasPanel = panel ~= nil and panel:IsShown()
+    local isDrawn, problem = pcall(Addon.DrawRoll, Addon, frame, rollID, link, side, offset, hasPanel)
+    if not isDrawn then
+        Addon.Log("rolls", name, tostring(problem))
+        Clear(frame)
+    end
+end
+
+---Draws what stands beside every roll window, and again soon when a line could not be made yet.
 function Addon:DrawRolls()
     isWaiting = false
     for _, window in ipairs(windows) do
         local index = 1
-        local frame = _G[window.name .. index] --[[@as SpoilsightRollFrame?]]
+        local frame = GetWindow(window, index)
         while frame do
-            if frame.rollID and frame:IsShown() and self.db.profile.rollHelp then
-                local panel = window.pawn and _G[window.pawn .. index] --[[@as Frame?]]
-                local ok, problem = pcall(self.DrawRoll, self, frame, window.side, panel ~= nil and panel:IsShown())
-                if not ok then
-                    Addon.Log("rolls", window.name .. index, tostring(problem))
-                    Clear(frame)
-                end
-            else
-                Clear(frame)
-            end
+            DrawWindow(window, index, frame)
             index = index + 1
-            frame = _G[window.name .. index] --[[@as SpoilsightRollFrame?]]
+            frame = GetWindow(window, index)
         end
     end
     if isWaiting and GetTime() - changedAt < Addon.PATIENCE then self:QueueRolls(self:GetUpgradeWait()) end

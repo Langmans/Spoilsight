@@ -176,3 +176,21 @@ the bosses still alive have, rare bosses included, an item two bosses share once
   the weapons, shields and relics it uses. Nothing for jewelry, cloaks and recipes.
 - Specs of others are not known, so a hunter counts for every bow.
 - Always by the built-in class check, as the libraries only know the player's class.
+
+## Odd needs
+
+`Addon.JudgeNeed` in `Core\Needs.lua` looks at a need of somebody else, for armour and
+weapons:
+
+| The item | Their spec | Mark |
+|---|---|---|
+| their class cannot use it | any | red |
+| lighter armour than their class wears | known, and the stats do not suit it | red |
+| lighter armour than their class wears | not known | orange |
+| lighter armour than their class wears | known, and the stats suit it | none |
+| their own kind, or jewelry and cloaks | known, and the stats do not suit it | orange |
+| anything the game itself calls off-spec | any | orange |
+
+It is a mark on the screen, with the reason in the portrait's tooltip; nothing goes to the
+chat. The first red need for an item also plays a sound of LibSharedMedia. When the client
+does not have the file of the chosen one, it plays the default.

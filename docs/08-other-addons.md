@@ -147,6 +147,13 @@ no addon with it. It is not used for the player's own: it only gives the active 
 dual spec. Details inspects too, but keeps the
 game's own spec ID, which on Forever only says the class. LibGroupTalents is from 2011.
 
+## The rolls of the group
+
+- **NeedOrGreed** (Forever) shows the choices at the group frames too. With it installed
+  Spoilsight leaves those frames to it, and keeps the portraits at the roll window.
+- **LibSharedMedia-3.0** is embedded for the sounds: the list has those of every addon that
+  shares some, and Spoilsight adds a few of the game's own files to it.
+
 ## Other sources of loot
 
 Possible adapters that were looked at and are not built:

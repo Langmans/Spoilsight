@@ -107,6 +107,18 @@ function Addon.IsForClass(itemID, class, level)
     return isKind and BuiltIn(classID, subclassID, equipLoc, class, level) == true
 end
 
+---How a class wears an item: true for its own kind and for what everyone can use, false for what it
+---can wear too, nil for what it cannot use.
+---@param itemID integer
+---@param class string
+---@param level integer
+---@return boolean?
+function Addon.GetKind(itemID, class, level)
+    local _, _, _, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
+    if not classArmor[class] then return true end
+    return BuiltIn(classID, subclassID, equipLoc, class, level)
+end
+
 ---Whether gear suits a spec by its stats; it does while the game still loads the item.
 ---@param itemID integer
 ---@param ownLink string? the link of one that drops

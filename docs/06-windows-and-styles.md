@@ -97,11 +97,12 @@ Automatic takes the first that can be used, in the order of `Styles.xml`:
 player, and a smaller one below it with what it sells for. It never rolls.
 
 - **Which windows**: the game's `GroupLootFrame1` and on, and ElvUI's
-  `ElvUI_LootRollFrame1` and on. Both keep the roll in `rollID`. Forever's window for a
-  controller is another one and gets no line.
+  `ElvUI_LootRollFrame1` and on. Both keep the roll in `rollID`. EllesmereUI's rows have no
+  name: they are the children of `EllesmereUILootRolls`, with the roll in `data`. Forever's
+  window for a controller is another one and gets no line.
 - **Which side**: left of the game's window, as Pawn has its panel on the right; while
-  that shows, the line leaves the upgrade out. Right of ElvUI's bars, which have the
-  icon on the left.
+  that shows, the line leaves the upgrade out. Right of the bars of ElvUI and EllesmereUI,
+  which have the icon on the left.
 - **When**: the line is a child of the window, so it draws when the window shows, also
   for a roll that waited for a free one. ElvUI fills a bar again without hiding it, so
   the start and the end of every roll draw them all.
@@ -121,3 +122,27 @@ What it sells for is in `Core\Prices.lua`, all for the whole stack:
 | Disenchant | the price addon | gear, with its option on |
 
 From 1 gold the copper is left out, from 100 gold the silver too.
+
+## What the group rolls
+
+Both draw the rolls of [04-the-run.md](04-the-run.md) with the same small square, made in
+`UI\RollBadge.lua`: a picture, a border, the choice in the corner, a text below, and a mark
+around it for the winner (gold) or an odd need (red or orange,
+[05-what-is-for-you.md](05-what-is-for-you.md)).
+
+**At the roll window**, `UI\RollFaces.lua`: portraits with a border in the class colour and
+the initials, or the first three letters of a name without a surname.
+
+- They sit between the window and the line, which moves aside for them.
+- Automatic shows everybody who chose at the game's window, and only the odd needs at the
+  bars of ElvUI and EllesmereUI, which show the numbers themselves.
+- Forever's history does not say which roll of the window it is, so there it goes by the item.
+
+**At the group frames**, `UI\GroupRolls.lua`: the item, and after the result the number.
+
+- The frames are found by name, at each draw: ElvUI's party, EllesmereUI's party, the game's
+  raid-style party and its own party frames. The first frame that shows a unit counts.
+- Badges are frames of their own on `UIParent`, anchored to the group frame. The group frames
+  are protected in combat, so nothing on them is changed.
+- Automatic puts them on the side towards the middle of the screen.
+- Nothing in a raid, nor with NeedOrGreed, which shows the same there.

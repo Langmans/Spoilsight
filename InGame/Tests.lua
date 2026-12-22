@@ -172,6 +172,22 @@ function Tests:RollWindowsExist()
     Exists(GameFontNormalSmall)
 end
 
+---What the rolls of the group need (Core\GroupRolls.lua, UI\RollFaces.lua, Core\Needs.lua).
+function Tests:GroupRollsCanBeRead()
+    if Addon.isEra then
+        local history = C_LootHistory --[[@as SpoilsightEraHistory]]
+        Exists(history.GetNumItems)
+        Exists(history.GetItem)
+        Exists(history.GetPlayerInfo)
+    else
+        ---@diagnostic disable-next-line: wrong-flavor-api
+        AreEqual("number", type(C_LootHistory.GetLootHistoryTime()))
+    end
+    Exists(SetPortraitTexture)
+    Exists(PlaySoundFile)
+    Exists(LibStub("LibSharedMedia-3.0"):Fetch("sound", Addon.db.profile.ninjaSound))
+end
+
 ---The launcher (UI\Launcher.lua) and its button on the minimap, and the pictures of the buttons to
 ---the other windows. Whether the button shows is not asked: addons that gather minimap buttons in a
 ---panel of their own (GoodAddons, WindTools) hide it.

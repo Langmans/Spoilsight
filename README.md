@@ -41,8 +41,16 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   how much better it is when the upgrade addon tells ("Upgrade: Protection +5%").
 - When an item comes up for need or greed, a line beside the roll window says what it is to you:
   on your wishlist, an upgrade, for you, not for your specs, or something you have. It works with
-  the game's roll window and with ElvUI's, and never rolls for you. **Help with rolls** in the
-  options switches it off.
+  the game's roll window and with those of ElvUI and EllesmereUI, and never rolls for you.
+  **Help with rolls** in the options switches it off.
+- Beside your group's frames stands each item that is rolled for, with what that member chose. Then
+  comes the number, the winner in gold, and it fades away. It works with the frames of ElvUI,
+  EllesmereUI and the game, not in a raid, and leaves it to NeedOrGreed when you have that.
+- At the roll window stand the portraits of who chose. With ElvUI and EllesmereUI, which count the
+  choices themselves, only of an odd need: red for what their class cannot use, orange for what does
+  not seem to suit them. Point at one for the reason; nothing goes to the chat.
+- A red one also plays a sound, one of the game's or any that your addons share through
+  LibSharedMedia. The **Group rolls** page of the options has all of this.
 - Below that line stands what the item sells for, all of the stack: at the vendor, and in the
   auction house when you have Auctionator or TradeSkillMaster and it does not bind on pickup.
   **With disenchant value** adds what disenchanting it gives; **Value beside a roll** switches it
@@ -98,6 +106,8 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 ![The list of dungeons: the levels each is for, and how many wanted items, upgrades and items for you it has; beside it the tooltip of one, with the items, their bosses and their drop chances](media/dungeons.svg)
 
 ![The line beside the roll window: left of the game's own, right of ElvUI's bars, with what the item is to you and what it sells for](media/rollhelp.svg)
+
+![What the group rolls: beside each party frame the items with that member's choice, then the number and the winner in gold; at the roll window the portraits of who chose, a need on what the class cannot use in red](media/grouprolls.svg)
 
 ![The tooltip of an item that dropped: where its drop chance comes from, and below it who rolled need, greed or pass and how high, the winner with a green check on top](media/rolls.svg)
 

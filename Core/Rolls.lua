@@ -25,6 +25,7 @@ local function IsHidden(roll)
     local IsSecret = Addon.IsSecret
     return IsSecret(roll.playerName) or IsSecret(roll.playerClass) or IsSecret(roll.state) or IsSecret(roll.roll)
 end
+Addon.IsRollHidden = IsHidden
 
 ---The rolls for a drop, best first; of both when a boss dropped the item twice. Who has not chosen
 ---is only in it until the item has gone to somebody.

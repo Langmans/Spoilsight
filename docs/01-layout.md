@@ -6,7 +6,7 @@ adapter, and shows the answers in one window that follows the dungeon run.
 ```
 Spoilsight_<Client>.toc  _Forever (WoW: Forever) and _Vanilla (Classic Era): the same
                   files, other OptionalDeps. Each loads embeds.xml, then the rest
-embeds.xml        Ace3, LibDataBroker and LibDBIcon, loaded from Libs\ (not in the repository)
+embeds.xml        Ace3, LibDataBroker, LibDBIcon and LibSharedMedia, loaded from Libs\ (not in the repository)
 Locales\enUS.lua  the texts (AceLocale)
 Core\Core.xml     the core, in this order:
   Addon.lua       the AceAddon object, names, SpoilsightDB and its defaults,
@@ -27,6 +27,8 @@ Core\Core.xml     the core, in this order:
   Run.lua         the dungeon run: its bosses, the dead ones, the current one
   Drops.lua       what the bosses of this run dropped
   Rolls.lua       who rolled what for a drop
+  Needs.lua       whether somebody's need is odd, and the sound for it
+  GroupRolls.lua  the rolls that go on now, and what each member chose
   Wishes.lua      the wishlist
   Dungeons.lua    counts what each dungeon has for the player
   Commands.lua    /spoil and /spoilsight
@@ -47,7 +49,10 @@ UI\
   Shell.lua       what both windows share: title line, list, footer, dragging
   Window.lua      the loot window
   Dungeons.lua    the list of dungeons
-  RollHelp.lua    the lines beside the roll windows
+  RollBadge.lua   a small square with somebody's choice
+  GroupRolls.lua  those squares at the group frames
+  RollFaces.lua   and as portraits at the roll windows
+  RollHelp.lua    finds the roll windows, and the lines beside them
   Launcher.lua    the launcher for data displays, and its button on the minimap
 InGame\Tests.lua  WoWUnit tests that run in the game; not in releases
 annotations\      types for the editor and the lint (not in the .toc)

@@ -120,6 +120,7 @@ function Addon:GetOptionsTable()
             sources = Addon:SourceOptions(),
             loot = Addon:FilterOptions(),
             fit = Addon:FitOptions(),
+            groupRolls = Addon:GroupRollOptions(),
             wishes = Addon:WishOptions(),
             profiles = ProfileOptions(),
         },

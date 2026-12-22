@@ -27,6 +27,9 @@ UI\Styles\Styles.xml
 UI\Shell.lua
 UI\Window.lua
 UI\Dungeons.lua
+UI\RollBadge.lua
+UI\GroupRolls.lua
+UI\RollFaces.lua
 UI\RollHelp.lua
 UI\Launcher.lua
 #@debug@

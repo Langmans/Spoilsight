@@ -76,6 +76,32 @@ L.ROLL_MINE = "For you"
 L.ROLL_OTHER = "Not for your specs"
 L.ROLL_NO = "You cannot use this"
 
+L.GROUP_ROLLS = "Group rolls"
+L.GROUP_ROLLS_DESC =
+    "What the others in your group choose when an item is rolled for. Red: a need on what their class cannot use. Orange: it does not seem to suit them, but there can be a good reason."
+L.GROUP_FRAMES = "At the group frames"
+L.GROUP_FRAMES_DESC =
+    "Each item beside the frame of every member, with what they chose, and the winner in gold. Not in a raid, and not when you have NeedOrGreed, which does the same."
+L.GROUP_SIDE = "Side"
+L.GROUP_SIDE_DESC = "Of the group frame. Automatic: towards the middle of the screen."
+L.GROUP_SIDE_AUTO = "Automatic"
+L.GROUP_SIDE_LEFT = "Left"
+L.GROUP_SIDE_RIGHT = "Right"
+L.ROLL_FACES = "At the roll window"
+L.ROLL_FACES_DESC =
+    "Portraits of the others with what they chose. Automatic: everybody at the game's own window; only odd needs with ElvUI and EllesmereUI, which show the numbers themselves."
+L.ROLL_FACES_AUTO = "Automatic"
+L.ROLL_FACES_ODD = "Only odd needs"
+L.ROLL_FACES_ALL = "Everybody who chose"
+L.ROLL_FACES_NONE = "Nobody"
+L.NINJA_SOUND = "Sound for a ninja"
+L.NINJA_SOUND_DESC =
+    "Plays once for an item when somebody needs what their class cannot use. The list has the sounds that your addons share; choosing one plays it."
+L.NEED_CANNOT = "Their class cannot use this."
+L.NEED_ARMOR = "It is lighter armor than their class wears."
+L.NEED_SPEC = "Its stats do not suit %s."
+L.NEED_OFFSPEC = "It is for their other spec."
+
 L.FIT = "Class and specs"
 L.FIT_DESC =
     "An item is for you when your class wears that kind of armor or can use that weapon, and its stats suit one of the ticked specs."

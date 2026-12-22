@@ -13,7 +13,7 @@ Addon.needs = { ninja = "ninja", doubtful = "doubtful" }
 local needs = Addon.needs
 
 local WEAPON, ARMOR = 2, 4 -- item classes
-local SOUND, SILENT, DEFAULT = "sound", "None", "Stealing (human female)"
+local SOUND, SILENT, DEFAULT = "sound", "None", "That would be stealing! (human female)"
 
 ---What a character says at loot that is not theirs: the files <Race><Gender>_err_lootdidntkill06.
 ---@type table<string, integer>
@@ -36,7 +36,7 @@ local stealing = {
     ["undead male"] = 542640,
 }
 for who, file in pairs(stealing) do
-    media:Register(SOUND, ("Stealing (%s)"):format(who), file)
+    media:Register(SOUND, ("That would be stealing! (%s)"):format(who), file)
 end
 media:Register(SOUND, "Kobold", 553311) -- mKoboldAggroA
 media:Register(SOUND, "Murloc", 556000) -- mMurlocAggroOld

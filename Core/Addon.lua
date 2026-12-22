@@ -72,7 +72,7 @@ local DEFAULTS = {
         groupRolls = true, -- what the others roll, beside the group frames (UI\GroupRolls.lua)
         groupRollSide = "auto", -- or "LEFT" or "RIGHT"
         rollFaces = "auto", -- the others beside the roll window: or "odd", "all", "none" (UI\RollFaces.lua)
-        ninjaSound = "Stealing (human female)", -- a sound of LibSharedMedia (Core\Needs.lua)
+        ninjaSound = "That would be stealing! (human female)", -- a sound of LibSharedMedia (Core\Needs.lua)
         onlyMine = false, -- the window leaves out what is not for the player
         hidden = {}, -- the kinds of loot left out (Core\Filter.lua)
     },

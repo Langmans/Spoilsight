@@ -13,27 +13,27 @@ Addon.needs = { ninja = "ninja", doubtful = "doubtful" }
 local needs = Addon.needs
 
 local WEAPON, ARMOR = 2, 4 -- item classes
-local SOUND, SILENT, DEFAULT = "sound", "None", "That would be stealing! (human female)"
+local SOUND, SILENT, DEFAULT = "sound", "None", "That would be stealing! (female human)"
 
 ---What a character says at loot that is not theirs: the files <Race><Gender>_err_lootdidntkill06.
 ---@type table<string, integer>
 local stealing = {
-    ["dwarf female"] = 539860,
-    ["dwarf male"] = 539932,
-    ["gnome female"] = 540292,
-    ["gnome male"] = 540349,
-    ["human female"] = 540560,
-    ["human male"] = 540788,
-    ["night elf female"] = 540931,
-    ["night elf male"] = 540972,
-    ["orc female"] = 541199,
-    ["orc male"] = 541278,
-    ["tauren female"] = 542878,
-    ["tauren male"] = 542942,
-    ["troll female"] = 543133,
-    ["troll male"] = 543201,
-    ["undead female"] = 542530,
-    ["undead male"] = 542640,
+    ["female dwarf"] = 539860,
+    ["female gnome"] = 540292,
+    ["female human"] = 540560,
+    ["female night elf"] = 540931,
+    ["female orc"] = 541199,
+    ["female tauren"] = 542878,
+    ["female troll"] = 543133,
+    ["female undead"] = 542530,
+    ["male dwarf"] = 539932,
+    ["male gnome"] = 540349,
+    ["male human"] = 540788,
+    ["male night elf"] = 540972,
+    ["male orc"] = 541278,
+    ["male tauren"] = 542942,
+    ["male troll"] = 543201,
+    ["male undead"] = 542640,
 }
 for who, file in pairs(stealing) do
     media:Register(SOUND, ("That would be stealing! (%s)"):format(who), file)

@@ -53,7 +53,9 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   LibSpecialization, such as BigWigs, tells theirs at once, and Spoilsight tells the group yours.
   The others are inspected when they are near, so they need no addon.
 - An item a quest in your log still needs has a question mark on its icon, and one that starts a
-  quest an exclamation mark. Once you have done that quest, the item turns grey.
+  quest an exclamation mark. Once you have done that quest, the item turns grey. With Questie or
+  LibForeverData it also says why you cannot take a quest: the other faction, another class, a
+  higher level or a quest that comes first. With Polestar, what its guide needs later is marked too.
 - Under the list of bosses stands how much the ones still alive have for you, and how likely it is
   that something from your wishlist still drops.
 - Click the star next to an item to put it on your wishlist. It then goes on top, its boss has a
@@ -125,6 +127,9 @@ the first you have, in the order we think is best for that client:
 One of these knows auction prices and disenchant values, the first one for **Automatic**:
 [Auctionator](https://www.curseforge.com/wow/addons/auctionator), which needs a scan now and then,
 or [TradeSkillMaster](https://www.curseforge.com/wow/addons/tradeskill-master).
+
+These know more about quests: [Questie](https://www.curseforge.com/wow/addons/questie), and on
+Forever [Polestar](https://github.com/fitzforge/polestar) and its LibForeverData.
 
 And these give the window its look: [ElvUI](https://tukui.org/elvui), with the shadow of
 [Eltruism](https://www.curseforge.com/wow/addons/elvui-eltruism) or

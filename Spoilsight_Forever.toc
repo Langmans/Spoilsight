@@ -4,7 +4,7 @@
 ## Author: Langmans
 ## Version: @project-version@
 ## SavedVariables: SpoilsightDB
-## OptionalDeps: Ace3, LibStub, LibSpecialization, WoWUnit, _DebugLog, ForeverDungeonJournal, AtlasLootClassic, SourceSeekDB, DropTables_Data, LootDBLua, Pawn, ForeverLevelingBiS, CheapUpgrades, ForeverGear, Blackthornes_Equipment, GearMatic, GearDelta, Auctionator, TradeSkillMaster, ElvUI, EllesmereUI
+## OptionalDeps: Ace3, LibStub, LibSpecialization, WoWUnit, _DebugLog, ForeverDungeonJournal, AtlasLootClassic, SourceSeekDB, DropTables_Data, LootDBLua, Pawn, ForeverLevelingBiS, CheapUpgrades, ForeverGear, Blackthornes_Equipment, GearMatic, GearDelta, Auctionator, TradeSkillMaster, QuestieDB, LibForeverData, Polestar, ElvUI, EllesmereUI
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_02
 ## X-License: MIT
 ## X-Website: https://github.com/Langmans/Spoilsight
@@ -15,6 +15,7 @@ Locales\enUS.lua
 Core\Core.xml
 Talents\Talents.xml
 Data\StartQuests.lua
+Quests\Quests.xml
 Sources\Sources.xml
 Upgrades\Upgrades.xml
 Wishlists\Wishlists.xml

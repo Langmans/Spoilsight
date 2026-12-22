@@ -4,7 +4,7 @@
 ## Author: Langmans
 ## Version: @project-version@
 ## SavedVariables: SpoilsightDB
-## OptionalDeps: Ace3, LibStub, WoWUnit, _DebugLog, AtlasLootClassic, Pawn, GearMatic, Auctionator, TradeSkillMaster, ElvUI, EllesmereUI
+## OptionalDeps: Ace3, LibStub, WoWUnit, _DebugLog, AtlasLootClassic, Pawn, GearMatic, Auctionator, TradeSkillMaster, QuestieDB, ElvUI, EllesmereUI
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_02
 ## X-License: MIT
 ## X-Website: https://github.com/Langmans/Spoilsight
@@ -14,6 +14,7 @@ Locales\enUS.lua
 Core\Core.xml
 Talents\Talents.xml
 Data\StartQuests.lua
+Quests\Quests.xml
 Sources\Sources.xml
 Upgrades\Upgrades.xml
 Wishlists\Wishlists.xml

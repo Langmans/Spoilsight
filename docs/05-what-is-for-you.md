@@ -131,11 +131,16 @@ least" when a wanted item has no known chance. In whole percents, never above 99
 
 - **Needed by a quest**: a quest's objectives only have the item's name ("Name: 0/5"
   or "0/5 Name"). It is compared whole, so "Aetherwisp" is not taken for "Aetherwisp
-  Bracers".
-- **Starts a quest**: `Data\StartQuests.lua` has which quest, for both clients. No
-  call of the game gives it; [07-development.md](07-development.md) says how to make
-  the file again after a patch.
+  Bracers". Polestar adds what its guide needs for a quest further on.
+- **Starts a quest**: which one, the adapters in `Quests\` tell, Questie first and
+  `Data\StartQuests.lua` last. No call of the game gives it;
+  [07-development.md](07-development.md) says how to make that file again after a patch.
 - **Done**: with the quest known, `C_QuestLog.IsQuestFlaggedCompleted` tells.
+- **Blocked**: Questie or LibForeverData knows what the quest asks. Of the wrong
+  faction, race or class, the item is `no`: that never changes. A level too low or a
+  quest to do first only turns the exclamation mark grey.
+- A mask of races has a bit per race: its ID minus one, but 32 and 33 for the Skyborne
+  (race 95 and 96). `bit.band` stops at 32 bits, so the masks are read by division.
 - An item newer than that file is still recognised on Forever, by the line in its
   tooltip. That line does not say which quest, so such an item never turns grey.
 

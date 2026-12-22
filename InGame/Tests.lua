@@ -93,6 +93,25 @@ function Tests:QuestAndGroupCallsExist()
     Exists(C_Texture.GetAtlasInfo("classicon-priest"))
 end
 
+---What the adapters in Quests\ ask of the addons that are loaded, for An Unsent Letter (2874), which
+---starts the Alliance's Bazil Thredd (373).
+function Tests:QuestAddonsAnswer()
+    local questie = GetLibQuestieDB and GetLibQuestieDB(5, Addon.NAME) or LibQuestieDB
+    if questie then
+        AreEqual(373, questie.Item.startQuest(2874))
+        AreEqual(true, questie.Quest.Exists(373))
+        AreEqual("number", type(questie.Quest.requiredRaces(373)))
+        AreEqual("string", type(questie.Quest.name(373)))
+    end
+    if LibForeverData then
+        local quest = LibForeverData.Quest(373) --[[@as SpoilsightQuest]]
+        AreEqual("number", type(quest.requiredRaces))
+        AreEqual("number", type(quest.requiredLevel))
+        AreEqual("string", type(LibForeverData.Name("quest", 373)))
+    end
+    if Polestar then AreEqual("boolean", type(Polestar.API.IsItemNeeded(2874))) end
+end
+
 ---The arrow, and what the adapters in Upgrades\ ask of the addons that are loaded.
 function Tests:UpgradeCallsExist()
     Exists(C_Texture.GetAtlasInfo("bags-greenarrow"))

@@ -88,6 +88,19 @@ Auctionator's disenchant value is 0 when it knows no price for what comes out, s
 counts as not known. Oribos Exchange has no disenchant value and aux nothing for other
 addons; both are left out.
 
+## Quests
+
+| Addon | Clients | Through | What for |
+|---|---|---|---|
+| Questie | Forever, Era | `GetLibQuestieDB`, QuestieDB's interface for other addons; an older QuestieDB has only the global `LibQuestieDB` | the quest an item starts, and what that quest asks |
+| LibForeverData | Forever | `LibForeverData.Quest` and `Name`, documented in its `Core.lua` | what a quest asks |
+| Polestar | Forever | `Polestar.API.IsItemNeeded` | whether its guide or the quest log still needs an item |
+
+Of LibForeverData's quests that an item starts, 390 are the same in `Data\StartQuests.lua`,
+one differs and two are only there. So the own data is enough for that, and what these
+addons add is whether the player can take the quest. LibForeverData finds no quest by its
+item without reading all of them, so it is not asked for that.
+
 ## Class checks
 
 | Library | What it says | What it lacks |

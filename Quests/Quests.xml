@@ -1,0 +1,7 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- One file per addon that knows about quests, in the order they are asked; the own data last. -->
+    <Script file="Questie.lua"/>
+    <Script file="LibForeverData.lua"/>
+    <Script file="Polestar.lua"/>
+    <Script file="OwnData.lua"/>
+</Ui>

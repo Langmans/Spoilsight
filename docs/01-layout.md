@@ -32,6 +32,7 @@ Core\Core.xml     the core, in this order:
   Options.lua     the options, in the game's settings and in their own window
   Dev.lua         screenshots while testing; a --@debug@ block, not in releases
 Data\             generated: StartQuests.lua, which item starts which quest
+Quests\           quest adapters, a file per addon, and one for the own data
 Sources\          loot and rate adapters, a file per addon
 Upgrades\         upgrade adapters, a file per addon
 Wishlists\        favourite adapters, a file per addon

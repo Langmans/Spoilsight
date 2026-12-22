@@ -246,7 +246,7 @@ end
 local function FindFit(itemID, link)
     local _, _, subtype, equipLoc, _, classID, subclassID = C_Item.GetItemInfoInstant(itemID)
     local fit = fits.mine
-    if Addon.IsQuestDone(itemID) or IsForOthers(itemID) then
+    if Addon.IsQuestClosed(itemID) or IsForOthers(itemID) then
         fit = fits.no
     elseif classID == RECIPE then
         ReadProfessions()

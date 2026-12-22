@@ -140,6 +140,61 @@
 ---@field GetAuction fun(link: string): number?
 ---@field GetDisenchant fun(link: string): number?
 
+---What knows about quests (Quests\); each has only the functions it can answer.
+---@class SpoilsightQuestSource: SpoilsightAdapter
+---@field GetStartQuest? fun(itemID: integer): integer? the quest an item starts
+---@field IsNeeded? fun(itemID: integer): boolean a quest still asks for an item
+---@field GetQuest? fun(questID: integer): SpoilsightQuest? what a quest asks of a character
+---@field GetQuestName? fun(questID: integer): string?
+
+---What a quest asks of a character; the masks are 0 or nil for everyone.
+---@class SpoilsightQuest
+---@field requiredLevel integer?
+---@field requiredRaces integer?
+---@field requiredClasses integer?
+---@field preQuestGroup integer[]? the quests that all have to be done before
+---@field preQuestSingle integer[]? the quests of which one has to be done before
+
+---The part of LibForeverData that is used.
+---@class LibForeverData
+---@field Quest fun(questID: integer): SpoilsightQuest?
+---@field Name fun(kind: string, id: integer): string?
+
+---@type LibForeverData?
+LibForeverData = nil
+
+---The part of QuestieDB that is used. Types\ in QuestieDB has the rest.
+---@class QuestieDBLibrary
+---@field Item QuestieDBItems
+---@field Quest QuestieDBQuests
+
+---@class QuestieDBItems
+---@field startQuest fun(itemID: integer): integer?
+
+---@class QuestieDBQuests
+---@field Exists fun(questID: integer): boolean
+---@field name fun(questID: integer): string?
+---@field requiredLevel fun(questID: integer): integer?
+---@field requiredRaces fun(questID: integer): integer?
+---@field requiredClasses fun(questID: integer): integer?
+---@field preQuestGroup fun(questID: integer): integer[]?
+---@field preQuestSingle fun(questID: integer): integer[]?
+
+---@type QuestieDBLibrary?
+LibQuestieDB = nil
+
+---@type (fun(contract: integer, addonName: string): QuestieDBLibrary?)?
+GetLibQuestieDB = nil
+
+---@class PolestarAPI
+---@field IsItemNeeded fun(itemID: integer): boolean
+
+---@class PolestarAddon
+---@field API PolestarAPI
+
+---@type PolestarAddon?
+Polestar = nil
+
 ---A way to learn the spec of a member of the group (Talents\).
 ---@class SpoilsightTalentSource: SpoilsightAdapter
 ---@field GetSpec fun(unit: string): SpoilsightSpec? nil when it does not know

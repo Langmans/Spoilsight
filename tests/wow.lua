@@ -175,7 +175,7 @@ function NewClient(opts)
     function UnitClass(unit)
         local other = member(unit)
         if other then return other[1] and "Name", other[1] end
-        return class:sub(1, 1) .. class:sub(2):lower(), class
+        return class:sub(1, 1) .. class:sub(2):lower(), class, class == "PALADIN" and 2 or 1
     end
     client.level = 60
     function UnitLevel(unit)
@@ -355,11 +355,12 @@ function NewClient(opts)
                 return "Quest", 60, nil, false, nil, nil, nil, questIDs()[index - 1]
             end
         or nil
+    client.race, client.faction = 1, "Alliance"
     function UnitRace()
-        return "Human", "Human", 1
+        return "Human", "Human", client.race
     end
     function UnitFactionGroup()
-        return "Alliance", "Alliance"
+        return client.faction, client.faction
     end
     function GetRealmName()
         return "Doomhowl"

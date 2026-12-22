@@ -71,6 +71,18 @@ its work over the frames.
 **Talents**: `GetSpec(unit)` gives the spec of a member of the group, or `nil`. There is
 nothing to choose: the first that knows one counts.
 
+**Quests**: each function may be left out, and the first that has an answer counts.
+
+| Function | Gives |
+|---|---|
+| `GetStartQuest(itemID)` | the quest an item starts |
+| `GetQuest(questID)` | what a quest asks: `requiredLevel`, `requiredRaces`, `requiredClasses` (masks), `preQuestGroup` (all needed), `preQuestSingle` (one will do) |
+| `GetQuestName(questID)` | its name |
+| `IsNeeded(itemID)` | whether a quest still asks for an item |
+
+The first two are asked once per item and quest. The core works out from `GetQuest`
+whether the player can take it; the adapter only hands over the facts.
+
 **Style**: see [06-windows-and-styles.md](06-windows-and-styles.md).
 
 ## Adding one

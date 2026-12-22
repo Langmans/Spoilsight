@@ -29,7 +29,9 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
   those out. What you already have, worn, in your bags or in the bank, is dimmed and says so.
 - A green arrow is on what is an upgrade for you, as another addon says it, like Pawn or Cheap
   Upgrades ([all of them](#works-with)). **Upgrade arrow** on the Class and specs page picks which
-  one; without any of them there is no arrow.
+  one; without any of them there is no arrow. When that addon gives a percentage, the gain for the
+  spec you play stands in green behind the item's type ("Retribution +75%"). The percentage on the
+  right is the drop chance.
 - With more than one spec, the tooltip and the line beside a roll say which one an item is for, and
   how much better it is when the upgrade addon tells ("Upgrade: Protection +5%").
 - When an item comes up for need or greed, a line beside the roll window says what it is to you:

@@ -79,6 +79,9 @@ player has or cannot use.
 - `GetUpgradeSpecs` names the specs with their gain, "Fury +12%". For an addon that
   does not name them, the ticked specs the stats suit are named, unless that is all
   of them.
+- `GetUpgradeGain` is the one gain an item's row has room for: that of
+  `Addon:GetMainSpec()`, the tree most points of the talents in use are in, or else the
+  first the addon names. The window asks it once, together with the arrow.
 
 ## Who else it is for
 

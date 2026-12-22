@@ -49,15 +49,31 @@ local named = {}
 ---@type string[]
 local shown = {}
 
----Adds a spec an item is an upgrade for. Without a percentage that says something, as for an empty
----slot, the name stands alone.
+---A spec with its gain, like "Fury +12%".
+---@param name string
+---@param percent number?
+---@return string? text nil without a percentage that says something, as for an empty slot
+local function GainText(name, percent)
+    local rounded = math.floor((percent or 0) + 0.5)
+    return rounded > 0 and rounded < 1000 and ("%s +%d%%"):format(name, rounded) or nil
+end
+
+---Adds a spec an item is an upgrade for; without a percentage the name stands alone.
 ---@param name string?
 ---@param percent number?
 local function AddSpec(name, percent)
     if not name or named[name] then return end
     named[name] = true
-    local rounded = math.floor((percent or 0) + 0.5)
-    shown[#shown + 1] = rounded > 0 and rounded < 1000 and ("%s +%d%%"):format(name, rounded) or name
+    shown[#shown + 1] = GainText(name, percent) or name
+end
+
+---Hands every spec the addon says an upgrade is for to `Add`.
+---@param item string|integer
+---@param Add fun(name: string?, percent: number?)
+local function EachSpec(item, Add)
+    local source = sources:Current() --[[@as SpoilsightUpgradeSource?]]
+    local _, link = C_Item.GetItemInfo(item)
+    if source and source.EachSpec and link then sources:Call(source, "EachSpec", link, Add) end
 end
 
 ---The specs the addon says an upgrade is for, with their gain: "Fire +12%, Frost".
@@ -65,13 +81,34 @@ end
 ---@param ownLink string? the link of one that drops
 ---@return string? specs nil when it does not say
 function Addon:GetUpgradeSpecs(itemID, ownLink)
-    local source = sources:Current() --[[@as SpoilsightUpgradeSource?]]
-    local _, link = C_Item.GetItemInfo(ownLink or itemID)
-    if not source or not source.EachSpec or not link then return nil end
     wipe(named)
     wipe(shown)
-    sources:Call(source, "EachSpec", link, AddSpec)
+    EachSpec(ownLink or itemID, AddSpec)
     return #shown > 0 and table.concat(shown, ", ") or nil
+end
+
+---What PickGain chose, and the name of the spec it looks for.
+---@type string?, string?
+local gain, mainSpec
+
+---Keeps the gain of the main spec, or else the first there is. An addon can say more than the name
+---of the spec, like "Paladin Retribution".
+---@param name string?
+---@param percent number?
+local function PickGain(name, percent)
+    local text = name and GainText(name, percent)
+    if text and (not gain or mainSpec and text:find(mainSpec, 1, true)) then gain = text end
+end
+
+---How much of an upgrade an item is for the spec in use: "Fire +12%". For an item that only gains
+---for another spec, that one.
+---@param itemID integer
+---@return string? gain nil when the addon gives no percentage
+function Addon:GetUpgradeGain(itemID)
+    local spec = self:GetMainSpec()
+    gain, mainSpec = nil, spec and spec.name
+    EachSpec(itemID, PickGain)
+    return gain
 end
 
 ---The dropdown with the addons that can say what an upgrade is.

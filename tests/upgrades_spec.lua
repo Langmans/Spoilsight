@@ -438,6 +438,68 @@ describe("the upgrade arrow", function()
         assert.is_false(lootAddons.addon():GetUpgrade(CHOKER))
     end)
 
+    ---What the second line of an item's row says of its gain.
+    ---@param itemID integer
+    ---@return string?
+    local function gainOf(itemID)
+        return rowOf(itemID).detail:GetText():match("|cff1aff1a(.-)|r")
+    end
+
+    for name, era in pairs(CLIENTS) do
+        it("has the gain of the spec in use in the item's row: " .. name, function()
+            local percents = { Holy = 8, Retribution = 75 }
+            -- AtlasLoot on Era does not have the choker.
+            local item, other = era and BRACERS or CHOKER, not era and BRACERS
+            local client = inDungeon(function()
+                pawn(function(link)
+                    return link == (era and "[Aetherwisp Bracers]" or CHOKER_LINK)
+                end)()
+                _G.PawnGetItemData = function(link)
+                    return link
+                end
+                _G.PawnIsItemAnUpgrade = function()
+                    local list = {}
+                    for _, spec in ipairs({ "Holy", "Retribution" }) do
+                        local percent = percents[spec]
+                        if percent then
+                            list[#list + 1] =
+                                { LocalizedScaleName = "Paladin: " .. spec, PercentUpgrade = percent / 100 }
+                        end
+                    end
+                    return list
+                end
+            end, { era = era })
+            local function redraw()
+                client.Addon:ForgetTalents()
+                client.Addon:ForgetFits()
+                client:advance(1)
+            end
+            -- No talents yet: the first the addon names.
+            assert.are.equal("Holy +8%", gainOf(item))
+            if other then assert.is_nil(gainOf(other)) end
+
+            client.specs = { { 11486, "Holy" }, { 11559, "Retribution" } }
+            client.talentTabs, client.talentPoints = { "Holy", "Retribution" }, { 5, 30 }
+            client.activeSpecs = { 2, 1 }
+            redraw()
+            assert.are.equal("Retribution +75%", gainOf(item))
+
+            percents.Retribution = nil
+            redraw()
+            assert.are.equal("Holy +8%", gainOf(item))
+
+            -- Says nothing: an empty slot, or no percentage at all.
+            percents.Holy = 5000
+            redraw()
+            assert.is_nil(gainOf(item))
+            percents.Holy = 0
+            redraw()
+            assert.is_nil(gainOf(item))
+            assert.is_true(rowOf(item).upgrade:IsShown())
+            assert.are.same({}, client.errors)
+        end)
+    end
+
     it("stays without names when the addon breaks on those", function()
         local client = inDungeon(function()
             pawn(isChoker)()

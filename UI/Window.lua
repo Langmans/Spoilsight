@@ -73,10 +73,14 @@ end
 ---The items that last had the arrow, so it stays while the addon thinks again.
 ---@type table<integer, boolean>
 local hadArrow = {}
+---What the row says of an upgrade's gain, kept with its arrow.
+---@type table<integer, string?>
+local gains = {}
 
 ---Shows the arrow of an upgrade, or has the window ask again when that is not known yet.
 ---@param arrow Texture
 ---@param itemID integer
+---@return string gain what to add to the item's second line
 local function DrawArrow(arrow, itemID)
     if not answered[itemID] then
         local isUpgrade = Addon:GetUpgrade(itemID)
@@ -84,9 +88,12 @@ local function DrawArrow(arrow, itemID)
             askAgain = true
         else
             hadArrow[itemID], answered[itemID], newsAt = isUpgrade, true, GetTime()
+            local gain = isUpgrade and Addon:GetUpgradeGain(itemID)
+            gains[itemID] = gain and "  |cff1aff1a" .. gain .. "|r" or nil
         end
     end
     arrow:SetShown(hadArrow[itemID] == true)
+    return gains[itemID] or ""
 end
 
 ---The group of the list an item is in.
@@ -141,9 +148,9 @@ local function DrawItem(row, item, run)
     row.quest:SetShown(quest ~= nil)
     local winner = hasDropped and Addon.GetWinner(run, current, item.itemID)
     if group == OWNED then detail = Addon.IsLearned(item.itemID) and ITEM_SPELL_KNOWN or L.OWNED end
-    row.detail:SetText(winner or detail .. Addon.OriginLabel(item))
+    local gain = DrawArrow(row.upgrade, item.itemID)
+    row.detail:SetText(winner or detail .. gain .. Addon.OriginLabel(item))
     row.tick:SetShown(hasDropped)
-    DrawArrow(row.upgrade, item.itemID)
     row:SetAlpha(hasDropped and 1 or drops and FADED or fitAlpha[group] or 1)
 end
 

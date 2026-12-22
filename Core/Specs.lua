@@ -242,6 +242,16 @@ local function ReadActive()
     return found
 end
 
+---The spec most points of the talents in use are in.
+---@return SpoilsightSpec? spec nil before the first point
+function Addon:GetMainSpec()
+    local list = self:GetSpecs()
+    if Addon.isEra then return TopTab(list, false) end
+    ---@diagnostic disable-next-line: wrong-flavor-api
+    local configID = C_ClassTalents.GetActiveConfigID()
+    return configID and TopGroup(list, configID) or nil
+end
+
 ---A spec of any class by its group in Forever's talent tree, with its English name: the game only
 ---names those of the player and of who was inspected.
 ---@param groupID integer

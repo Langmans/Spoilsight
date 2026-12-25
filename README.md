@@ -118,7 +118,7 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 
 ![The tooltip of an item that dropped: where its drop chance comes from, and below it who rolled need, greed or pass and how high, the winner with a green check on top](media/rolls.svg)
 
-![The General page of the options: what the window does on entering a dungeon, its style, the boss portraits, which way it grows and the help with rolls; beside it the Style list, with a style of an addon you do not have in grey](media/options.svg)
+![Every page of the options, one below the other: what the window does on entering a dungeon, its style, the boss portraits, which way it grows and the help with rolls; the addons it takes loot from; what an item shows; the group frames and the roll window; the wishlist](media/options.svg)
 
 ## Works with
 

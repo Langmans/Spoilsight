@@ -6,6 +6,7 @@
 ## SavedVariables: SpoilsightDB
 ## OptionalDeps: Ace3, LibStub, LibSpecialization, WoWUnit, _DebugLog, ForeverDungeonJournal, AtlasLootClassic, SourceSeekDB, DropTables_Data, LootDBLua, Pawn, ForeverLevelingBiS, CheapUpgrades, ForeverGear, Blackthornes_Equipment, GearMatic, GearDelta, ForeverMyBis, Bistooltip, LoonBestInSlot, Auctionator, TradeSkillMaster, QuestieDB, LibForeverData, Polestar, ElvUI, EllesmereUI
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_02
+## Category: Loot
 ## X-License: MIT
 ## X-Website: https://github.com/Langmans/Spoilsight
 

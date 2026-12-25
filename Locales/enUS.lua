@@ -4,7 +4,6 @@ local addonName = ...
 local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "enUS", true)
 
 L.GENERAL = "General"
-L.GENERAL_DESC = "Shows the loot of the dungeon you are in, boss by boss, with the drop chances."
 L.HELP_OPTIONS = "opens or closes the options"
 L.HELP_SHOW = "shows or hides the loot window; with an instance ID, that dungeon's (389: Ragefire Chasm)"
 

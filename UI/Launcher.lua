@@ -7,7 +7,7 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
-local ICON = "Interface\\Icons\\INV_Misc_Spyglass_02"
+local ICON = C_AddOns.GetAddOnMetadata(Addon.NAME, "IconTexture") --[[@as string]]
 
 ---A right-click is for the options, any other for the loot window in a dungeon and the list of
 ---dungeons outside one.

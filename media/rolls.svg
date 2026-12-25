@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 646 290" width="646" height="290" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="12">
   <title>The tooltip of an item that dropped: where its drop chance comes from, and below it who rolled need, greed or pass and how high, the winner with a green check on top</title>
+<defs><symbol id="wow-inv-axe-09" viewBox="0 0 48 48"><image width="48" height="48" href="data:image/webp;base64,UklGRrwEAABXRUJQVlA4ILAEAACQFQCdASo0ADQAPlEmjkUjoiEUDAWoOAUEoAwcOk+4nk+XR0gLuK3mOu0fuXhH4uPPmalkznF/r+Hf3efymhRZg4ou4340GQP0Ks9v0p7Av60f8PsAeiqZJzSlDAfDaCk+2lTIz3bImZ2zNMuAbgZ7oQQEcfcZaqWxBe4BysA7ItZZGnAyoAQzAvu9N1KddOSmvqT0iDMwDPs3Lgu/ltB6wXlRE2wqGMYjzaBDOK+47mgQAsMIAP7/ncEL/9uxP/NDSlw5Hef/PIHw9WD/jeiQrbgA7H3xh2cl4QD5iaiVU2eIZfP2IA70j96gG1sRlxn3j2uWGnPBN7v4znFt0YAS+SJSxO14bFPCei2X1dsfkzbdz+ts/fhLzWje4Gaz+b4IDZBDFm/bC639G4kp/F7Jw2d4iugTGdVCGXtP6Ta5sw9kStEaro9s2s1OvT3VSMmjaOY3lutcHBo0Jii0Pg5R0bwVvQ8//fCHbV0c9Ev0797mWYvTGgIJ12/Vg5B8iZ2igOuAA63N4rBjX0wWbHLIjdFniLF0j8MKZwgukSb9xAnBJT/8u9GHjXImFWbhxr911htf6a3hZ/LMaPwjoq1O7a/qoMpj2d+wO8Lklvd3yzL0BhRuggMV93Wp67Vz9ZzpPYbZdfaf9yDG8w1H7Zg85J2f+IkdKX8xnv78rS0IQBNoSF0HmdqBE2JlN26TsuCeGUOYPCaDDIqcWeBOLqZzk796o1DSGyQixc5iPPQbNh05D+3hbuwI3jZB30SoaeNInwrtePbfQMoajEp+K30Hlo64mVCV8/JPwG2HUSM7Xr20gn0E5/z67F4ToCw/eJIf59EWtd5mGxCKlAHEoaMo+kB3ku8A0sY/Y3mBssS5QLfvBa9NOBkE71sl+nCAUJUE2bamc/VbripMYDbwFojKAfldf5DmM61pjcAUmDQIIfpnCtPhwspv/6dNirn4nTrGGt5WeTXEvormICUF1wX/DyKvnDy1gqT5q4GNsYJj5uoeFdmoiEGa13u73hd2jeU4v3uOljZ7S9Yx+z5P+PXErgBh+/5oXY/6eWeytwulNNFXQ/iaX+hprPY/8SuM8WDJpTv4iH6qy7+rW5BNfoKfX7o6yVRFWnq5ORy+yt9cf6LMGrkZOmGWwW/jWmNiXivcHWJmIztpRQTg3mSmNtf66D0LPOVaREDnKs6jFMxwbfV2ym9N1lPvkj2zUpjCD0CXie+u93JnARGjB2+RTYVr/iSuVU2cdrjEb1b5MyYq2xy1rjSobK8znnA97PoKxfpq+8CxGPCLzYHB6mYZE1dSjcVQTJqAxpIgdy2kGTrNwFFXLLV+Opq/eJ77zWNF6Tjz2ni5va5UloSQkAHBmvo79BbwSBxpG6CaUKS1V0cNno7XLl0GJwxC9U5zX1jKAx38H/58GIids/74bJz8ES6WeXk67W7nmnAsuH9QJmpBmrKsJTL1PcrxkwJU+AIYAK1C+kbU3SwPWKyQemjxqV1ezd2OfQEWUB0NoKs5nzBq5ZdUDpaFgbpD9Q9eMzab+i20DbVxItSG7wRG8xAUIBJwnCsvExWaLbfpOsrAJbDSFJTjCSHJ0rZ7LQoJl8EAAAA="/></symbol></defs>
   <defs>
     <style>
       .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
@@ -24,7 +25,7 @@
   <!-- The item's line in the window: the winner stands under its name -->
   <g transform="translate(20 66)">
     <rect class="win" width="300" height="42" rx="5"/>
-    <rect x="8" y="8" width="26" height="26" fill="#4f5a66" stroke="#555555"/><path d="M14 29L28 14" stroke="#c9d3dc" stroke-width="4"/>
+    <rect x="8" y="8" width="26" height="26" fill="#4f5a66" stroke="#555555"/><use href="#wow-inv-axe-09" x="8.5" y="8.5" width="25" height="25"/>
     <path class="tick" d="M25 30l4 5 8-11"/>
     <text class="rare" x="42" y="20" font-size="12.5">This one dropped</text>
     <text x="42" y="33" font-size="10.5" fill="#f48cba">Bea</text><use href="#need" transform="translate(73 29) scale(.8)"/><text class="white" x="82" y="33" font-size="10.5">87</text>

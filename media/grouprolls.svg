@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" font-family="Verdana, Segoe UI, Arial, sans-serif" font-size="12">
   <title>What the group rolls: beside each party frame the items with that member's choice, at the roll window the portraits of who chose, and the tooltips of three odd needs</title>
+<defs><symbol id="wow-inv-sword-27" viewBox="0 0 48 48"><image width="48" height="48" href="data:image/webp;base64,UklGRuIDAABXRUJQVlA4INYDAACwEwCdASo0ADQAPlEgjUSjoiEWCq5kOAUEtgBgMNdqzxL/D+bHXH6P+GMmf6Jfzf2x9qDzAOfL5gP0g9Fr1P+gB0lHoPeWX7LXlD3PrwnfJv46rDGV+RL6d3+TLbXXBAKeUUzoK36yN+3hAVDs6bOIX5CjbuWyEvBX7latDMJU0mDqhO/rbCO7W6SRC9SDdANDrBQDNrhCGyDqC6TRuzqkgP/SjUYAAP7//k4dHB1wt8R3WjU2ycENmgrvrbFqMBnvk0++uBC6EoJ1Qx3qvKPXmzyjFgzz3YG9TsouwO3DYfhBRJqdBrjAVe3CbFhnsuTZ/+UfqH3f7wGR1xc5F4buzHFz9HnW5eKsb5tSD7BKWVGkpB2Ap3PbRtjaHkYVBT6mgoAeOMBrA6vxk6UyAF/wtNCogaSDU98A4UsljvmwDtCbS845fLcEjeKegVDo3pwNEU7ZJmri4c6gkFYBnCQq5PTF+Hr9YZpHBdJYB2bOm0HgLkzsXAaXo/0smcUc6ojIMOYFt/PEt8//lehy0ZDmtNZ6GdPRjz5ETckHUhvysqD+XCfxmpjuC3iBOkRX/ffUV0AS57pAmKPiJ3f2HZdNbMhVa8V/4X4+5zY72TvWnjfC88fEyFTsFRBz9S9ai7n3d3r7r8U3Qliz5UUxMU7PLtrUNIHw9ZguHJCgfkcPlDkE9MQyzhWyPQogU/gHyShfFvTCgCkX1kySpzXAfvoZnCCHiI+94sS/5LTOPGhCGi0tlhlLRzpJGmLKFQT5HWZ6S9nI5K1k/HyZGexqRZo97ywopQmgt36yUeGvF0ZjIHmOaT8e0qfygi/RbErbDHRwWLt4pTQfUf/+lzg3wBajwkAvILf65CD87pil2t9hv4eqFxS+v/9172yel4xMUWSyfMQglIehgs+mmN/xG1yZzPrXMJUEu6PfMrawHYymMP6WC+820yt2hremv+13W/y/yLPlOZGM8WftCxShitFf14ilhf9/uP6zd3u7ZFHm6yPmI/KEXkvpZ181ojPIHWwv/f/ZcqNf4f1k17Ep2V7VzedTSaAShdBRjEnMFWL0yw7kU+eerQFpuWC51MqMxD2sF6B1oD+CEwRD7AfgR5jvoawKG3mKpg1IWoEW+WXdsyQ+9l9s+yB8w/EQJPMkU7WnvubCTE/uZRS6pwvL4dKSijchNnCU0fHepBXiKq+g871a3pORAa5/CXpBiT/hf7xQI4jgADyoyzM1F8LStTj7qGmnsY/IXzInnm/+Gue208N0DyH8prYKqFZjqNGlzNe5ANx1GjYB1BC62XWhdl7msAAXEAAA"/></symbol>
+<symbol id="wow-inv-jewelry-ring-03" viewBox="0 0 48 48"><image width="48" height="48" href="data:image/webp;base64,UklGRtoEAABXRUJQVlA4IM4EAADwFQCdASo0ADQAPk0ejEQioaEYDAb8KATEtgBajX2eH8M8xOnf3b8SZPX0IfyPPX6gPFV6RPmI81z0AegB/af8B1mvoPeWl7IX7dfuN8AH7GavTtowZ+2UAf83wvy1r0lx0BeL6Q9AH0X7BfSqLNAX7fUcJH2RtIAVbUKfv7cXLZK8kufK5jB7L702Fc2Lx/kLJSXXY0wtWf4bkODGXg6dMxGmnH9MRPU6cSC4Fz+JCWUsX3c+IP4AAP7/+Pmv/7IP/hapj2fEYA2rJjePI+5p/xhkQTMhQSHf1runqrT9etkT9gRyZSPUr1+PWvwtoJ5Px/0B/QZBsIr/qDt3k9QT3suuo1MswuY+NoL5KGE62tJHMI8F7ANolNe//Kv8+n4HdLytcUYSdgOJ7+yaPIOA4Nfdlpd6pwERYr0ysFkIgLCfqBT/1cJxEdZy/G59hcy2EQQTrBO9oSuKQ/McH3WHqJ87N9jWYFMrXL7RldbiUIBjLmVNs7Q8C+BzqhORmyXVwwlb8bDB00LBRzI9JH0o9zvec576wiaqxqU/gtXUGA3CtraREVumXQkUjeM7NRM1FRU49QCYd17j6P0fUZs+naze4GO4vgI5oK/xc37BIXYbhuBaLjnW62sE2P2Lg3NvBu6R/1maNpyp18eudnlbZArL2SHYUaKXHQLrf+GN73yVy6so3x0HJzmd9iqSCBd4rt5yhtFdRd4PN0S88XQnRos8fzut5njzm00E7eR1f3xt7nyoATHRnWSEnR6lVCkDHPVIsPtyV//6X4Xx/cGnOlJNsQBMz/AQnwlKqadxD5kkXkPlFtCOPui8Hbc7ysQR1YCNMvw8NCLH1FpM/1cPTWM9yBWnlCBqEEc2f/MwcwFNPBjfsQY41wjCkv6wGxg4Qe39bAvHbmQ3eUIcrAM50FNzkhWb5cTLQ7Ut4mGG8/s97jmX6NHYDuv/AkPDk8yVA4CI9Or+TRhSIoEDnSlS3rv0ivjZfWNqHDR/EZF/8ongM0I8qH4pzM83YJ0ng1iMCy/hw8gOkn4eOl7Er8ePeFa5KH/vKQDU5+W3p1RJDjt7Kv/5LZGV+6LOsyyKTz0ma5s9lyM3zNlr8vFE+w4An9f3Hu12d/Fo38Ya+X3d85KDdmrl402Jasu73kjyRtoY19cfN4r3W90XEI2yH4XoXSBO9OyXu32R7Sd39rH//QkkzjeWcBKItYp5zmbY2tKJYo8RS58dkPpg5Jr29uqetxnRSnoDRUzoDpR9A0fk281anngV+MQn6xkvj1wxbRQBPMAWVCzDV5rG2bN+ezKWdjCjeCMWpf6BfxHThXUUmk2UgK/Uvog424rp7EaAc4PHijjAPzAt9jWTI9VrJzuwbKp/2AfrPWBHZUYxnwcDSXe6AL1/llYH3FDQMyn0DviYF6lID9toEFa1wXVqGzcypyR5J0liXYqlS2RL/4aOBhJi8ZN3SRQaXsTSs4Z6/ocgtzwNMMXJu6QGOJQXIi1zbBOE60C+4jieh81wcFD1wcSlhdNvobuKiw2hv4VeHaYWlC2cpouSLr9xR0/3JbhxtT7JXVuqxuMLw+9dFyctvlVtkO0L83LphufYWzgoU34PgWxV2yV+FTH2XILOAIbrrfQ1o2/6RIdEtCrRKAA="/></symbol></defs>
   <defs>
     <style>
       .col { fill: #d8d8e0; font-size: 14px; font-weight: bold; }
@@ -30,8 +32,8 @@
     <g id="holy"><rect x="-6" y="-6" width="12" height="12" fill="#6b5414" stroke="#000"/><path d="M0-4v8M-3-1h6" stroke="#ffe680" stroke-width="2"/></g>
     <g id="arms"><rect x="-6" y="-6" width="12" height="12" fill="#4a1d14" stroke="#000"/><path d="M-3 3l6-6M-3 0l3 3" stroke="#e0d8d0" stroke-width="1.500"/></g>
     <g id="dps"><circle r="6" fill="#7a2020" stroke="#d9b45a"/><path d="M-2.500 2.500l5-5" stroke="#fff" stroke-width="1.500"/></g>
-    <rect id="one" class="item" width="26" height="26"/>
-    <rect id="two" class="item second" width="26" height="26"/>
+    <g id="one"><rect class="item" width="26" height="26"/><use href="#wow-inv-sword-27" x="1" y="1" width="24" height="24"/></g>
+    <g id="two"><rect class="item second" width="26" height="26"/><use href="#wow-inv-jewelry-ring-03" x="1" y="1" width="24" height="24"/></g>
     <rect id="gold" x="-4" y="-4" width="34" height="34" fill="#ffd100"/>
     <g id="head"><circle class="skin" cx="10" cy="8" r="5"/><path class="skin" d="M2 20c0-9 16-9 16 0z"/></g>
   </defs>
@@ -59,7 +61,7 @@
   <text class="col" x="470" y="32">At the roll window</text>
   <text class="note" x="470" y="48">the game's own: everybody who chose</text>
   <g transform="translate(690 66)">
-    <rect class="game" width="250" height="60" rx="6"/><rect class="icon" x="10" y="9" width="34" height="34"/><rect class="time" x="10" y="49" width="150" height="5"/>
+    <rect class="game" width="250" height="60" rx="6"/><rect class="icon" x="10" y="9" width="34" height="34"/><use href="#wow-inv-sword-27" x="11" y="10" width="32" height="32"/><rect class="time" x="10" y="49" width="150" height="5"/>
     <text class="rare" x="52" y="31">Cruel Barb</text>
   </g>
   <g transform="translate(662 80)"><rect class="face" width="20" height="20" stroke="#c69b6d"/><use href="#head"/><use href="#arms" x="1" y="1"/><use href="#need" x="19" y="1"/><text class="below" x="10" y="33">CS</text></g>
@@ -69,7 +71,7 @@
 
   <text class="note" x="470" y="166">ElvUI and EllesmereUI count the choices themselves: only an odd need</text>
   <g transform="translate(470 178)">
-    <rect class="icon" width="30" height="30"/><rect class="elv" x="33" width="240" height="30"/><rect class="time" x="33" y="22" width="160" height="8"/>
+    <rect class="icon" width="30" height="30"/><use href="#wow-inv-sword-27" x="1" y="1" width="28" height="28"/><rect class="elv" x="33" width="240" height="30"/><rect class="time" x="33" y="22" width="160" height="8"/>
     <text class="rare" x="40" y="16">Cruel Barb</text>
   </g>
   <g transform="translate(755 178)"><rect x="-4" y="-4" width="28" height="28" fill="#ff1a1a"/><rect class="face" width="20" height="20" stroke="#ffffff"/><use href="#head"/><use href="#dps" x="1" y="1"/><use href="#need" x="19" y="1"/><text class="below" x="10" y="35">FM</text></g>

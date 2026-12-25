@@ -8,6 +8,10 @@
 
 Shows the loot of the dungeon you are in, boss by boss, with the drop chances and what is for you.
 
+> [!NOTE]
+> **Inspiration:** the loot tables in AtlasLoot and the dungeon journals. I wanted to see what a boss drops while
+> I stand in front of it, without looking it up.
+
 ![The loot window three ways: a boss's loot with the drop chances, what is for the player on top and the rest dimmed; the list of bosses with the killed ones ticked off; and the single line it starts as. After a kill the drop has a green check and its winner](media/window.svg)
 
 ## Use

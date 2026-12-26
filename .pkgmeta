@@ -65,7 +65,7 @@ externals:
   # Its dropdowns for sounds, fonts and textures; our own library; the tag is its MINOR.
   Libs/LibTakeYourPick-1.0:
     url: https://github.com/Langmans/LibTakeYourPick-1.0.git
-    tag: 2
+    tag: 3
   # The icons and shadows a player has in ElvUI, Eltruism, WindTools and Details.
   Libs/LibElvLook-1.0:
     url: https://github.com/Langmans/LibElvLook-1.0.git

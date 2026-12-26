@@ -120,6 +120,7 @@ end
 ---@return table
 function Addon.NinjaSoundOption(order)
     local option = { type = "select", name = L.NINJA_SOUND, desc = L.NINJA_SOUND_DESC, order = order, width = 1.5 }
+    option.dialogControl = "TakeYourPick-Sound"
     option.values = function()
         local values = {}
         for name in pairs(media:HashTable(SOUND)) do

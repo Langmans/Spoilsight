@@ -52,4 +52,20 @@ describe("the in-game tests", function()
             end
         end)
     end
+
+    it("name everything the client does not know, not only the first", function()
+        local unit = FakeWoWUnit()
+        _G.WoWUnit = unit
+        NewClient({ dev = true }):login()
+        _G.Screenshot, _G.C_EventUtils.IsEventValid = nil, nil
+        _G.C_Texture.GetAtlasInfo = function() end
+        for _, test in ipairs(unit.groups[1].tests) do
+            if test.name == "CallsExist" then
+                local _, err = pcall(test.run)
+                for _, name in ipairs({ "Screenshot", "C_EventUtils.IsEventValid", "BossBanner-PortraitBorder" }) do
+                    assert.is_truthy(tostring(err):find(name, 1, true), name .. " is not in: " .. tostring(err))
+                end
+            end
+        end
+    end)
 end)

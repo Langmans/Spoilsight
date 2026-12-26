@@ -13,59 +13,92 @@ local Addon = ns
 local AreEqual, Exists = Unit.AreEqual, Unit.Exists
 local Tests = Unit(Addon.NAME, "PLAYER_LOGIN")
 
+-- A failed check ends its test, and Exists does not say of what. So names are looked up as a list, and
+-- a test compares all that are missing with "" at once.
+
+---Adds the names that are not there to the missing ones.
+---@param missing string[]
+---@param names string[] with dots for what is in a table: C_Timer.After
+---@param root table? where to look, the globals without one
+local function LookUp(missing, names, root)
+    for _, name in ipairs(names) do
+        local value = (root or _G) --[[@as WoWUnitValue]]
+        for key in name:gmatch("[^.]+") do
+            value = (type(value) == "table" and value[key] or nil) --[[@as WoWUnitValue]]
+        end
+        if not value then missing[#missing + 1] = name end
+    end
+end
+
+---Adds the atlases the client does not have to the missing ones.
+---@param missing string[]
+---@param atlases string[]
+local function LookUpAtlases(missing, atlases)
+    for _, atlas in ipairs(atlases) do
+        if not C_Texture.GetAtlasInfo(atlas) then missing[#missing + 1] = atlas end
+    end
+end
+
 ---What the styles ask of ElvUI and EllesmereUI (UI\Styles), for the one that is loaded.
 function Tests:SkinCallsExist()
+    local missing = {}
     if ElvUI then
         local engine = (ElvUI --[[@as ElvUIEngine[] ]])[1]
-        local skin = engine:GetModule("Skins")
-        Exists(skin.HandleNextPrevButton)
-        Exists(skin.HandleCloseButton)
-        Exists(skin.HandleIcon)
-        Exists(engine.Media.Textures.PlusButton)
-        Exists(engine.Media.Textures.MinusButton)
-        Exists((UIParent --[[@as ElvUIFrame]]).SetTemplate)
+        LookUp(missing, { "HandleNextPrevButton", "HandleCloseButton", "HandleIcon" }, engine:GetModule("Skins"))
+        LookUp(missing, { "Media.Textures.PlusButton", "Media.Textures.MinusButton" }, engine)
+        LookUp(missing, { "UIParent.SetTemplate" })
     end
-    if EllesmereUI then Exists(EllesmereUI.RegisterSkin) end
+    if EllesmereUI then LookUp(missing, { "EllesmereUI.RegisterSkin" }) end
+    if not Addon.isEra then
+        LookUpAtlases(missing, {
+            "Talents-Main-Ring-c60",
+            "UI-Frame-Metal-CornerTopLeft",
+            "RedButton-Exit",
+            "RedButton-Expand",
+            "RedButton-MiniCondense",
+        })
+    end
+    AreEqual("", table.concat(missing, ", "))
     if not Addon.isEra then
         -- Forever's own art, in the size the strips are cut for.
-        Exists(C_Texture.GetAtlasInfo("Talents-Main-Ring-c60"))
         AreEqual(95, (C_Texture.GetAtlasInfo("UI-Frame-Metal-CornerTopLeft") --[[@as AtlasInfo]]).width)
-        Exists(C_Texture.GetAtlasInfo("RedButton-Exit"))
-        Exists(C_Texture.GetAtlasInfo("RedButton-Expand"))
-        Exists(C_Texture.GetAtlasInfo("RedButton-MiniCondense"))
     end
     Exists(Addon:GetStyle())
 end
 
 function Tests:CallsExist()
-    Exists(C_Timer.After)
-    Exists(C_AddOns.GetAddOnMetadata)
-    Exists(Settings.RegisterAddOnCategory)
-    Exists(Screenshot)
-    Exists(GetInstanceInfo)
-    Exists(GetRealZoneText)
-    Exists(C_Item.GetItemInfo)
-    Exists(C_Item.GetItemInfoInstant)
-    Exists(C_Item.GetItemQualityColor)
-    Exists(IsModifiedClick)
-    Exists(HandleModifiedItemClick)
+    local missing = {}
+    LookUp(missing, {
+        "C_Timer.After",
+        "C_AddOns.GetAddOnMetadata",
+        "Settings.RegisterAddOnCategory",
+        "Screenshot",
+        "GetInstanceInfo",
+        "GetRealZoneText",
+        "C_Item.GetItemInfo",
+        "C_Item.GetItemInfoInstant",
+        "C_Item.GetItemQualityColor",
+        "IsModifiedClick",
+        "HandleModifiedItemClick",
+        "C_EventUtils.IsEventValid",
+        "GetNumLootItems",
+        "GetLootSlotLink",
+        "GetLootRollItemLink",
+        "tContains",
+        "GetServerTime",
+        "INSTANCE_RESET_SUCCESS",
+        "SetPortraitTextureFromCreatureDisplayID",
+        "ITEM_CLASSES_ALLOWED",
+    })
+    if Addon.isEra then
+        LookUp(missing, { "GetNumTalentTabs" })
+    else
+        LookUp(missing, { "C_ClassTalents.GetActiveConfigID", "C_LootHistory.GetSortedDropsForEncounter" })
+    end
+    LookUpAtlases(missing, { "ChallengeMode-SpikeyStar", "BossBanner-PortraitBorder" })
+    AreEqual("", table.concat(missing, ", "))
     ---@diagnostic disable-next-line: wrong-flavor-api
     Exists(C_Item.GetItemStats or GetItemStats)
-    Exists(C_EventUtils.IsEventValid)
-    Exists(GetNumLootItems)
-    Exists(GetLootSlotLink)
-    Exists(GetLootRollItemLink)
-    Exists(tContains)
-    Exists(GetServerTime)
-    Exists(INSTANCE_RESET_SUCCESS)
-    Exists(SetPortraitTextureFromCreatureDisplayID)
-    Exists(C_Texture.GetAtlasInfo("ChallengeMode-SpikeyStar"))
-    Exists(C_Texture.GetAtlasInfo("BossBanner-PortraitBorder"))
-    ---@diagnostic disable-next-line: wrong-flavor-api
-    Exists(Addon.isEra or C_LootHistory.GetSortedDropsForEncounter)
-    Exists(ITEM_CLASSES_ALLOWED)
-    ---@diagnostic disable-next-line: wrong-flavor-api
-    Exists(Addon.isEra and GetNumTalentTabs or C_ClassTalents.GetActiveConfigID)
 end
 
 -- The fourth value is the hex code, not an alpha to pass on to SetTextColor.
@@ -75,22 +108,29 @@ end
 
 ---What the wishlist asks of the client (Core\Wishes.lua): one of the two ways to add to a tooltip.
 function Tests:WishlistCallsExist()
-    Exists(C_Item.GetItemCount)
-    Exists(Item.CreateFromItemID)
-    Exists(C_Texture.GetAtlasInfo("auctionhouse-icon-favorite"))
-    Exists(C_Texture.GetAtlasInfo("auctionhouse-icon-favorite-off"))
+    local missing = {}
+    LookUp(missing, { "C_Item.GetItemCount", "Item.CreateFromItemID" })
+    LookUpAtlases(missing, { "auctionhouse-icon-favorite", "auctionhouse-icon-favorite-off" })
+    AreEqual("", table.concat(missing, ", "))
     Exists(GameTooltip:HasScript("OnTooltipSetItem") or TooltipDataProcessor.AddTooltipPostCall)
 end
 
 ---The quest log, which each client reads in its own way, and the group (Core\Quests.lua, Core\Group.lua).
 function Tests:QuestAndGroupCallsExist()
-    Exists(C_QuestLog.GetQuestObjectives)
-    Exists(C_QuestLog.IsQuestFlaggedCompleted)
-    ---@diagnostic disable-next-line: wrong-flavor-api
-    Exists(Addon.isEra and GetQuestLogTitle or C_QuestLog.GetInfo)
-    Exists(ITEM_STARTS_QUEST)
-    Exists(UnitInRaid)
-    Exists(C_Texture.GetAtlasInfo("classicon-priest"))
+    local missing = {}
+    LookUp(missing, {
+        "C_QuestLog.GetQuestObjectives",
+        "C_QuestLog.IsQuestFlaggedCompleted",
+        "ITEM_STARTS_QUEST",
+        "UnitInRaid",
+    })
+    if Addon.isEra then
+        LookUp(missing, { "GetQuestLogTitle" })
+    else
+        LookUp(missing, { "C_QuestLog.GetInfo" })
+    end
+    LookUpAtlases(missing, { "classicon-priest" })
+    AreEqual("", table.concat(missing, ", "))
 end
 
 ---What the adapters in Quests\ ask of the addons that are loaded, for An Unsent Letter (2874), which
@@ -114,30 +154,31 @@ end
 
 ---The arrow, and what the adapters in Upgrades\ ask of the addons that are loaded.
 function Tests:UpgradeCallsExist()
-    Exists(C_Texture.GetAtlasInfo("bags-greenarrow"))
+    local missing = {}
+    LookUpAtlases(missing, { "bags-greenarrow" })
     if PawnIsReady then
-        Exists(PawnShouldItemLinkHaveUpgradeArrow)
-        Exists(PawnIsItemAnUpgrade)
-        Exists(PawnGetItemData)
+        LookUp(missing, { "PawnShouldItemLinkHaveUpgradeArrow", "PawnIsItemAnUpgrade", "PawnGetItemData" })
     end
-    if ForeverLevelingBiS_API then Exists(ForeverLevelingBiS_API.IsUpgrade) end
-    if CheapUpgrades then Exists(CheapUpgrades.WatchedInfo) end
-    if ForeverGearAPI then Exists(ForeverGearAPI.GetActiveProfileName) end
+    if ForeverLevelingBiS_API then LookUp(missing, { "ForeverLevelingBiS_API.IsUpgrade" }) end
+    if CheapUpgrades then LookUp(missing, { "CheapUpgrades.WatchedInfo" }) end
+    if ForeverGearAPI then LookUp(missing, { "ForeverGearAPI.GetActiveProfileName" }) end
     if BlackthornesEquipment then
-        Exists(BlackthornesEquipment.Compare.WearableUpgrade)
-        Exists(BlackthornesEquipment.OffSpec.Judge)
+        LookUp(missing, { "BlackthornesEquipment.Compare.WearableUpgrade", "BlackthornesEquipment.OffSpec.Judge" })
     end
-    if GearMatic then Exists(GearMatic.BagOverlay.MarkerVerdict) end
-    if GearDelta then Exists(GearDelta.Model.CompareItem) end
+    if GearMatic then LookUp(missing, { "GearMatic.BagOverlay.MarkerVerdict" }) end
+    if GearDelta then LookUp(missing, { "GearDelta.Model.CompareItem" }) end
     if ForeverMyBis then
-        Exists(ForeverMyBis.Compare)
-        Exists(ForeverMyBis.UpgradeVerdict)
-        Exists(ForeverMyBis.INVTYPE_SLOTS.INVTYPE_NECK)
+        LookUp(missing, {
+            "ForeverMyBis.Compare",
+            "ForeverMyBis.UpgradeVerdict",
+            "ForeverMyBis.INVTYPE_SLOTS.INVTYPE_NECK",
+        })
         -- The names that Spoilsight makes for the player's own specs.
         for _, spec in ipairs(Addon:GetSpecs()) do
-            Exists(ForeverMyBis.specs[Addon.GetSpecSlug(spec)])
+            LookUp(missing, { "ForeverMyBis.specs." .. Addon.GetSpecSlug(spec) })
         end
     end
+    AreEqual("", table.concat(missing, ", "))
 end
 
 ---What the adapters in Bis\ read of the addons that are loaded, whose tables are no promised API.
@@ -166,25 +207,23 @@ end
 ---The roll windows the line is put beside (UI\RollHelp.lua): the game's own are there at login, and
 ---ElvUI's bars unless they are switched off.
 function Tests:RollWindowsExist()
-    Exists(GroupLootFrame1)
-    Exists(GroupLootFrame4)
-    Exists(GameFontNormalOutline)
-    Exists(GameFontNormalSmall)
+    local missing = {}
+    LookUp(missing, { "GroupLootFrame1", "GroupLootFrame4", "GameFontNormalOutline", "GameFontNormalSmall" })
+    AreEqual("", table.concat(missing, ", "))
 end
 
 ---What the rolls of the group need (Core\GroupRolls.lua, UI\RollFaces.lua, Core\Needs.lua).
 function Tests:GroupRollsCanBeRead()
+    local missing = {}
+    LookUp(missing, { "SetPortraitTexture", "PlaySoundFile" })
     if Addon.isEra then
-        local history = C_LootHistory --[[@as SpoilsightEraHistory]]
-        Exists(history.GetNumItems)
-        Exists(history.GetItem)
-        Exists(history.GetPlayerInfo)
-    else
+        LookUp(missing, { "C_LootHistory.GetNumItems", "C_LootHistory.GetItem", "C_LootHistory.GetPlayerInfo" })
+    end
+    AreEqual("", table.concat(missing, ", "))
+    if not Addon.isEra then
         ---@diagnostic disable-next-line: wrong-flavor-api
         AreEqual("number", type(C_LootHistory.GetLootHistoryTime()))
     end
-    Exists(SetPortraitTexture)
-    Exists(PlaySoundFile)
     Exists(LibStub("LibSharedMedia-3.0"):Fetch("sound", Addon.db.profile.ninjaSound))
 end
 
@@ -201,7 +240,16 @@ end
 ---What an item sells for (Core\Prices.lua), and what the adapters in Prices\ ask of the addons that
 ---are loaded. A hearthstone is always known, and worth nothing.
 function Tests:PriceCallsExist()
-    Exists(GetLootRollItemInfo)
+    local missing = {}
+    LookUp(missing, { "GetLootRollItemInfo", "C_CurrencyInfo.GetCoinTextureString" })
+    if Auctionator then
+        LookUp(missing, {
+            "Auctionator.API.v1.GetAuctionPriceByItemLink",
+            "Auctionator.API.v1.GetDisenchantPriceByItemLink",
+        })
+    end
+    if TSM_API then LookUp(missing, { "TSM_API.ToItemString", "TSM_API.GetCustomPriceValue" }) end
+    AreEqual("", table.concat(missing, ", "))
     AreEqual("string", type(C_CurrencyInfo.GetCoinTextureString(12345)))
     local name, _, _, _, _, _, _, _, _, _, vendor, classID, _, bindType = C_Item.GetItemInfo(6948)
     if name then
@@ -209,23 +257,19 @@ function Tests:PriceCallsExist()
         AreEqual("number", type(classID))
         AreEqual(1, bindType)
     end
-    if Auctionator then
-        Exists(Auctionator.API.v1.GetAuctionPriceByItemLink)
-        Exists(Auctionator.API.v1.GetDisenchantPriceByItemLink)
-    end
-    if TSM_API then
-        Exists(TSM_API.ToItemString)
-        Exists(TSM_API.GetCustomPriceValue)
-    end
 end
 
 ---All three talent trees of the class (Core\Specs.lua), and on Forever how the points are read.
 function Tests:SpecsAreKnown()
     AreEqual(3, #Addon:GetSpecs())
     if not Addon.isEra then
-        Exists(GetNumSpecGroups)
-        Exists(C_SpecializationInfo.GetCombatConfigIDForSpecGroup)
-        Exists(C_Traits.GetGroupCurrencyInfo)
+        local missing = {}
+        LookUp(missing, {
+            "GetNumSpecGroups",
+            "C_SpecializationInfo.GetCombatConfigIDForSpecGroup",
+            "C_Traits.GetGroupCurrencyInfo",
+        })
+        AreEqual("", table.concat(missing, ", "))
     end
 end
 
@@ -237,13 +281,12 @@ end
 
 ---What inspecting the group needs (Talents\Inspect.lua).
 function Tests:GroupCanBeInspected()
-    Exists(NotifyInspect)
-    Exists(CanInspect)
-    Exists(CheckInteractDistance)
+    local missing = {}
+    LookUp(missing, { "NotifyInspect", "CanInspect", "CheckInteractDistance" })
     if not Addon.isEra then
-        Exists(C_Traits.HasValidInspectData)
-        Exists(Constants.TraitConsts.INSPECT_TRAIT_CONFIG_ID)
+        LookUp(missing, { "C_Traits.HasValidInspectData", "Constants.TraitConsts.INSPECT_TRAIT_CONFIG_ID" })
     end
+    AreEqual("", table.concat(missing, ", "))
 end
 
 function Tests:SavedDataIsLoaded()

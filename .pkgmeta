@@ -73,7 +73,7 @@ externals:
   # Asks other addons through adapters: loot, chances, upgrades, prices and the rest.
   Libs/LibAskAround-1.0:
     url: https://github.com/Langmans/LibAskAround-1.0.git
-    tag: 1
+    tag: 2
   # The loot of WoW: Forever (Danpiel, MIT; its NOTICE.md credits the data's sources), loaded by that
   # client's .toc alone. .github/workflows/library.yml moves the tag to each new release that passes
   # the tests.

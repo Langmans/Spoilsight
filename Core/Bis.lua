@@ -25,7 +25,6 @@ function Addon:GetBis(itemID, spec)
     local source = sources:Current() --[[@as SpoilsightBisSource?]]
     if not source or UnitLevel("player") < (source.minLevel or 0) then return nil end
     local _, class = UnitClass("player")
-    ---@diagnostic disable-next-line: unbalanced-assignments
     local _, place, listAnswer = sources:Call(source, "GetPlace", itemID, spec, class)
     if not place then return nil end
     local list = listAnswer --[[@as string?]]

@@ -164,7 +164,6 @@ end
 ---@return number? drops
 ---@return number? kills
 local function Chance(source, npcID, itemID)
-    ---@diagnostic disable-next-line: unbalanced-assignments
     local _, chance, drops, kills = registered.rate:Call(source, "GetChance", npcID, itemID)
     if type(chance) ~= "number" then return nil end
     return chance, type(drops) == "number" and drops or nil, type(kills) == "number" and kills or nil
@@ -333,7 +332,6 @@ end
 function Addon:GetEncounterBoss(encounterID)
     for _, source in ipairs(Usable(Addon.sourceKinds.loot)) do
         if source.GetEncounter then
-            ---@diagnostic disable-next-line: unbalanced-assignments
             local _, name, npcID = registered.loot:Call(source, "GetEncounter", encounterID)
             if type(name) == "string" then return name, type(npcID) == "number" and npcID or nil end
         end

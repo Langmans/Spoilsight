@@ -237,6 +237,28 @@ Auctionator = nil
 ---@type TradeSkillMasterAPI?
 TSM_API = nil
 
+---LibForeverLoot-1.0. Its records are its own tables: only to be read.
+---@class LibForeverLoot
+---@field GetInstances fun(self: LibForeverLoot): LibForeverLootInstance[]
+---@field GetInstancesForMap fun(self: LibForeverLoot, instanceID: integer): LibForeverLootInstance[]? one, or one per wing
+---@field GetBossByCreature fun(self: LibForeverLoot, npcID: number): LibForeverLootBoss?
+---@field GetBossByEncounter fun(self: LibForeverLoot, encounterID: integer): LibForeverLootBoss?
+---@field GetInstanceName fun(self: LibForeverLoot, instance: LibForeverLootInstance): string in the game's language
+---@field GetBossName fun(self: LibForeverLoot, boss: LibForeverLootBoss): string in the game's language
+
+---@class LibForeverLootInstance
+---@field kind string "dungeon", "raid" or "world"
+---@field minLevel integer
+---@field maxLevel integer
+---@field bosses LibForeverLootBoss[]
+
+---@class LibForeverLootBoss
+---@field kind string "boss", "rare" or "chest"; "shared" and "trash" for what is not one boss's
+---@field creatures? integer[] its npcIDs
+---@field seen? integer the kills its chances rest on
+---@field inShared? boolean all it drops is in the shared record
+---@field loot number[] { itemID, chance, itemID, chance, … }; 0 for a chance not known
+
 ---@class SourceSeekLib
 ---@field GetDropChance fun(self: SourceSeekLib, itemID: number, kind: string, id: number): number?, number?, number? chance in percent, drops, samples
 

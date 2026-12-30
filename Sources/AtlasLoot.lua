@@ -182,7 +182,7 @@ Addon:RegisterSource(Addon.sourceKinds.loot, {
     key = "atlasloot",
     name = "AtlasLoot",
     addon = ADDON,
-    priority = 2,
+    priority = 3,
     IsUsable = IsUsable,
     GetBoss = GetBoss,
     GetWindow = GetWindow,
@@ -200,7 +200,7 @@ Addon:RegisterSource(Addon.sourceKinds.rate, {
     key = "atlasloot",
     name = "AtlasLoot (Classic)",
     addon = ADDON,
-    priority = 4,
+    priority = 5,
     IsUsable = IsUsable,
     GetChance = function(npcID, itemID)
         local atlas = Atlas() --[[@as AtlasLootLib]]

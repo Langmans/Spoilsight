@@ -149,6 +149,100 @@ local function FakeSourceSeek()
     }
 end
 
+---LibForeverLoot's records: a boss's loot as { itemID, chance, … }, 0 for not known, with the kills in
+---`seen`; the shared loot and that of ordinary mobs as records of their own.
+local FOREVER_LOOT = {
+    {
+        map = 3065,
+        name = "Hall of Thanes",
+        kind = "dungeon",
+        lfg = { 1984 },
+        minLevel = 13,
+        maxLevel = 20,
+        bosses = {
+            {
+                kind = "boss",
+                name = "Faldrim Anvilmar",
+                encounter = 9001,
+                creatures = { 261306 },
+                seen = 24,
+                loot = { 270227, 33.3, 271096, 0, 1, 0 },
+            },
+            { kind = "rare", name = "Plunder", creatures = { 261311 }, seen = 6, loot = { 270228, 66.7 } },
+            { kind = "chest", name = "Tribute", objects = { 179564 }, seen = 1, loot = { 3001, 0 } },
+            { kind = "boss", name = "Cinder", creatures = { 601 }, seen = 3, inShared = true, loot = {} },
+            { kind = "boss", name = "Bolt", creatures = { 602 }, inShared = true, loot = {} },
+            { kind = "trash", name = "Trash", loot = { 1, 28.57 } },
+            { kind = "shared", name = "Shared", loot = { 2001, 100, 2002, 0 } },
+        },
+    },
+    {
+        map = 189,
+        name = "Library",
+        kind = "dungeon",
+        lfg = { 1 },
+        minLevel = 33,
+        maxLevel = 41,
+        bosses = {
+            { kind = "boss", name = "Houndmaster", creatures = { 502, 503 }, loot = { 7710, 0, 1111, 0 } },
+        },
+    },
+    {
+        map = 189,
+        name = "Armory",
+        kind = "dungeon",
+        lfg = { 2 },
+        minLevel = 36,
+        maxLevel = 44,
+        bosses = { { kind = "boss", name = "Herod", creatures = { 3976 }, loot = { 7717, 0 } } },
+    },
+    {
+        map = 0,
+        name = "Azshara",
+        kind = "world",
+        lfg = {},
+        minLevel = 60,
+        maxLevel = 60,
+        bosses = { { kind = "boss", name = "Azuregos", creatures = { 6109 }, loot = { 2, 0 } } },
+    },
+}
+
+---LibForeverLoot, in the LibStub of the client that is there now.
+local function AddForeverLoot()
+    local lib = LibStub:NewLibrary("LibForeverLoot-1.0", 1)
+    function lib:GetInstances()
+        return FOREVER_LOOT
+    end
+    function lib:GetInstancesForMap(mapID)
+        local wings = {}
+        for _, instance in ipairs(FOREVER_LOOT) do
+            if instance.map == mapID then wings[#wings + 1] = instance end
+        end
+        return wings[1] and wings or nil
+    end
+    ---The first boss with this in a field.
+    local function Find(field, value)
+        for _, instance in ipairs(FOREVER_LOOT) do
+            for _, boss in ipairs(instance.bosses) do
+                local has = boss[field]
+                if has == value or type(has) == "table" and tContains(has, value) then return boss, instance end
+            end
+        end
+    end
+    function lib:GetBossByCreature(npcID)
+        return Find("creatures", npcID)
+    end
+    function lib:GetBossByEncounter(encounterID)
+        return Find("encounter", encounterID)
+    end
+    function lib:GetInstanceName(instance)
+        return instance.map == 3065 and instance.name .. " (local)" or instance.name
+    end
+    function lib:GetBossName(boss)
+        return boss.encounter and "Faldrim (local)" or boss.name
+    end
+end
+
 ---The client clientWith made last.
 ---@type table
 local current
@@ -159,7 +253,7 @@ function M.addon()
 end
 
 ---A logged-in client with the source addons asked for.
----@param with table<string, boolean> fdj, atlasloot, lootdb, sourceseek
+---@param with table<string, boolean> fdj, atlasloot, lootdb, sourceseek, foreverloot
 ---@param opts table? NewClient options
 ---@return table client
 function M.clientWith(with, opts)
@@ -169,6 +263,7 @@ function M.clientWith(with, opts)
     _G.AtlasLoot = with.atlasloot and FakeAtlasLoot(client) or nil
     _G.LootDBLua = with.lootdb and FakeLootDB() or nil
     _G.SourceSeekDB = with.sourceseek and FakeSourceSeek() or nil
+    if with.foreverloot then AddForeverLoot() end
     return client
 end
 

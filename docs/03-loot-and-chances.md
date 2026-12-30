@@ -26,7 +26,7 @@ so, which needs `C_TooltipInfo`, so only on Forever.
 The result is kept per boss until a source, its order or the profile changes
 (`Addon:ForgetLoot`). `nil` means no source knows the boss.
 
-By default the Dungeon Journal comes first, then AtlasLoot.
+By default the Dungeon Journal comes first, then LibForeverLoot, then AtlasLoot.
 
 ## Its chances
 
@@ -40,8 +40,8 @@ For each item the rate sources are asked in order:
 - Chances of two sources are not averaged: both can rest on the same kills, and then
   those would count twice. The tooltip names the source.
 
-By default SourceSeekDB comes first, then Forever Drop Tables, then LootDBLua, then AtlasLoot's numbers from
-Classic. [08-other-addons.md](08-other-addons.md) has what that order rests on.
+By default SourceSeekDB comes first, then Forever Drop Tables, LibForeverLoot, LootDBLua, and last
+AtlasLoot's numbers from Classic. [08-other-addons.md](08-other-addons.md) has what that order rests on.
 
 A boss that a source only knows by name has loot, but no chances: those go by npc
 ID.
@@ -50,8 +50,9 @@ ID.
 
 - `GetDungeon(instanceID)`: the bosses of an instance, from the first source that
   knows it. Of an instance with several wings the Dungeon Journal only has the
-  wing the player is in; AtlasLoot gives those of all wings together.
-- `GetEncounterBoss(encounterID)`: the boss of an encounter, by name.
+  wing the player is in; LibForeverLoot and AtlasLoot give those of all wings together.
+- `GetEncounterBoss(encounterID)`: the boss of an encounter, by name, and by npc ID when the
+  source has that.
 - `GetDungeons()`: every dungeon, for the list. The sources name the same
   dungeon differently, so a next source only adds those of which no boss is known
   yet. That way wings that are split up in one source and whole in another do

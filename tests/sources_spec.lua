@@ -38,7 +38,7 @@ describe("the loot sources", function()
             keys[#keys + 1] = source.key
             assert.is_false(source.IsUsable())
         end
-        assert.are.same({ "fdj", "atlasloot" }, keys)
+        assert.are.same({ "fdj", "foreverloot", "atlasloot" }, keys)
     end)
 
     it("give a boss's loot from the Dungeon Journal, shared loot included, by npcID", function()
@@ -114,7 +114,7 @@ describe("the loot sources", function()
         assert.are.same({}, client.errors)
         -- A source answering in the wrong shape counts as not knowing the boss.
         local addon = clientWith({ atlasloot = true }).Addon
-        addon:GetSources("loot")[2].GetBoss = function()
+        addon:GetSources("loot")[3].GetBoss = function()
             return { name = "no items" }
         end
         assert.is_nil(addon:GetBossLoot(261306))
@@ -172,7 +172,7 @@ describe("a dungeon's bosses", function()
     it("are unknown for another instance, or when a source answers in another shape", function()
         local addon = clientWith({ atlasloot = true }).Addon
         assert.is_nil(addon:GetDungeon(1))
-        addon:GetSources("loot")[2].GetDungeon = function()
+        addon:GetSources("loot")[3].GetDungeon = function()
             return { name = "no bosses" }
         end
         assert.is_nil(addon:GetDungeon(3065))
@@ -182,7 +182,7 @@ describe("a dungeon's bosses", function()
             return false
         end
         assert.is_nil(client.Addon:GetDungeon(3065))
-        client.Addon:GetSources("loot")[2].GetDungeon = error
+        client.Addon:GetSources("loot")[3].GetDungeon = error
         assert.is_nil(client.Addon:GetDungeon(3065))
         assert.are.same({}, client.errors)
     end)
@@ -282,7 +282,7 @@ describe("the drop chances", function()
         for _, source in ipairs(clientWith({}).Addon:GetSources("rate")) do
             keys[#keys + 1] = source.key
         end
-        assert.are.same({ "sourceseek", "droptables", "lootdb", "atlasloot" }, keys)
+        assert.are.same({ "sourceseek", "droptables", "foreverloot", "lootdb", "atlasloot" }, keys)
         local addon = clientWith({}).Addon
         assert.are.equal("AtlasLoot (Classic)", addon:GetSourceName("rate", "atlasloot"))
         assert.are.equal("gone", addon:GetSourceName("rate", "gone"))
@@ -339,7 +339,7 @@ describe("the sources' options", function()
         for i, source in ipairs(addon:GetSources("rate")) do
             keys[i] = source.key
         end
-        assert.are.same({ "atlasloot", "droptables", "lootdb", "sourceseek" }, keys)
+        assert.are.same({ "atlasloot", "droptables", "foreverloot", "lootdb", "sourceseek" }, keys)
         assert.is_true(group("rate").args.atlaslootUp.disabled)
         addon:MoveSource("rate", "atlasloot", -1)
         assert.are.equal("atlasloot", addon:GetSources("rate")[1].key)

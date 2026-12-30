@@ -8,6 +8,7 @@ and left out. Read in their code in December 2026; most have no API, so it can c
 | Addon | Clients | Through |
 |---|---|---|
 | Exehn's Dungeon Journal | Forever | its namespace `ForeverDungeonJournal_NS`, no API |
+| [LibForeverLoot](https://github.com/Danpiel/LibForeverLoot) | Forever | `LibStub("LibForeverLoot-1.0")`, [documented](https://github.com/Danpiel/LibForeverLoot#functions) |
 | AtlasLoot | Forever, Era | `AtlasLoot.ItemDB`, no API |
 
 **Dungeon Journal**: `DB[dungeon].bosses` has each boss with its npc ID and loot,
@@ -15,6 +16,13 @@ and left out. Read in their code in December 2026; most have no API, so it can c
 `RUNLOG_ENCOUNTERS` the game's instance and encounter IDs, `CurrentDungeon` the wing the
 player is in. `OpenItemSource` opens it at an item and `OpenBossPage` turns it to a boss
 without showing it. It has no drop chances. A few of its bosses have no npc ID.
+
+**LibForeverLoot**: a record per dungeon or wing, with the instance ID, the levels and the bosses,
+each with its npc IDs, encounter ID, loot and chances, and names in the game's language. It is before
+AtlasLoot because it is made for Forever and has the encounters. Loot that several bosses share is
+one record per dungeon that does not say which bosses. Only a boss marked `inShared`, which has
+nothing else, gets it; for the others the shared items come from the Dungeon Journal. It has no
+window.
 
 **AtlasLoot**: its dungeons are in a module of its own that loads at the first question.
 A dungeon has an `InstanceID`, shared by its wings, and `LevelRange`; raids have none and
@@ -34,8 +42,19 @@ Measured over the journal's 2497 boss items:
 So SourceSeekDB comes first. It has Wowhead's numbers for Forever
 (`SourceSeekDB:GetDropChance`, a documented API). Forever Drop Tables Data
 (`DropTablesData.GetChance`, made for other addons) is second: its counts come from players
-and grow daily, but a boss has few kills so far. LootDBLua (`GetMobDrops`, made for other
-addons) is good for ordinary mobs and thin for bosses. AtlasLoot's numbers are from Classic
+and grow daily, but a boss has few kills so far. LibForeverLoot is third. Of its 308 bosses and
+rares with an npc ID (release 2026.12.30.2, against Forever Drop Tables 2026.12.20):
+
+| | Forever Drop Tables | LibForeverLoot |
+|---|---|---|
+| Bosses with more kills than the other | 260 | 28 |
+| Bosses with 20 kills or more | 100 | 20 |
+
+Both count [EG Link](https://github.com/JIVESCORP/eg-link-output-wowf)'s kills, one more reason
+not to add chances up. SourceSeekDB's numbers are from elsewhere. The chance LibForeverLoot has for
+shared loot is not used, as it does not say on how many kills it rests.
+
+LootDBLua (`GetMobDrops`, made for other addons) is good for ordinary mobs and thin for bosses. AtlasLoot's numbers are from Classic
 and are named so.
 
 ## Upgrades

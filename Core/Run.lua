@@ -196,17 +196,17 @@ local function OnEnteringWorld()
     end
 end
 
----The place in the run's list of the boss of an encounter, by the name a source has for it or
----else the game's own. Either value may be hidden by the game.
+---The place in the run's list of the boss of an encounter, by the npcID or the name a source has for
+---it, or else the game's own name. Either value may be hidden by the game.
 ---@param encounterID integer
 ---@param name string
 ---@return integer?
 local function EncounterBoss(encounterID, name)
     if not run or run.away then return nil end
     if Addon.IsSecret(encounterID) or Addon.IsSecret(name) then return nil end
-    local known = Addon:GetEncounterBoss(encounterID)
+    local known, npcID = Addon:GetEncounterBoss(encounterID)
     for index, boss in ipairs(run.dungeon.bosses) do
-        if boss.name == known or boss.name == name then return index end
+        if boss.key == npcID or boss.name == known or boss.name == name then return index end
     end
     return nil
 end

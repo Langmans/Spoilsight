@@ -49,7 +49,7 @@ lookup.
 | `GetBoss(key)` | `{ name, dungeon, items = { itemID, … } }`; `key` is the npc ID, or the boss's name when the source has no ID |
 | `GetDungeon(instanceID)` | `{ name, bosses = { { key, name, rare }, … } }` in order |
 | `GetDungeons()` | all it knows, with `minLevel` and `maxLevel`, for the list of dungeons |
-| `GetEncounter(encounterID)` | the name of that encounter's boss |
+| `GetEncounter(encounterID)` | the name of that encounter's boss, and its npc ID when the source has it: that finds the boss in another source's list, whatever it is called there |
 | `OpenItem(itemID)` | opens its own window there: the book beside an item |
 | `GetWindow()`, `ShowBoss(key)` | its own window, to follow the run |
 

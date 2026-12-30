@@ -325,12 +325,13 @@ end
 
 ---The name of an encounter's boss, as the first source that knows the encounter has it.
 ---@param encounterID integer
----@return string?
+---@return string? name
+---@return integer? npcID when that source has it
 function Addon:GetEncounterBoss(encounterID)
     for _, source in ipairs(Usable(Addon.sourceKinds.loot)) do
         if source.GetEncounter then
-            local _, name = registered.loot:Call(source, "GetEncounter", encounterID)
-            if type(name) == "string" then return name end
+            local _, name, npcID = registered.loot:Call(source, "GetEncounter", encounterID)
+            if type(name) == "string" then return name, type(npcID) == "number" and npcID or nil end
         end
     end
     return nil

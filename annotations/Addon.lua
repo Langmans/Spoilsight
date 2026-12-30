@@ -296,7 +296,7 @@ Polestar = nil
 ---@field GetBoss? fun(key: number|string): SpoilsightFoundBoss? a loot source: the boss's items
 ---@field GetDungeon? fun(instanceID: integer): SpoilsightDungeon? a loot source: an instance's bosses
 ---@field GetDungeons? fun(): SpoilsightListedDungeon[] a loot source: every dungeon it knows, in no order
----@field GetEncounter? fun(encounterID: integer): string? a loot source: the boss of an encounter
+---@field GetEncounter? fun(encounterID: integer): string?, integer? a loot source: the boss of an encounter, and its npcID when known
 ---@field OpenItem? fun(itemID: number) a loot source: opens its own window at the item
 ---@field GetWindow? fun(): Frame? a loot source: its own window, once it is made; goes with ShowBoss
 ---@field ShowBoss? fun(key: number|string) a loot source: puts its own window at a boss, if it has that one

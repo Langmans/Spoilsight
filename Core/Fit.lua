@@ -194,7 +194,7 @@ local classChecks = {
     },
 }
 for _, check in ipairs(classChecks) do
-    checks:Add(check)
+    Addon.AddAdapter(checks, check)
 end
 
 ---The current class check on an item; the built-in one when that fails, and for what the libraries
@@ -416,7 +416,8 @@ function Addon:FitOptions()
                 name = L.CHECK,
                 desc = L.CHECK_DESC,
                 order = 3,
-                OnChanged = function()
+                width = 1.5,
+                onChange = function()
                     Addon:ForgetFits()
                 end,
             }),

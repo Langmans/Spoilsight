@@ -8,14 +8,14 @@ of them itself, the library LibForeverLoot.
 Spoilsight_<Client>.toc  _Forever (WoW: Forever) and _Vanilla (Classic Era): the same
                   files, other OptionalDeps. Each loads embeds.xml, then the rest;
                   Forever's also LibSpecialization and LibForeverLoot
-embeds.xml        Ace3, LibDataBroker, LibDBIcon, LibSharedMedia and LibElvLook, loaded from Libs\ (not in
-                  the repository)
+embeds.xml        Ace3, LibDataBroker, LibDBIcon, LibSharedMedia, LibElvLook and LibAskAround, loaded
+                  from Libs\ (not in the repository)
 Locales\enUS.lua  the texts (AceLocale)
 Core\Core.xml     the core, in this order:
   Addon.lua       the AceAddon object, names, SpoilsightDB and its defaults,
                   OnInitialize, OnEnable and OnProfile
   Debug.lua       Addon.Log: a line in _DebugLog, when that is installed
-  Adapters.lua    what every kind of adapter shares (02-adapters.md)
+  Adapters.lua    the lists of adapters, on LibAskAround (02-adapters.md)
   Items.lua       one item: name, link, whether the player has it, tooltip lines
   Sources.lua     loot and drop chances: asks, merges and keeps them
   Specs.lua       the player's specs, which count, and the stats each wants

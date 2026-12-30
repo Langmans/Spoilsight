@@ -8,7 +8,7 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
-local sources = Addon.NewAdapters("prices", "prices", L.SOURCE_MISSING)
+local sources = Addon.NewAdapters("prices", "prices")
 
 local SILVER, GOLD = 100, 10000
 local WEAPON, ARMOR = 2, 4 -- item class IDs
@@ -23,12 +23,12 @@ local parts = {}
 ---Adds a price source, after those that were there.
 ---@param source SpoilsightPriceSource
 function Addon:RegisterPriceSource(source)
-    sources:Add(source)
+    Addon.AddAdapter(sources, source)
 end
 
 ---Adds an amount to `parts`, unless it is not known. Coins too small to matter are left out.
 ---@param text string with a %s for the amount
----@param amount SpoilsightAnswer in copper, of one item
+---@param amount LibAskAroundValue in copper, of one item
 ---@param count integer
 local function AddAmount(text, amount, count)
     local copper = (tonumber(amount) or 0) * count
@@ -69,8 +69,10 @@ function Addon:PriceOption(order, OnChanged)
         name = L.PRICES,
         desc = L.PRICES_DESC,
         order = order,
+        width = 1.5,
         auto = L.STYLE_AUTO,
         none = L.UPGRADES_NONE,
-        OnChanged = OnChanged,
+        missing = L.SOURCE_MISSING,
+        onChange = OnChanged,
     })
 end

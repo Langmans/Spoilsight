@@ -7,12 +7,12 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
-local sources = Addon.NewAdapters("bis", "bis", L.SOURCE_MISSING)
+local sources = Addon.NewAdapters("bis", "bis")
 
 ---Adds a source of best-in-slot lists, after those that were there.
 ---@param source SpoilsightBisSource
 function Addon:RegisterBisSource(source)
-    sources:Add(source)
+    Addon.AddAdapter(sources, source)
 end
 
 ---An item's place on the list for a spec.
@@ -25,6 +25,7 @@ function Addon:GetBis(itemID, spec)
     local source = sources:Current() --[[@as SpoilsightBisSource?]]
     if not source or UnitLevel("player") < (source.minLevel or 0) then return nil end
     local _, class = UnitClass("player")
+    ---@diagnostic disable-next-line: unbalanced-assignments
     local _, place, listAnswer = sources:Call(source, "GetPlace", itemID, spec, class)
     if not place then return nil end
     local list = listAnswer --[[@as string?]]
@@ -69,9 +70,11 @@ function Addon:BisOption()
         name = L.BIS_LISTS,
         desc = L.BIS_LISTS_DESC,
         order = 11,
+        width = 1.5,
         auto = L.STYLE_AUTO,
         none = L.UPGRADES_NONE,
-        OnChanged = function()
+        missing = L.SOURCE_MISSING,
+        onChange = function()
             self:UpdateWindow()
         end,
     })

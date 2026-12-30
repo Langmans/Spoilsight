@@ -12,11 +12,11 @@ local sources = Addon.NewAdapters("favourites")
 ---Adds a favourite source, after those that were there.
 ---@param source SpoilsightFavouriteSource
 function Addon:RegisterFavouriteSource(source)
-    sources:Add(source)
+    Addon.AddAdapter(sources, source)
 end
 
 ---Whether the source's addon is there with favourites to read, and the player has it ticked.
----@param source SpoilsightAdapter
+---@param source LibAskAroundAdapter
 ---@return boolean
 local function IsOn(source)
     return not Addon.db.profile.favouritesOff[source.key] and sources:IsUsable(source)
@@ -52,13 +52,18 @@ function Addon:FavouriteOptions()
         desc = { type = "description", name = L.FAVOURITES_DESC, order = 1 },
     }
     for i, source in ipairs(sources.list) do
-        args[source.key] = sources:Toggle(source, 1 + i, function()
-            return IsOn(source)
-        end, function(on)
-            Addon.db.profile.favouritesOff[source.key] = not on or nil
-            Addon:UpdateWindow()
-            Addon:RecountDungeons()
-        end)
+        args[source.key] = Addon.AdapterToggle(sources, source --[[@as SpoilsightAdapter]], {
+            order = 1 + i,
+            width = "full",
+            isOn = function()
+                return IsOn(source)
+            end,
+            setOn = function(on)
+                Addon.db.profile.favouritesOff[source.key] = not on or nil
+                Addon:UpdateWindow()
+                Addon:RecountDungeons()
+            end,
+        })
     end
     return { type = "group", inline = true, name = L.FAVOURITES, order = 2, args = args }
 end

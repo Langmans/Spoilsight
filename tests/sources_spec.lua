@@ -105,6 +105,10 @@ describe("the loot sources", function()
         assert.are.same({}, client.errors)
         assert.truthy(lines[1]:find("^WARN~sources~", 1))
         assert.truthy(lines[1]:find("fdj", 1, true))
+        -- Once: some questions are asked for every item.
+        client.Addon:ForgetLoot()
+        client.Addon:GetBossLoot(261306)
+        assert.are.equal(1, #lines)
     end)
 
     it("ignore data in a shape they do not know", function()

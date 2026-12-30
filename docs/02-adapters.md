@@ -20,25 +20,21 @@ The exact fields and their types are in `annotations\Addon.lua`
 
 ## What they share
 
-`Core\Adapters.lua`. `Addon.NewAdapters(topic, setting, missing)` makes the list of
-one kind: `topic` is its category in the log, `setting` the profile's field with
-the chosen key, `missing` what a dropdown says of one that is not there.
+Each kind has a list from our library
+[LibAskAround-1.0](https://github.com/Langmans/LibAskAround-1.0#the-list): who is there
+(`IsUsable`), a safe call (`Call`), the first answer (`First`), the player's choice
+(`Current`) and the options to choose (`Dropdown`, `Toggle`). `Core\Adapters.lua` adds
+what is Spoilsight's own:
 
-| Method | What it does |
+| Function | What it does |
 |---|---|
-| `Add(adapter)` | keeps them in order; leaves out a `forever` one on Era |
-| `IsUsable(adapter)` | whether its addon is there and can be asked |
-| `Call(adapter, name, …)` | calls a function of it in a `pcall`: what breaks goes to the log and counts as no answer |
-| `Find(key)` | the adapter with that key |
-| `Choice()`, `Current()` | the player's choice, and the adapter that counts now; automatic again when the chosen one is gone |
-| `Dropdown(option)` | the option to choose one, the missing ones in grey at the end |
-| `Toggle(adapter, …)` | the checkbox for one, grey when its addon is missing |
+| `Addon.NewAdapters(topic, setting)` | makes the list of one kind: `topic` is its category in the log, `setting` the profile's field with the chosen key |
+| `Addon.AddAdapter(adapters, adapter)` | adds one; leaves out a `forever` one on Era |
+| `Addon.AdapterToggle(adapters, adapter, option)` | the checkbox for one, which says what to install when its addon is missing |
 
-Always go through `Call`: most of these addons have no API, so any of them can
-change its internals in an update. Then only that adapter's answers are gone.
-
-The methods are on one shared metatable, so a list costs one table and a call one
-lookup.
+Always go through `Call` or `First`: most of these addons have no API, so any of them can
+change its internals in an update. Then only that adapter's answers are gone, and the
+log has it once per question.
 
 ## The questions per kind
 

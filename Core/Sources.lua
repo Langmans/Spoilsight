@@ -14,7 +14,7 @@ local SOLID_KILLS = 20 -- a chance on fewer kills gives way to another source's
 Addon.sourceKinds = { loot = "loot", rate = "rate" }
 
 ---kind -> the registered adapters, in no order.
----@type table<string, SpoilsightAdapters>
+---@type table<string, LibAskAroundList>
 local registered = { loot = Addon.NewAdapters("sources"), rate = Addon.NewAdapters("sources") }
 
 ---A boss's key -> the merged loot, made once until a setting changes.
@@ -32,7 +32,7 @@ end
 ---@param kind string a value of Addon.sourceKinds
 ---@param source SpoilsightSource
 function Addon:RegisterSource(kind, source)
-    registered[kind]:Add(source)
+    Addon.AddAdapter(registered[kind], source)
     wipe(cache)
 end
 
@@ -164,6 +164,7 @@ end
 ---@return number? drops
 ---@return number? kills
 local function Chance(source, npcID, itemID)
+    ---@diagnostic disable-next-line: unbalanced-assignments
     local _, chance, drops, kills = registered.rate:Call(source, "GetChance", npcID, itemID)
     if type(chance) ~= "number" then return nil end
     return chance, type(drops) == "number" and drops or nil, type(kills) == "number" and kills or nil
@@ -220,14 +221,16 @@ local function KindOptions(kind, name, order)
         local key = source.key
         local isUsable = adapters:IsUsable(source)
         if isUsable then usable[#usable + 1] = key end
-        local toggle = adapters:Toggle(source, isUsable and #usable * 3 or 100 + i, function()
-            return Addon:IsSourceOn(kind, key)
-        end, function(on)
-            Addon:SetSourceOn(kind, key, on)
-        end)
-        -- The buttons are beside it.
-        if isUsable then toggle.width = 1.4 end
-        args[key] = toggle
+        args[key] = Addon.AdapterToggle(adapters, source, {
+            order = isUsable and #usable * 3 or 100 + i,
+            width = isUsable and 1.4 or "full", -- the buttons are beside it
+            isOn = function()
+                return Addon:IsSourceOn(kind, key)
+            end,
+            setOn = function(on)
+                Addon:SetSourceOn(kind, key, on)
+            end,
+        })
     end
     for i, key in ipairs(usable) do
         args[key .. "Up"] = {
@@ -330,6 +333,7 @@ end
 function Addon:GetEncounterBoss(encounterID)
     for _, source in ipairs(Usable(Addon.sourceKinds.loot)) do
         if source.GetEncounter then
+            ---@diagnostic disable-next-line: unbalanced-assignments
             local _, name, npcID = registered.loot:Call(source, "GetEncounter", encounterID)
             if type(name) == "string" then return name, type(npcID) == "number" and npcID or nil end
         end

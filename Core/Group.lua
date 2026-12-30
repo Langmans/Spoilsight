@@ -27,19 +27,13 @@ local talents = Addon.NewAdapters("talents")
 
 ---@param source SpoilsightTalentSource
 function Addon:RegisterTalentSource(source)
-    talents:Add(source)
+    Addon.AddAdapter(talents, source)
 end
 
 ---@param unit string
 ---@return SpoilsightSpec? spec nil when no source knows it
 function Addon.GetMemberSpec(unit)
-    for _, source in ipairs(talents.list) do
-        local _, spec = talents:Call(source, "GetSpec", unit)
-        if spec then
-            return spec --[[@as SpoilsightSpec]]
-        end
-    end
-    return nil
+    return (talents:First("GetSpec", unit)) --[[@as SpoilsightSpec?]]
 end
 
 ---@param unit string?

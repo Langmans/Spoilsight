@@ -48,7 +48,7 @@ local styles = Addon.NewAdapters("style", "style")
 ---Adds a style, after those that were there.
 ---@param style SpoilsightStyle
 function Addon:RegisterStyle(style)
-    styles:Add(style)
+    Addon.AddAdapter(styles, style)
 end
 
 ---The style the window should have now: the chosen one, else the first that can be used.
@@ -64,8 +64,9 @@ function Addon:StyleOption()
         name = L.STYLE,
         desc = L.STYLE_DESC,
         order = 3,
+        width = 1.5,
         auto = L.STYLE_AUTO,
-        OnChanged = function()
+        onChange = function()
             self:RestyleWindow()
         end,
     })

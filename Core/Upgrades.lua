@@ -8,7 +8,7 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
-local sources = Addon.NewAdapters("upgrades", "upgrades", L.SOURCE_MISSING)
+local sources = Addon.NewAdapters("upgrades", "upgrades")
 
 local DEFAULT_WAIT = 0.3
 
@@ -25,7 +25,7 @@ end
 ---Adds an upgrade source, after those that were there.
 ---@param source SpoilsightUpgradeSource
 function Addon:RegisterUpgradeSource(source)
-    sources:Add(source)
+    Addon.AddAdapter(sources, source)
 end
 
 ---Whether an item the player can use and does not have is an upgrade.
@@ -118,9 +118,11 @@ function Addon:UpgradeOption()
         name = L.UPGRADES,
         desc = L.UPGRADES_DESC,
         order = 10,
+        width = 1.5,
         auto = L.STYLE_AUTO,
         none = L.UPGRADES_NONE,
-        OnChanged = function()
+        missing = L.SOURCE_MISSING,
+        onChange = function()
             self:UpdateWindow()
             self:RecountDungeons()
         end,

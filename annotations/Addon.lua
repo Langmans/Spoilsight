@@ -109,32 +109,11 @@
 ---@field order string[] the source keys in the player's order; sources not in it follow by priority
 ---@field off table<string, true> the sources switched off
 
----What another addon or library brings, as Core\Adapters.lua handles every kind.
----@class SpoilsightAdapter
----@field key string saved in the settings
----@field name string shown in the options
+---What another addon or library brings: an adapter of LibAskAround, with what Core\Adapters.lua adds.
+---@class SpoilsightAdapter: LibAskAroundAdapter
 ---@field addon? string what its addon is called on CurseForge, for who does not have it
 ---@field forever? boolean its addon is only there for Forever
 ---@field IsUsable fun(): boolean its addon is there and can be asked
----@field WhyMissing? fun(): string? what to say of it in a dropdown when it cannot be used; nil leaves it out
-
----What a function of an adapter can give; the caller knows which.
----@alias SpoilsightAnswer boolean|number|string|table|nil
-
----A list of one kind of adapter.
----@class SpoilsightAdapters
----@field topic string the category in the log
----@field setting? string the profile's field with the key of the chosen one
----@field missing? string what to say in a dropdown of one that is not there
----@field list SpoilsightAdapter[]
-
----@class SpoilsightAdapterOption
----@field name string
----@field desc string
----@field order integer
----@field auto? string the name of the automatic choice, for a kind that has it
----@field none? string the name of the choice for none
----@field OnChanged fun()
 
 ---An addon that can say what an upgrade is (Upgrades\).
 ---@class SpoilsightUpgradeSource: SpoilsightAdapter

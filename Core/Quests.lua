@@ -34,18 +34,17 @@ local sources = Addon.NewAdapters("quests")
 
 ---@param source SpoilsightQuestSource
 function Addon:RegisterQuestSource(source)
-    sources:Add(source)
+    Addon.AddAdapter(sources, source)
 end
 
----What the first source that has an answer says.
+---What the first source that has an answer says; a no from one can still be a yes from the next.
 ---@param name "GetStartQuest"|"IsNeeded"|"GetQuest"|"GetQuestName"
 ---@param id integer an item's or a quest's
----@return SpoilsightAnswer answer
+---@return LibAskAroundValue answer
 ---@return string? source its name
 local function Ask(name, id)
     for _, source in ipairs(sources.list) do
-        local functions = source --[[@as table<string, function?>]]
-        if functions[name] and sources:IsUsable(source) then
+        if sources:IsUsable(source) then
             local _, answer = sources:Call(source, name, id)
             if answer then return answer, source.name end
         end

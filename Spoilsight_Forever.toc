@@ -12,6 +12,7 @@
 
 embeds.xml
 Libs\LibSpecialization\LibSpecialization.lua
+Libs\LibForeverLoot\lib.xml
 Locales\enUS.lua
 Core\Core.xml
 Talents\Talents.xml

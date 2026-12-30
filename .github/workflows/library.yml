@@ -1,0 +1,94 @@
+# Takes over new releases of LibForeverLoot, the embedded loot of WoW: Forever, by itself: once a day
+# it looks for a newer release, runs all of CI with it (tests/foreverlib_spec.lua tests the library
+# itself) and, when that passes, commits the new tag to .pkgmeta on main. When it fails, an issue says
+# so and the old version stays.
+#
+# The library's code runs only in the check job, which can write nothing to the repository.
+name: Library
+
+on:
+  schedule:
+    # After the library's own nightly build (5:07 UTC).
+    - cron: "47 6 * * *"
+  workflow_dispatch:
+
+concurrency: library
+
+permissions:
+  contents: read
+
+env:
+  LIBRARY: Danpiel/LibForeverLoot
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.look.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leafo/gh-actions-lua@v13
+        with:
+          luaVersion: "5.1.5"
+      - id: look
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          current=$(lua tests/library.lua)
+          newest=$(gh release view --repo "$LIBRARY" --json tagName --jq .tagName)
+          echo "In use: $current, newest: $newest" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$newest" != "$current" ]; then
+            # Refuses anything that does not look like a release tag.
+            lua tests/library.lua "$newest"
+            echo "tag=$newest" >> "$GITHUB_OUTPUT"
+          fi
+
+  check:
+    needs: look
+    if: needs.look.outputs.tag
+    uses: ./.github/workflows/ci.yml
+    with:
+      library-tag: ${{ needs.look.outputs.tag }}
+    permissions:
+      contents: read
+      checks: write
+
+  take-over:
+    needs: [look, check]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.look.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leafo/gh-actions-lua@v13
+        with:
+          luaVersion: "5.1.5"
+      - run: |
+          lua tests/library.lua "$TAG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: LibForeverLoot $TAG" -m "Its release passed the checks." -m "Refs #52" .pkgmeta
+          git push
+
+  report:
+    needs: [look, check]
+    if: failure() && needs.check.result == 'failure'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.look.outputs.tag }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - run: |
+          title="LibForeverLoot does not pass the checks"
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "$TAG fails too: $RUN"
+          else
+            gh issue create --title "$title" --body "Release $TAG fails: $RUN. The addon stays on the version it has."
+          fi

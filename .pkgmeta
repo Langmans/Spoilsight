@@ -70,6 +70,15 @@ externals:
   Libs/LibElvLook-1.0:
     url: https://github.com/Langmans/LibElvLook-1.0.git
     tag: 1
+  # The loot of WoW: Forever (Danpiel, MIT; its NOTICE.md credits the data's sources), loaded by that
+  # client's .toc alone. .github/workflows/library.yml moves the tag to each new release that passes
+  # the tests.
+  Libs/LibForeverLoot:
+    url: https://github.com/Danpiel/LibForeverLoot.git
+    tag: v2026.12.30.2
+
+embedded-libraries:
+  - libforeverloot
 
 # Release notes come from this file instead of the commit log.
 manual-changelog:

@@ -13,6 +13,11 @@ on:
     branches: ["**"]
   pull_request:
   workflow_call:
+    inputs:
+      library-tag:
+        description: The release of LibForeverLoot to check with, instead of .pkgmeta's (library.yml)
+        type: string
+        default: ""
 
 env:
   STYLUA_VERSION: v2.6.0
@@ -30,6 +35,11 @@ jobs:
       - uses: leafo/gh-actions-lua@v13
         with:
           luaVersion: "5.1.5"
+      - name: Use another release of LibForeverLoot
+        if: ${{ inputs.library-tag }}
+        env:
+          TAG: ${{ inputs.library-tag }}
+        run: lua tests/library.lua "$TAG"
       - uses: leafo/gh-actions-luarocks@v6
       - name: Install the test rocks
         run: luarocks install --only-deps addon-dev-1.rockspec

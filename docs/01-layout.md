@@ -1,11 +1,13 @@
 # Layout
 
-Spoilsight has no loot data of its own. It asks other addons, each through an
-adapter, and shows the answers in one window that follows the dungeon run.
+Spoilsight asks other addons for loot, each through an adapter, and shows the
+answers in one window that follows the dungeon run. On WoW: Forever it brings one
+of them itself, the library LibForeverLoot.
 
 ```
 Spoilsight_<Client>.toc  _Forever (WoW: Forever) and _Vanilla (Classic Era): the same
-                  files, other OptionalDeps. Each loads embeds.xml, then the rest
+                  files, other OptionalDeps. Each loads embeds.xml, then the rest;
+                  Forever's also LibSpecialization and LibForeverLoot
 embeds.xml        Ace3, LibDataBroker, LibDBIcon, LibSharedMedia and LibElvLook, loaded from Libs\ (not in
                   the repository)
 Locales\enUS.lua  the texts (AceLocale)

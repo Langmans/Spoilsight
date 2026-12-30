@@ -207,9 +207,16 @@ local FOREVER_LOOT = {
     },
 }
 
----LibForeverLoot, in the LibStub of the client that is there now.
+local FOREVER_LOOT_LIB = "LibForeverLoot-1.0"
+
+---Takes the real LibForeverLoot, which the addon brings on Forever, out of the client that is there now.
+local function RemoveForeverLoot()
+    LibStub.libs[FOREVER_LOOT_LIB], LibStub.minors[FOREVER_LOOT_LIB] = nil, nil
+end
+
+---A stand-in for LibForeverLoot, in the client that is there now.
 local function AddForeverLoot()
-    local lib = LibStub:NewLibrary("LibForeverLoot-1.0", 1)
+    local lib = LibStub:NewLibrary(FOREVER_LOOT_LIB, 1)
     function lib:GetInstances()
         return FOREVER_LOOT
     end
@@ -253,7 +260,7 @@ function M.addon()
 end
 
 ---A logged-in client with the source addons asked for.
----@param with table<string, boolean> fdj, atlasloot, lootdb, sourceseek, foreverloot
+---@param with table<string, boolean|string> fdj, atlasloot, lootdb, sourceseek, foreverloot ("real": not the stand-in)
 ---@param opts table? NewClient options
 ---@return table client
 function M.clientWith(with, opts)
@@ -263,7 +270,8 @@ function M.clientWith(with, opts)
     _G.AtlasLoot = with.atlasloot and FakeAtlasLoot(client) or nil
     _G.LootDBLua = with.lootdb and FakeLootDB() or nil
     _G.SourceSeekDB = with.sourceseek and FakeSourceSeek() or nil
-    if with.foreverloot then AddForeverLoot() end
+    if with.foreverloot ~= "real" then RemoveForeverLoot() end
+    if with.foreverloot == true then AddForeverLoot() end
     return client
 end
 

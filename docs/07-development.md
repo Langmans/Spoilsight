@@ -80,6 +80,13 @@ or a tag. LibDBIcon only lives in CurseForge's svn; no svn client is needed for 
 `tests/check.lua libs` and the packager fetch the same ones, so the tests and a release
 run the same code.
 
+LibForeverLoot is the loot of WoW: Forever, also only in that `.toc`. It has new data nearly
+every day, so `.github/workflows/library.yml` looks for a new release once a day and runs all
+checks with it. When they pass it commits the new tag to `.pkgmeta`; when they fail it opens an
+issue and the old version stays. Players get the new data with the next release of Spoilsight.
+`tests/foreverlib_spec.lua` tests the real library; in the other specs a stand-in takes its
+place (`tests/loot_addons.lua`).
+
 ## CI and releases
 
 `.github/workflows/ci.yml` runs `lua tests/check.lua` on every push and pull request; the

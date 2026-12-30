@@ -17,8 +17,9 @@ and left out. Read in their code in December 2026; most have no API, so it can c
 player is in. `OpenItemSource` opens it at an item and `OpenBossPage` turns it to a boss
 without showing it. It has no drop chances. A few of its bosses have no npc ID.
 
-**LibForeverLoot**: a record per dungeon or wing, with the instance ID, the levels and the bosses,
-each with its npc IDs, encounter ID, loot and chances, and names in the game's language. It is before
+**LibForeverLoot**: embedded, in Forever's `.toc` only, so there is loot without another addon.
+When the player has it as an addon too, LibStub keeps the newest copy.
+It has a record per dungeon or wing, with the instance ID, the levels and the bosses, each with its npc IDs, encounter ID, loot and chances, and names in the game's language. It is before
 AtlasLoot because it is made for Forever and has the encounters. Loot that several bosses share is
 one record per dungeon that does not say which bosses. Only a boss marked `inShared`, which has
 nothing else, gets it; for the others the shared items come from the Dungeon Journal. It has no

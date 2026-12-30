@@ -122,14 +122,17 @@ Shows the loot of the dungeon you are in, boss by boss, with the drop chances an
 
 ## Works with
 
-Spoilsight has no loot data of its own. It needs at least one of these with loot; the Sources page
-shows the ones you do not have in grey:
+On WoW: Forever the loot is built in, with
+[LibForeverLoot](https://www.curseforge.com/wow/addons/libforeverloot) by Danpiel. Its drop chances
+rest partly on data from [Efficient Games](https://efficient.games)
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). On Classic Era Spoilsight needs
+AtlasLoot. These add to it; the Sources page shows the ones you do not have in grey:
 
 | Addon | Loot | Drop chances | Favourites |
 |---|---|---|---|
 | [Exehn's Dungeon Journal](https://www.curseforge.com/wow/addons/dungeonjournal) (Forever) | yes | | yes |
 | AtlasLoot ([Forever](https://www.curseforge.com/wow/addons/atlasloot-forever), [Era](https://www.curseforge.com/wow/addons/atlaslootclassic)) | yes | from Classic | yes |
-| [LibForeverLoot](https://www.curseforge.com/wow/addons/libforeverloot) (Forever) | yes | from players, updated daily, few kills for most bosses yet | |
+| [LibForeverLoot](https://www.curseforge.com/wow/addons/libforeverloot) (Forever), built in; installed as an addon too it can be newer | yes | from players, few kills for most bosses yet | |
 | [SourceSeekDB](https://www.curseforge.com/wow/addons/sourceseekdb) (Forever) | | from Wowhead, with the number of kills | |
 | [Forever Drop Tables Data](https://www.curseforge.com/wow/addons/forever-drop-tables-data) (Forever) | | from players, updated daily, few kills for bosses yet | |
 | [LootDBLua](https://www.curseforge.com/wow/addons/lootdblua) (Forever) | | with the number of kills, few for bosses | |

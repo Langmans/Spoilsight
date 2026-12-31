@@ -82,6 +82,7 @@ externals:
     tag: v2026.12.31.2
 
 embedded-libraries:
+  - ace3
   - libforeverloot
 
 # Release notes come from this file instead of the commit log.

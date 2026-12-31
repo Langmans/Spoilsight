@@ -188,3 +188,7 @@ How Spoilsight is built, and how to add to it:
    tests, checks in the game, generated data and releases.
 8. [The other addons](https://github.com/Langmans/Spoilsight/blob/main/docs/08-other-addons.md):
    what is used of each, and why they are in this order.
+
+## License
+
+MIT. The libraries it brings keep [their own](https://github.com/Langmans/Spoilsight/blob/main/Licenses/README.md).

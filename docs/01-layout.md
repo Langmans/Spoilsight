@@ -5,7 +5,7 @@ answers in one window that follows the dungeon run. On WoW: Forever it brings on
 of them itself, the library LibForeverLoot.
 
 ```
-Spoilsight_<Client>.toc  _Forever (WoW: Forever) and _Vanilla (Classic Era): the same
+Spoilsight_<Client>.toc  _Camelot (WoW: Forever) and _Vanilla (Classic Era): the same
                   files, other OptionalDeps. Each loads embeds.xml, then the rest;
                   Forever's also LibSpecialization and LibForeverLoot
 embeds.xml        Ace3, LibDataBroker, LibDBIcon, LibSharedMedia, LibElvLook and LibAskAround, loaded

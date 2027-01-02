@@ -79,7 +79,7 @@ externals:
   # the tests.
   Libs/LibForeverLoot:
     url: https://github.com/Danpiel/LibForeverLoot.git
-    tag: v2027.01.01
+    tag: v2027.01.02.3
 
 embedded-libraries:
   - ace3
